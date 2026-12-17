@@ -1,0 +1,16 @@
+.shortcuts{background:#f0f4ea;border-radius:11px;padding:3px}
+.shortcuts button{background:transparent;border-color:transparent;min-height:36px}
+.shortcuts [aria-pressed=true],#headPanel [aria-pressed=true]{background:#d8e7cf;color:#204931;font-weight:bold}
+#choices button{padding:5px 2px;min-width:0}
+#choices img{display:block;object-fit:contain;width:36px;height:32px;margin:auto}
+#choices [aria-pressed=true]{border-color:#749365;box-shadow:inset 0 0 0 1px #749365}
+#part,#prop{width:26%}
+#monitor .row:first-child button{padding-inline:7px}
+#monitor .row:first-child select{font-weight:600}
+@media(max-width:760px){
+ #screen{height:clamp(170px,31svh,340px)}
+ #tools button{min-height:30px}
+ .shortcuts{margin-top:0}
+ #notice{font-size:12px}
+}
+@media(max-height:735px){#monitor{position:static}}

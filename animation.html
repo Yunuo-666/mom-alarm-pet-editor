@@ -3,8 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新生期动画编辑 · 与诺的闹钟</title>
 <link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=6"><link rel="stylesheet" href="animation.css?v=1">
+<link rel="stylesheet" href="studio.css?v=2">
 <body>
-<header><a href="./">‹ 静态拼装</a><h1>动画编辑 <small>V0.1</small></h1><button id="manage">作品管理</button></header>
+<header><a href="./">‹ 静态拼装</a><h1>动画编辑 <small>V0.2</small></h1><button id="manage">作品管理</button></header>
 <main>
 <section id="monitor">
 <div class="row"><select id="clips" aria-label="选择动画"></select><button id="add">新建</button><button id="undo">撤销</button><button id="redo">重做</button></div>
@@ -17,20 +18,23 @@
 <div id="scroll"><div id="strip"><div id="ticks"></div><div id="diamonds"></div><input type="range" id="scrub" min="0" step="1" aria-label="时间指针"></div></div>
 </section>
 <section id="edit">
+<div class="row shortcuts"><button id="head">头部</button><button id="leftEye">左眼</button><button id="rightEye">右眼</button><button id="mouth">嘴型</button><button id="grid" aria-pressed="false">网格</button></div>
 <div class="row"><button id="auto" aria-pressed="false">自动记录关</button><button class="primary" id="key">记关键帧</button><select id="ease" aria-label="插值"></select></div>
 <output id="notice" role="status"></output>
+<div id="choices" class="row" hidden></div>
 <div class="row adjust"><button id="dec">−</button><input id="value" type="number" step="any" aria-label="属性值"><button id="inc">＋</button><input type="range" id="slider" aria-label="属性滑块"></div>
+<div id="headPanel" hidden><div class="row"><button id="tilt">歪头</button><button id="nod">点头</button><button id="shake">摇头</button><button id="neutral">头部归零</button></div></div>
 <div class="row"><button id="copyKey">复制帧</button><button id="paste">粘贴帧</button><button id="move">移帧</button><button id="del">删帧</button><button id="discard">取消试调</button></div>
 <details open><summary>部件轨道 <small>点菱形定位</small></summary><div id="tracks"></div></details>
-<details><summary>操作提示</summary><p>拖动部件调整位置，拖金色圆柄旋转。选整体角色后可拖动全身。两指缩放画布，也可用平移按钮。关闭自动记录时，先试调，再点记关键帧写入所有试调属性。切换时间前请保存试调。</p><p>上下帧遍历所有关键时刻。复制、删除和移动只作用于选中属性的当前帧。插值决定当前帧到下一帧的变化。循环时终点与起点共用一帧。收起轨道不影响播放。</p><p>位移和角度相对基础姿态，缩放与不透明度为倍率。每条动画以新建时的静态拼装为底稿。作品保存在当前浏览器，建议定期导出项目。</p></details>
+<details><summary>操作提示</summary><p>点头部后可拖动脑袋或用金色手柄歪头。横移、升降与伸展在属性列表。头部归零仅作用于当前时间，需记录关键帧。表情用阶梯帧，左右眼可分别编辑。切换时间前请记录试调。</p><p>拖动部件调整位置，拖金色圆柄旋转。选整体角色后可拖动全身。两指缩放画布，也可用平移按钮。关闭自动记录时，先试调，再点记关键帧写入所有试调属性。切换时间前请保存试调。</p><p>上下帧遍历所有关键时刻。复制、删除和移动只作用于选中属性的当前帧。插值决定当前帧到下一帧的变化。循环时终点与起点共用一帧。收起轨道不影响播放。</p><p>位移和角度相对基础姿态，缩放与不透明度为倍率。每条动画以新建时的静态拼装为底稿。作品保存在当前浏览器，建议定期导出项目。</p></details>
 </section>
 </main>
 <dialog id="library"><form method="dialog" class="row"><h2>动画作品</h2><button>关闭</button></form>
 <div class="row"><button id="rename">重命名</button><button id="duplicate">创建副本</button><button id="remove">删除动画</button></div>
-<p>仅保存在此浏览器。导出可跨设备恢复。</p>
+<p><a href="animation-v01.html">打开旧版 V0.1</a> · 仅保存在此浏览器。导出可跨设备恢复。</p>
 <div class="row"><button id="one">导出单条</button><button id="copyOne">复制单条</button></div>
 <div class="row"><button id="all">导出项目</button><button id="copyAll">复制项目</button></div>
 <button id="import" class="primary">导入动画或恢复项目</button><input id="file" hidden type="file" accept=".json,application/json">
 <textarea id="manual" readonly hidden rows="5"></textarea><button id="select" hidden>全选 JSON</button><p id="result" role="status"></p></dialog>
-<script type="module" src="animation.js?v=1"></script>
+<script type="module" src="studio.js?v=2"></script>
 </body></html>

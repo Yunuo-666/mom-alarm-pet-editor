@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新生期动画编辑 · 与诺的闹钟</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=6"><link rel="stylesheet" href="animation.css?v=1">
+<body>
+<header><a href="./">‹ 静态拼装</a><h1>动画编辑 <small>V0.1</small></h1><button id="manage">作品管理</button></header>
+<main>
+<section id="monitor">
+<div class="row"><select id="clips" aria-label="选择动画"></select><button id="add">新建</button><button id="undo">撤销</button><button id="redo">重做</button></div>
+<div id="screen" class="light"><canvas id="scene"></canvas>
+<div id="tools"><button id="minus" aria-label="缩小画布">−</button><button id="fit">适应</button><button id="plus" aria-label="放大画布">＋</button><button id="pan" aria-pressed="false">平移</button><button id="guide" aria-pressed="true">辅助</button></div>
+</div>
+<div class="row transport"><button id="home">起点</button><button id="prev">上帧</button><button id="play" class="primary">播放</button><button id="next">下帧</button><button id="stop">停止</button><select id="speed" aria-label="速度"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select></div>
+<div class="row"><label>当前 <input type="number" id="time" min="0" step="1"></label><label>时长 <input id="duration" type="number" min="100" max="600000"></label>毫秒<label><input id="loop" type="checkbox">循环</label></div>
+<div class="row"><select id="part" aria-label="部件"></select><select id="prop" aria-label="属性"></select><button id="out">缩短轴</button><button id="in">拉长轴</button></div>
+<div id="scroll"><div id="strip"><div id="ticks"></div><div id="diamonds"></div><input type="range" id="scrub" min="0" step="1" aria-label="时间指针"></div></div>
+</section>
+<section id="edit">
+<div class="row"><button id="auto" aria-pressed="false">自动记录关</button><button class="primary" id="key">记关键帧</button><select id="ease" aria-label="插值"></select></div>
+<output id="notice" role="status"></output>
+<div class="row adjust"><button id="dec">−</button><input id="value" type="number" step="any" aria-label="属性值"><button id="inc">＋</button><input type="range" id="slider" aria-label="属性滑块"></div>
+<div class="row"><button id="copyKey">复制帧</button><button id="paste">粘贴帧</button><button id="move">移帧</button><button id="del">删帧</button><button id="discard">取消试调</button></div>
+<details open><summary>部件轨道 <small>点菱形定位</small></summary><div id="tracks"></div></details>
+<details><summary>操作提示</summary><p>拖动部件调整位置，拖金色圆柄旋转。选整体角色后可拖动全身。两指缩放画布，也可用平移按钮。关闭自动记录时，先试调，再点记关键帧写入所有试调属性。切换时间前请保存试调。</p><p>上下帧遍历所有关键时刻。复制、删除和移动只作用于选中属性的当前帧。插值决定当前帧到下一帧的变化。循环时终点与起点共用一帧。收起轨道不影响播放。</p><p>位移和角度相对基础姿态，缩放与不透明度为倍率。每条动画以新建时的静态拼装为底稿。作品保存在当前浏览器，建议定期导出项目。</p></details>
+</section>
+</main>
+<dialog id="library"><form method="dialog" class="row"><h2>动画作品</h2><button>关闭</button></form>
+<div class="row"><button id="rename">重命名</button><button id="duplicate">创建副本</button><button id="remove">删除动画</button></div>
+<p>仅保存在此浏览器。导出可跨设备恢复。</p>
+<div class="row"><button id="one">导出单条</button><button id="copyOne">复制单条</button></div>
+<div class="row"><button id="all">导出项目</button><button id="copyAll">复制项目</button></div>
+<button id="import" class="primary">导入动画或恢复项目</button><input id="file" hidden type="file" accept=".json,application/json">
+<textarea id="manual" readonly hidden rows="5"></textarea><button id="select" hidden>全选 JSON</button><p id="result" role="status"></p></dialog>
+<script type="module" src="animation.js?v=1"></script>
+</body></html>

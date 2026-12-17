@@ -1,3 +1,4 @@
+import {gardenClips} from './garden-clips.js?v=4';
 import {create,sample,project} from './timeline2.js?v=2';
 
 // Local play time only. All cues use the editor's millisecond keyframe sampler.
@@ -5,7 +6,7 @@ const random=(a,b)=>a+Math.random()*(b-a);
 const choose=items=>items[Math.floor(Math.random()*items.length)];
 const ease=x=>x*x*(3-2*x);
 const mouth=['smile','small','mid','open'],eyes=['closed','half','soft','open'];
-const neutral=()=>({root:{scaleY:1,scaleX:1},head:{tilt:0,nod:0,shake:0,shiftY:0,stretch:0},
+const neutral=()=>({root:{scaleY:1,scaleX:1},head:{tilt:0,nod:0,shake:0,shiftX:0,shiftY:0,stretch:0},
  leftArm:{rotation:0},rightArm:{rotation:0},tail:{rotation:0},
  leftEye:{expression:'open'},rightEye:{expression:'open'},mouth:{expression:'open'}});
 function blend(a,b,t){
@@ -79,6 +80,7 @@ function apply(out,clip,ms,gain=1,filter=()=>true){
 }
 export class Pet {
  constructor(base){
+  this.extra=gardenClips(base);this.down=0;this.pokes=[];this.inviteAt=random(23000,38000);
   this.base=base;this.rest=create('idle',base);
   this.samples=new Map(project(base).clips.map(c=>[c.name.replace('示例 · ',''),c]));
   this.time=0;this.breath=0;this.period=random(3150,4200);
@@ -91,13 +93,52 @@ export class Pet {
    tail:{next:random(300,1150),gap:[1200,4050],choices:['开心晃脑']}
   }
  }
- get busy(){return this.state!=='idle'&&this.state!=='calm'}
+ get locked(){return ['sleeping','waking','falling','drowsy','eating','petting','tracking'].includes(this.state)||this.state==='happy'&&this.event.action==='feed'}
+ schedule(){this.inviteAt=this.time+random(35000,65000)}
+ begin(state,mood){
+  this.event={at:this.time,action:state,clip:this.extra[state],from:this.pose,speed:1};
+  this.state=state;this.mood=mood;this.schedule();this.need='';
+  for(const c of Object.values(this.cues))c.clip=null
+ }
+ wake(force=false){
+  if(this.state!=='sleeping')return;
+  if(force||this.time-this.stir<3200)this.begin('waking','唔…早呀');
+  else{this.stir=this.time;this.mood='嗯…再摸一下'}
+ }
+ release(){
+  if(this.state==='petting'){
+   this.begin('release',Math.random()<.35?'还想再蹭蹭':'好舒服呀');
+   this.lastPet=this.time
+  }else if(this.state==='tracking')this.recover(this.pose,'等会儿再吃吧')
+ }
+ recover(out,mood){
+  this.state='calm';this.last=out;this.recovery=this.time;this.mood=mood
+ }
  start(action){
-  if(this.busy||!Object.hasOwn(variants,action))return false;
+  const dropping=this.state==='tracking'&&action==='feed';
+  if(this.locked&&!dropping)return false;
+  if(action==='poke'){
+   this.pokes=this.pokes.filter(t=>this.time-t<4500);
+   if(this.time-this.pokes.at(-1)<130)return false;
+   this.pokes.push(this.time);
+   if(this.pokes.length>=3){
+    const angry=this.pokes.length>=5;
+    const state=angry?'grumpy':'upset';
+    if(this.state!==state)this.begin(state,angry?'哼，想要抱抱':'轻一点嘛…');
+    return true
+   }
+  }else this.pokes=[];
+  if(action==='pet'||action==='petting')this.lastPet=this.time;
+  const message={petting:'舒服得眯起眼啦',tracking:'是给我的吗？',drowsy:'有一点困了…'};
+  if(message[action]){
+   this.follow=this.target=0;this.near=false;
+   this.begin(action,message[action]);return true
+  }
+  if(!Object.hasOwn(variants,action))return false;
   const index=choose([0,1,2].filter(i=>i!==this.prior[action]));
-  this.prior[action]=index;
+  this.schedule();this.prior[action]=index;
   const speed=random(.94,1.07);
-  this.event={action,index,speed,from:this.pose,clip:reaction(this.base,action,index),at:this.time};
+  this.event={action,index,speed,from:this.pose,clip:reaction(this.base,action,index),at:this.time-(dropping?305/speed:0)};
   this.state={pet:'happy',poke:'startled',feed:'eating'}[action];
   this.mood=variants[action][index];this.need='';
   if(action==='feed')this.lastFood=this.time;
@@ -142,6 +183,12 @@ export class Pet {
   this.breath+=delta/this.period;
   if(this.breath>=1){this.breath%=1;this.period=random(3200,4350)}
   let out=neutral();
+  if(this.state==='idle'&&this.time>=this.inviteAt)this.begin('invite','摸摸我嘛');
+  if(this.state==='sleeping'){
+   if(this.time-this.stir>3200)this.mood='呼…呼…';
+   if(this.time-this.twitch>850)this.twitch=this.time+random(8200,14900);
+   return this.pose
+  }
   if(this.state==='idle')this.idle(out);
   else if(this.state==='calm'){
    const t=(this.time-this.recovery)/480;
@@ -153,15 +200,29 @@ export class Pet {
    const {clip,from,at,speed,action}=this.event;
    const t=(this.time-at)*speed;
    apply(out,clip,t);
-   const fade=action==='poke'?85:145;
+   const fade=action==='poke'?85:action==='petting'?310:action==='release'?430:action==='waking'?0:155;
    if(t<fade)out=blend(from,out,ease(t/fade));
-   if(action==='feed'){
-    if(t>=2400){this.state='happy';this.mood='吃饱啦，真甜！'}
-    else if(t>=670)this.mood='嚼呀嚼…'
+   if(action==='petting'||action==='tracking'){
+    this.follow+=(this.target-this.follow)*(1-Math.exp(-delta/155));
+    out.head.tilt+=this.follow*4;
+    out.head.shiftX=this.follow*15;
+    if(action==='tracking'&&this.near)out.mouth.expression='open'
    }
-   if(t>=clip.durationMs){
-    this.state='calm';this.recovery=this.time;this.last=out;
-    this.mood=action==='poke'?'没事啦':action==='feed'?'好满足呀':'好喜欢你呀'
+   if(action==='drowsy'){
+    if(t>=2350){this.state='falling';this.mood='晚安啦…'}
+    this.down=ease(Math.min(1,Math.max(0,(t-2200)/1050)));
+    if(t>=clip.durationMs){
+     this.begin('sleeping','呼…呼…');this.stir=-Infinity;this.twitch=this.time+random(5300,9600)
+    }
+   }else if(action==='waking'){
+    this.down=1-ease(Math.min(1,t/1050));
+    if(t>=clip.durationMs)this.recover(out,'睡得好香呀')
+   }else if(action==='feed'){
+    if(t>=2400){this.state='happy';this.mood='吃饱啦，真甜！'}
+    else if(t>=670)this.mood='嚼呀嚼…';
+    if(t>=clip.durationMs)this.recover(out,'好满足呀')
+   }else if(action!=='tracking'&&t>=clip.durationMs&&!clip.loop){
+    this.recover(out,({grumpy:'慢慢消气啦',upset:'没事啦',poke:'没事啦',invite:'我陪着你呀'})[action]||'好喜欢你呀')
    }
   }
   this.pose=out;

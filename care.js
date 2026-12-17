@@ -1,0 +1,50 @@
+export const key='yunuo.garden.life.v05';
+export const rules={
+ initial:{food:80,mood:80,energy:90},hunger:20,fatigue:5,rest:15,drift:1,
+ floor:35,berry:20,cuddle:9,treat:4,annoy:4,full:70,hungry:40,empty:20,tired:30,lonely:55,
+ minNap:10*60000
+};
+const hour=3600000,limit=x=>Math.max(0,Math.min(100,x));
+export function fresh(now=Date.now()){
+ return {version:1,id:crypto.randomUUID(),...rules.initial,last:now,care:now,
+  sleeping:false,since:0,woke:0,sim:0,counts:{pet:0,feed:0,poke:0,nap:0},tips:0}
+}
+export function parse(raw){
+ const s=JSON.parse(raw);
+ const stamp=x=>Number.isSafeInteger(x)&&x>=0&&x<8640000000000000;
+ if(!s||s.version!==1||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
+ !['food','energy','mood'].every(k=>Number.isFinite(s[k])&&limit(s[k])===s[k])||
+ !['last','care','since','woke','sim'].every(k=>stamp(s[k]))||
+ !['pet','feed','poke','nap'].every(k=>stamp(s.counts?.[k]))||
+ typeof s.sleeping!=='boolean'||s.since>s.last+s.sim||!Number.isInteger(s.tips)||s.tips<0||s.tips>31)
+ throw Error('无法识别生活存档');
+ return s
+}
+// last is a real-clock high water mark. Simulated intervals live on a separate axis.
+export function advance(s,now=Date.now(),skip=0){
+ const start=s.last+s.sim;
+ s.last=Math.max(now,s.last);s.sim+=skip;
+ const end=s.last+s.sim,dt=end-start;
+ const r=rules;
+ let rest=0;
+ if(s.sleeping){
+  const wake=Math.max(s.since+r.minNap,start+Math.round((100-s.energy)*hour/r.rest));
+  rest=Math.min(dt,Math.max(0,wake-start));
+  if(end>=wake){s.sleeping=false;s.woke=wake}
+ }
+ s.energy=limit(Math.min(100,s.energy+r.rest*rest/hour)-r.fatigue*(dt-rest)/hour);
+ s.food=limit(s.food-r.hunger*dt/hour);
+ if(s.mood>r.floor)s.mood=Math.max(r.floor,s.mood-r.drift*dt/hour);
+ return s
+}
+export function care(s,action,now=Date.now()){
+ advance(s,now);
+ const t=s.last+s.sim;
+ if(action==='wake'){if(s.sleeping)s.woke=t;s.sleeping=false;return}
+ if(action==='petting')action='pet';
+ s.counts[action]++;s.care=t;
+ if(action==='nap'){s.sleeping=true;s.since=t;s.tips|=8}
+ if(action==='pet')s.mood=limit(s.mood+rules.cuddle);
+ if(action==='feed'){s.food=limit(s.food+rules.berry);s.mood=limit(s.mood+rules.treat)}
+ if(action==='poke'&&s.mood>rules.floor)s.mood=Math.max(rules.floor,s.mood-rules.annoy);
+}

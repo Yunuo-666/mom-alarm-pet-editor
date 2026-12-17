@@ -1,23 +1,157 @@
+import {rules,advance,care,fresh,key,parse} from './care.js?v=5';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './head.js?v=2';
 import {render} from './timeline2.js?v=2';
-import {Pet} from './behavior.js?v=4';
+import {Pet} from './behavior.js?v=5';
 
 const $=id=>document.getElementById(id);
 const canvas=$('pet'),ctx=canvas.getContext('2d'),images=new Map();
 const buttons=[...document.querySelectorAll('[data-action]')];
 const garden=$('garden'),mood=$('mood'),spark=$('spark');
 let pet,poses,frame,previous,scale,x0,y0,food;
+let life,stored,blocked=false,lastSync=0,tip='',nextTip=800,tipUntil=0;
+const labels=['摸摸我的头试试','在头顶来回滑一滑','点草莓，或拖到我嘴边','困了可以哄我睡觉'];
+function write(){
+ if(blocked)return;
+ try{
+  if(localStorage.getItem(key)!==stored)throw Error('changed');
+  const raw=JSON.stringify(life);localStorage.setItem(key,raw);stored=raw
+ }catch{blocked=true;$('backup').textContent='未保存 · 请备份'}
+}
+function meters(){
+ const {food,mood:m,energy:e,sleeping}=life,r=rules;
+ for(const [id,v,label] of [
+  ['food',food,food<r.empty?'肚子饿啦':food<r.hungry?'有点饿':food<r.full?'刚刚好':'吃饱啦'],
+  ['moodValue',m,m<r.lonely?'想被摸摸':m>85?'好开心':'心情不错'],
+  ['energy',e,sleeping?'睡觉中':e<r.tired?'有点困':e>70?'精神好':'很放松']]){
+  $(id).value=v;$(id+'Label').textContent=label
+ }
+ feed.classList.toggle('suggest',food<r.hungry&&!sleeping);
+ $('nap').classList.toggle('suggest',e<r.tired&&!sleeping)
+}
+function save(){meters();write()}
+function sync(){
+ if(!pet)return;
+ advance(life);
+ if(!life.sleeping&&pet.state==='sleeping'&&!gesture)pet.wake(true);
+ save()
+}
+function notify(action){
+ care(life,action);
+ life.tips|=({pet:1,petting:3,feed:4,nap:8})[action]||0;
+ if(life.tips>=15)$('help').textContent='看提示';
+ save()
+}
+function stopGuide(){
+ tip='';$('demo')?.remove()
+}
+function guide(){
+ const t=pet.time;
+ if(tip&&(pet.state!=='idle'||t>=tipUntil||gesture))stopGuide();
+ if(life.tips>=15||tip||pet.state!=='idle'||gesture||t<nextTip||$('panel').open)return;
+ const i=labels.findIndex((_,j)=>!(life.tips&(1<<j)));
+ if(i===-1)return;
+ tip=labels[i];tipUntil=t+3700;nextTip=t+10300;
+ life.tips|=1<<i;write();if(life.tips===15)$('help').textContent='看提示';
+ if((i!==1&&i!==2)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const el=i===1?document.createElementNS('http://www.w3.org/2000/svg','svg'):feed.querySelector('svg').cloneNode(true);
+ if(i===1){
+  el.setAttribute('viewBox','0 0 80 80');el.innerHTML='<use href="#caress"/>';
+ }
+ el.id='demo';garden.append(el);
+ const p=i===1?{x:x0+scale*525,y:canvas.offsetTop+y0+scale*300}:home();
+ el.style.left=p.x-31+'px';el.style.top=p.y-31+'px';
+ const offsets=i===1?['-30px','33px','-30px','30px','0px']:['0 0','12px -65px','0 0'];
+ el.animate(offsets.map(translate=>({translate})),{duration:2150,easing:'ease-in-out'}).onfinish=()=>el.remove()
+}
+function describe(){
+ return pet.event?.clip?.name&&pet.state!=='idle'&&pet.state!=='calm'?({pet:'摸摸头',poke:'戳一戳',feed:'啊呜嚼草莓'})[pet.event.action]||pet.event.clip.name:
+ pet.state==='sleeping'?'睡眠呼吸':pet.state==='calm'?'平复':(pet.active||[]).map(k=>pet.cues[k].clip?.name).filter(Boolean).join('、')||'自然呼吸'
+}
+function controls(){
+ const panel=$('panel'),note=$('note');
+ function info(){
+  $('now').textContent='正在播放 · '+describe();
+  $('clock').textContent='现实时间 '+new Date().toLocaleTimeString()+' · 累计模拟 '+Math.round(life.sim/60000)+' 分钟';
+  $('identity').textContent=life.id.slice(0,8)+' · 已喂 '+life.counts.feed+' 颗草莓';
+  for(const k of Object.keys(rules.initial)){
+   const input=$('set'+k);
+   if(document.activeElement!==input)input.value=Math.round(life[k]);
+   input.nextElementSibling.value=input.value
+  }
+ }
+ const apply=()=>{save();reset();info()};
+ function setValues(values){
+  sync();Object.assign(life,values);if(life.sleeping)care(life,'wake');
+  apply();panel.close()
+ }
+ for(const k of Object.keys(rules.initial)){
+  const input=$('set'+k);
+  input.oninput=()=>input.nextElementSibling.value=input.value;
+  input.onchange=()=>{sync();life[k]=+input.value;apply()}
+ }
+ for(const btn of document.querySelectorAll('[data-set]'))btn.onclick=()=>{
+  const [food,mood,energy]=btn.dataset.set.split(',').map(Number);
+  setValues({food,mood,energy})
+ };
+ function skip(minutes,reopen){
+  sync();
+  if(reopen)life=parse(JSON.stringify(life));
+  advance(life,Date.now(),minutes*60000);
+  apply();note.textContent='已模拟 '+minutes+' 分钟，刷新不会重复结算'
+ }
+ for(const b of document.querySelectorAll('[data-skip]'))b.onclick=()=>skip(+b.dataset.skip,false);
+ $('offline').onclick=()=>skip(60,true);
+ $('normal').onclick=()=>setValues(rules.initial);
+ $('erase').onclick=()=>{
+  if(!confirm('要清空这只小恐龙的生活记录吗？')||!confirm('确认重新开始？原有生活存档会被替换。'))return;
+  life=fresh();apply();panel.close()
+ };
+ $('save').onclick=()=>{
+  sync();const a=document.createElement('a');a.download='garden-'+life.id+'.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(life,null,2)],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ };
+ $('load').onclick=()=>$('file').click();
+ $('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+   if(f.size>64000)throw Error();
+   const next=parse(await f.text());
+   if(!confirm('用这份生活备份替换当前记录？'))return;
+   life=advance(next);apply();note.textContent=blocked?'当前只能临时使用，请导出备份':'已恢复生活存档'
+  }catch{note.textContent='存档格式不正确，保留当前记录'}
+ };
+ for(const [id,c] of Object.entries(pet.library))$('list').add(new Option(c.name,id));
+ $('preview').onclick=()=>{
+  if(life.sleeping){note.textContent='请先叫醒它';return}
+  reset();pet.perform($('list').value,null,true);panel.close()
+ };
+ for(const id of ['backup','tools'])$(id).onclick=()=>{
+  cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
+  $('debug').hidden=id!=='tools';$('files').hidden=id!=='backup';panel.showModal()
+ };
+ $('close').onclick=()=>panel.close();
+ $('help').onclick=()=>{
+  stopGuide();life.tips=life.tips>=15?0:31;nextTip=0;write();updateHelp()
+ };
+ function updateHelp(){$('help').textContent=life.tips>=15?'看提示':'关提示'}
+ updateHelp();
+ setInterval(()=>{if(!document.hidden&&panel.open)info()},500);
+}
 function ui(){
- if(mood.textContent!==pet.mood){
-  mood.textContent=pet.mood;
+ guide();
+ const message=tip||pet.mood;
+ if(mood.textContent!==message){
+  mood.textContent=message;
   $('bubble').animate([{scale:'.94'},{scale:'1'}],{duration:185,easing:'ease-out'});
  }
  if(garden.dataset.state===pet.state)return;
  garden.dataset.state=pet.state;
  const sleep=pet.state==='sleeping';
  $('nap').disabled=pet.locked&&!sleep;
- $('nap').textContent=sleep?'☀ 叫醒':'☾ 睡觉';
+ $('nap').classList.toggle('awake',sleep);
+ $('napLabel').innerHTML=sleep?'叫醒它<small>轻轻唤醒它</small>':'哄它睡觉<small>让它休息一下</small>';
  $('hint').textContent=sleep?'轻轻摸两次，或按住叫醒我':pet.state==='tracking'?'在嘴边松手就能喂我啦':'来回摸摸头，或把草莓拖到嘴边';
  for(const btn of buttons){
   btn.disabled=pet.locked&&!(pet.state==='tracking'&&btn===feed);
@@ -103,8 +237,15 @@ function paint(pose){
  if(k===1)return sleepPose(ctx);
  if(k>0)return settle(k,pose);
  ctx.save();
-  poses=render(ctx,pet.rest,0,images,pose);
-  if(['grumpy','upset'].includes(pet.state)){
+  const pout=pose.mouth.expression==='small'&&(['grumpy','upset'].includes(pet.state)||pet.state==='acting'&&['droop','hug'].includes(pet.event.id));
+  poses=render(ctx,pet.rest,0,images,pout?{...pose,mouth:{...pose.mouth,opacity:0}}:pose);
+  if(pout){
+   const {point:{x,y},parent}=poses.mouth;
+   ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(parent.b,parent.a));
+   ctx.strokeStyle='#ca7048';ctx.lineWidth=9;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(-23,4);ctx.quadraticCurveTo(-2,-10,22,4);ctx.stroke();ctx.restore()
+  }
+  if(['grumpy','upset'].includes(pet.state)||pet.state==='acting'&&['droop','hug'].includes(pet.event.id)){
    const angry=pet.state==='grumpy',age=pet.time-pet.event.at;
    ctx.globalAlpha=Math.min(1,age/210,(pet.event.clip.durationMs-age)/550);
    ctx.strokeStyle='#71662e';ctx.lineWidth=9;ctx.lineCap='round';
@@ -131,7 +272,9 @@ function draw(dt){
 function tick(now){
  if(document.hidden)return;
  const elapsed=now-previous;
- if(elapsed>=1000/35){
+ if(now-lastSync>=15000){sync();lastSync=now}
+ const rate=pet.state==='sleeping'?15:pet.state==='idle'&&!pet.active?.length?21:32;
+ if(elapsed>=1000/rate-1){
   draw(Math.min(120,elapsed));previous=now
  }
  frame=requestAnimationFrame(tick)
@@ -155,7 +298,7 @@ function interact(action){
  else{ui();feedback(action)}
 }
 function down(e){
- if(!poses||gesture||flight||!e.isPrimary||e.button!==0)return;
+ if((!poses&&pet?.state!=='sleeping')||gesture||flight||!e.isPrimary||e.button!==0)return;
  const dragging=e.currentTarget===feed,sleep=pet.state==='sleeping';
  if(pet.locked&&(!sleep||dragging))return;
  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
@@ -204,14 +347,23 @@ function end(e){
 function cancel(){if(gesture)end({id:gesture.id,pointerId:gesture.id})}
 function reset(){
  cancel();removeBerry();spark.getAnimations().forEach(a=>a.cancel());
- pet=new Pet(defaults());draw(0);playback()
+ pet=new Pet(defaults(),life,notify);
+ $('help').textContent=life.tips>=15?'看提示':'关提示';
+ if(life.sleeping){
+  pet.down=1;pet.begin('sleeping','呼…呼…');pet.stir=-Infinity;pet.twitch=6500
+ }else if(life.energy<rules.tired||life.food<rules.hungry)pet.nextAction=120;
+ else pet.nextAction=5500;
+ garden.dataset.state='';stopGuide();nextTip=pet.nextAction===120?6200:500;
+ draw(0);playback()
 }
 async function start(){
  prone.src="prone.png";await Promise.all([prone.decode(),loadFaces(images),...Object.keys(catalog).map(async id=>{
   const path=getAsset({id,variant:id}).path,img=new Image();
   img.src=path;await img.decode();images.set(path,img)
  })]);
- reset();
+ try{stored=localStorage.getItem(key);life=stored===null?fresh():advance(parse(stored))}
+ catch{blocked=true;life=fresh();$('backup').textContent='未保存 · 请备份'}
+ save();reset();controls();
  buttons.forEach(btn=>btn.onclick=e=>{if(btn!==feed||!e.detail)interact(btn.dataset.action)});
  for(const el of [canvas,feed]){
   el.onpointerdown=down;el.onpointermove=move;
@@ -225,8 +377,10 @@ async function start(){
  };
  window.addEventListener('blur',cancel);
  document.addEventListener('visibilitychange',cancel);
- $('reset').onclick=reset;
+ document.addEventListener('visibilitychange',sync);
+ window.addEventListener('pagehide',sync);
+ window.addEventListener('pageshow',()=>{sync();playback()});
  document.addEventListener('visibilitychange',playback);
  new ResizeObserver(()=>draw(0)).observe(canvas)
 }
-start().catch(()=>{mood.textContent='加载失败，点此重试';$('bubble').onclick=()=>location.reload();$('reset').onclick=()=>location.reload()})
+start().catch(()=>{mood.textContent='加载失败，点此重试';$('bubble').onclick=()=>location.reload();$('help').onclick=()=>location.reload()})

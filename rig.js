@@ -7,24 +7,24 @@ const ratio = 1312 / 700;
 const asset = (path, name, bounds, pivot, box, rotation = 0) =>
   ({ path: 'assets/layers/' + path + '.png', name, bounds, pivot, box, rotation });
 export const catalog = {
-  tail: { name:'尾巴', options:{ tail:asset('body/tail','尾巴',[4,4,308,238],[66,138],[437,406,151,115],-9) } },
-  body: { name:'身体与背鳍', options:{ body:asset('body/body_base_faceless','身体与背鳍',[4,4,531,606],[244,469],[109,55,447,503]) } },
-  leftFoot: { name:'左脚', options:{ leftFoot:asset('limbs/left_foot','左脚',[4,4,198,175],[81,40],[139,468,105,94],-5) } },
-  rightFoot: { name:'右脚', options:{ rightFoot:asset('limbs/right_foot','右脚',[4,4,197,177],[124,41],[345,471,112,97],5) } },
-  leftArm: { name:'左手', options:{ leftArm:asset('limbs/left_arm','左手',[4,4,175,169],[118,47],[131,373,90,80],25) } },
-  rightArm: { name:'右手', options:{ rightArm:asset('limbs/right_arm','右手',[4,4,173,167],[52,48],[349,374,100,82],-25) } },
+  tail: { name:'尾巴', options:{ tail:asset('body/tail','尾巴',[4,4,308,238],[66,138],[435,406,152,117],-3) } },
+  body: { name:'身体与背鳍', options:{ body:asset('body/body_base_faceless','身体与背鳍',[4,4,531,606],[244,469],[111,53,446,506],-0.34) } },
+  leftFoot: { name:'左脚', options:{ leftFoot:asset('limbs/left_foot','左脚',[4,4,198,175],[81,40],[139.5,468.5,107,94.5],6) } },
+  rightFoot: { name:'右脚', options:{ rightFoot:asset('limbs/right_foot','右脚',[4,4,197,177],[124,41],[343,469,116,101],1.5) } },
+  leftArm: { name:'左手', options:{ leftArm:asset('limbs/left_arm','左手',[4,4,175,169],[118,47],[132,368,83,92],-81) } },
+  rightArm: { name:'右手', options:{ rightArm:asset('limbs/right_arm','右手',[4,4,173,167],[52,48],[356,365,86,105],81) } },
   leftCheek: { name:'左腮红', options:{ leftCheek:asset('face/cheek_left','左腮红',[4,4,171,134],[87,69],[133,285,77,63]) } },
-  rightCheek: { name:'右腮红', options:{ rightCheek:asset('face/cheek_right','右腮红',[4,4,171,134],[87,69],[367,286,81,64]) } },
+  rightCheek: { name:'右腮红', options:{ rightCheek:asset('face/cheek_right','右腮红',[4,4,171,134],[87,69],[367,285.5,82,65]) } },
   leftEye: { name:'左眼', options:{
-    open:asset('face/eye_open_left','睁眼',[4,4,91,123],[47,63],[204,250,40,49]),
+    open:asset('face/eye_open_left','睁眼',[4,4,91,123],[47,63],[204,250.25,40.75,49],6),
     closed:asset('face/eye_closed_left','闭眼',[0,4,68,60],[34,32],[204,269,40,20]),
     smile:asset('face/eye_smile_left','开心眼',[0,4,97,66],[48,35],[202,259,44,27]) } },
   rightEye: { name:'右眼', options:{
-    open:asset('face/eye_open_right','睁眼',[4,4,91,123],[47,63],[334,250,40,49]),
+    open:asset('face/eye_open_right','睁眼',[4,4,91,123],[47,63],[333.25,250.5,41.5,49.5],4),
     closed:asset('face/eye_closed_right','闭眼',[4,4,81,59],[42,32],[334,269,40,20]),
     smile:asset('face/eye_smile_right','开心眼',[2,4,120,66],[61,35],[332,259,44,27]) } },
   mouth: { name:'嘴巴', options:{
-    open:asset('face/mouth_open','张嘴',[0,4,129,120],[64,60],[260,292,55,41]),
+    open:asset('face/mouth_open','张嘴',[0,4,129,120],[64,60],[263,292.5,52,40]),
     smile:asset('face/mouth_smile','微笑',[4,4,94,60],[49,32],[263,300,49,25]) } },
 };
 

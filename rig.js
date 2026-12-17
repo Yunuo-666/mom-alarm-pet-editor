@@ -1,12 +1,14 @@
+import geometry from './v06.js?v=6';
+export const legacy = new URLSearchParams(location.search).get('v')==='05';
 export const canvasSize = { width: 1312, height: 1199 };
-export const assetSet = 'newborn-v0.5';
+export const assetSet = legacy?'newborn-v0.5':'newborn-v0.6';
 export const reference = 'assets/reference/approved_character_fullbody.png';
 const ratio = 1312 / 700;
 
 // Measurements are in the 700 px wide reference proof. Pivots use original PNG pixels.
 const asset = (path, name, bounds, pivot, box, rotation = 0) =>
   ({ path: 'assets/layers/' + path + '.png', name, bounds, pivot, box, rotation });
-export const catalog = {
+const original = {
   tail: { name:'尾巴', options:{ tail:asset('body/tail','尾巴',[4,4,308,238],[66,138],[435,406,152,117],-3) } },
   body: { name:'身体与背鳍', options:{ body:asset('body/body_base_faceless','身体与背鳍',[4,4,531,606],[244,469],[111,53,446,506],-0.34) } },
   leftFoot: { name:'左脚', options:{ leftFoot:asset('limbs/left_foot','左脚',[4,4,198,175],[81,40],[139.5,468.5,107,94.5],6) } },
@@ -27,8 +29,16 @@ export const catalog = {
     open:asset('face/mouth_open','张嘴',[0,4,129,120],[64,60],[263,292.5,52,40]),
     smile:asset('face/mouth_smile','微笑',[4,4,94,60],[49,32],[263,300,49,25]) } },
 };
+export const catalog=legacy?original:Object.fromEntries(Object.entries(geometry).map(([id,{box,pivot}])=>{
+  const name=original[id]?.name || '地面阴影';
+  return [id,{name,options:{[id]:{name,path:'assets/v06/'+id+'.png',pivot,box}}}];
+}));
 
 export function placement(id, variant = Object.keys(catalog[id].options)[0]) {
+  if(!legacy){
+    const {box:[left,top],pivot:[pivotX,pivotY]}=geometry[id];
+    return {id,variant,x:left+pivotX,y:top+pivotY,pivotX,pivotY,scaleX:1,scaleY:1,rotation:0,opacity:1,mirror:false,visible:true,locked:false};
+  }
   const { bounds:[l,t,r,b], pivot:[pivotX,pivotY], box:[x,y,w,h], rotation } = catalog[id].options[variant];
   const layer = { id, variant, x:(x+w/2)*ratio, y:(y+h/2)*ratio, scaleX:w*ratio/(r-l),
     scaleY:h*ratio/(b-t), rotation, pivotX:(l+r)/2, pivotY:(t+b)/2, opacity:1, mirror:false, visible:true, locked:false };
@@ -71,7 +81,7 @@ export function validate(value) {
   if (value?.version !== 1 || value.assetSet !== assetSet ||
       value.canvas?.width !== canvasSize.width || value.canvas?.height !== canvasSize.height ||
       !Array.isArray(value.layers) || value.layers.length !== Object.keys(catalog).length)
-    throw Error('请选择此编辑器导出的 V0.5 画布参数。');
+    throw Error('参数与当前素材不匹配，请先切换对应版本。');
   const seen = new Set();
   const layers = value.layers.map(layer => {
     if (!layer || !Object.hasOwn(catalog, layer.id) || seen.has(layer.id) ||

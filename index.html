@@ -5,19 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新生期小恐龙 · 拼装编辑器</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="editor.js"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script type="module" src="editor.js?v=6"></script>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div><p>与诺的闹钟 · V3.3</p><h1>新生期拼装编辑器</h1></div></div><output id="status" aria-live="polite">正在加载 V0.5 素材…</output></header>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div><p>与诺的闹钟 · V3.3</p><h1>新生期拼装编辑器</h1></div></div><output id="status" aria-live="polite">正在加载 素材…</output></header>
 <main>
 <section class="preview" aria-label="画布预览">
-  <div class="preview-head"><h2>画布预览</h2><div class="history"><button id="undo">撤销</button><button id="redo">重做</button></div></div>
+  <div class="preview-head"><select id="version" aria-label="素材版本"><option value="06">V0.6 原画拆分</option><option value="05">V0.5 旧版</option></select><div class="history"><button id="undo">撤销</button><button id="redo">重做</button></div></div>
   <div class="modes" aria-label="预览模式">
     <button data-mode="compare" aria-pressed="true">并排对比</button><button data-mode="overlay">半透明叠加</button><button data-mode="reference">原画</button><button data-mode="rig">拼装</button><button data-mode="solo">专注预览</button>
   </div>
   <div id="stage" class="stage checker"><canvas id="view" aria-label="原画和分层拼装画布"></canvas></div>
-  <div id="labels" class="labels"><span>用户认可原画</span><span>V0.5 分层拼装</span></div>
+  <div id="labels" class="labels"><span>用户认可原画</span><span>分层拼装</span></div>
+  <div class="motion">
+    <div class="motion-row">
+      <select id="part" aria-label="动态测试部件"><option value="all">整体循环</option><option value="leftArm">左手摆动</option><option value="rightArm">右手摆动</option><option value="leftFoot">左脚活动</option><option value="rightFoot">右脚活动</option><option value="tail">尾巴摆动</option></select>
+      <button id="play" class="primary">播放测试</button><button id="rest">回到静态</button>
+    </div>
+    <div class="sliders"><label>幅度 <span id="am"></span><input id="amount" type="range" min="0" max="150" value="100" step="5"></label><label>速度 <span id="sp"></span><input id="speed" type="range" min=".25" max="2" step=".25" value="1"></label></div>
+    <small>100% 为建议幅度 · 保存和导出仅使用静态姿态</small>
+  </div>
   <div class="view-tools">
     <div class="group"><button id="zoom-out" aria-label="缩小">−</button><button id="fit" aria-label="重置画布视图">适应</button><button id="zoom-in" aria-label="放大">＋</button><button id="pan" aria-pressed="false">平移</button></div>
     <label class="background">背景 <select id="background"><option value="checker">棋盘格</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
@@ -34,7 +42,7 @@
 </details>
 </aside>
 </main>
-<dialog id="asset-dialog"><form method="dialog"><div class="preview-head"><h2>V0.5 可用图层</h2><button>关闭</button></div></form><div id="asset-grid"></div></dialog>
+<dialog id="asset-dialog"><form method="dialog"><div class="preview-head"><h2>可用图层</h2><button>关闭</button></div></form><div id="asset-grid"></div></dialog>
 <dialog id="copy-dialog" aria-labelledby="copy-heading">
   <form method="dialog"><div class="preview-head"><h2 id="copy-heading">手动复制 JSON</h2><button>关闭</button></div></form>
   <p>浏览器未允许直接复制。请长按下方文本，选择「全选」和「复制」。</p>

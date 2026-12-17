@@ -1,9 +1,46 @@
 import { canvasSize as size, catalog, defaults, getAsset, matrix, movePivot, placement,
-  swapVariant, validate, drawRig, reference } from './rig.js';
+  swapVariant, validate, drawRig, reference, legacy } from './rig.js?v=6';
 
 const $ = id => document.getElementById(id);
 const view = $('view'), ctx = view.getContext('2d');
-const storageKey = 'momalarm-newborn-v05-rig-v1';
+const version=legacy?'05':'06',label=legacy?'V0.5':'V0.6';
+const storageKey='momalarm-newborn-v'+version+'-rig-v1';
+import {pose,limits} from './motion.js?v=6';
+let phase=0,playing=false,last=0,frame;
+const preview=()=>phase?pose(state,$('part').value,phase,+$('amount').value/100):state;
+function tick(now){
+  phase=(phase+Math.min(80,now-last)*Math.PI/1600*Number($('speed').value))%(2*Math.PI);
+  last=now;draw();frame=requestAnimationFrame(tick);
+}
+function stop(){
+  cancelAnimationFrame(frame);playing=false;phase=0;
+  $('play').textContent='播放测试';draw();
+}
+function motionControls(){
+  $('version').value=version;
+  $('version').onchange=()=>location.replace($('version').value==='05'?'?v=05':'?v=06');
+  const update=()=>{
+    const degrees=limits[$('part').value];
+    $('am').textContent=$('amount').value+'%'+(degrees?' · ±'+Number((degrees*$('amount').value/100).toFixed(1))+'°':'');
+    $('sp').textContent=$('speed').value+'×';draw();
+  };
+  $('speed').oninput=$('amount').oninput=update;
+  $('part').onchange=()=>{
+    selected=$('part').value==='all'?'body':$('part').value;
+    if(['solo','reference','compare'].includes(mode))setMode('rig');
+    update();sync();
+  };
+  $('play').onclick=()=>{
+    playing=!playing;
+    if(playing){
+      if(mode==='reference'||mode==='compare')setMode('rig');
+      last=performance.now();frame=requestAnimationFrame(tick);
+    }else cancelAnimationFrame(frame);
+    $('play').textContent=playing?'暂停':'继续';
+  };
+  $('rest').onclick=()=>{stop();status('已回到静态姿态');};
+  update();
+}
 const images = new Map(), alpha = new Map(), past = [], future = [];
 let state = defaults(), selected = 'body', mode = 'compare', zoom = 1, offset = {x:0,y:0};
 let ready = false, drag, gesture, layout = [];
@@ -68,7 +105,7 @@ function draw() {
     ctx.scale(s,s);
     if (refOnly) ctx.drawImage(images.get(reference),0,0);
     else {
-      drawRig(ctx,state,images);
+      drawRig(ctx,preview(),images);
       if (mode==='overlay') {
         ctx.globalAlpha = Number($('blend').value);
         ctx.drawImage(images.get(reference),0,0);
@@ -102,7 +139,7 @@ function button(label, action, attributes = {}) {
 function renderLayers() {
   const panel = $('layers');
   panel.replaceChildren();
-  for (const layer of [...state.layers].reverse()) {
+  for (const layer of [...preview().layers].reverse()) {
     const item = document.createElement('div');item.className='layer';
     const name = catalog[layer.id].name;
     const pick = button('',() => {
@@ -208,15 +245,15 @@ function setMode(value) {
   document.querySelector('main').classList.toggle('solo',mode==='solo');
   $('stage').classList.toggle('compare',mode==='compare');
   $('blend-label').hidden=mode!=='overlay';
-  const labels = mode==='compare'?['用户认可原画','V0.5 分层拼装']:
-    [mode==='reference'?'用户认可原画':mode==='overlay'?'原画叠加于拼装结果':'V0.5 分层拼装'];
+  const labels = mode==='compare'?['用户认可原画',label+' 分层拼装']:
+    [mode==='reference'?'用户认可原画':mode==='overlay'?'原画叠加于拼装结果':label+' 分层拼装'];
   $('labels').replaceChildren(...labels.map(text => Object.assign(document.createElement('span'),{textContent:text})));
   draw();
 }
 function hit(x,y) {
   const pane=layout.find(p => x>=p.left && x<p.right && !p.refOnly);
   if (!pane || mode==='solo') return null;
-  for (const layer of [...state.layers].reverse()) {
+  for (const layer of [...preview().layers].reverse()) {
     if (!layer.visible || layer.opacity<=0) continue;
     const [a,b,c,d]=matrix(layer), det=a*d-b*c;
     const dx=(x-pane.x)/pane.s-layer.x, dy=(y-pane.y)/pane.s-layer.y;
@@ -224,7 +261,7 @@ function hit(x,y) {
     const py=Math.floor((-b*dx+a*dy)/det+layer.pivotY);
     const mask=alpha.get(getAsset(layer).path);
     if (px>=0 && py>=0 && px<mask.width && py<mask.height &&
-        mask.data[(py*mask.width+px)*4+3]>30) return {layer,pane};
+        mask.data[(py*mask.width+px)*4+3]>30) return {layer:state.layers.find(item=>item.id===layer.id),pane};
   }
   return null;
 }
@@ -315,17 +352,17 @@ function actions() {
   },'已切换表情并保存');
   $('reset-layer').onclick=() => edit(() => {const i=state.layers.indexOf(current());state.layers[i]=placement(selected);},'已恢复部件默认参数');
   $('reset-all').onclick=() => { $('confirm').returnValue='';$('confirm').showModal(); };
-  $('confirm').onclose=() => {if ($('confirm').returnValue==='reset') edit(() => {state=defaults();},'已恢复校准版本');};
+  $('confirm').onclose=() => {if ($('confirm').returnValue==='reset') edit(() => {stop();state=defaults();},'已恢复校准版本');};
   $('import').onclick=() => $('file').click();
   $('file').onchange=async () => {
     const file=$('file').files[0];$('file').value='';
     if (!file) return;
     try {
       if (file.size>100000) throw Error('参数文件过大。');
-      const next=validate(JSON.parse(await file.text()));edit(() => {state=next;},'已导入并保存参数');
+      const next=validate(JSON.parse(await file.text()));edit(() => {stop();state=next;},'已导入并保存参数');
     } catch(error) {status('导入失败 · '+error.message);}
   };
-  $('json').onclick=() => {download(new Blob([json()],{type:'application/json'}),'newborn-v05-rig.json');status('已导出 JSON');};
+  $('json').onclick=() => {download(new Blob([json()],{type:'application/json'}),'newborn-v'+version+'-rig.json');status('已导出 JSON');};
   $('copy').onclick=async () => {
     try {await navigator.clipboard.writeText(json());status('JSON 已复制');}
     catch {
@@ -339,7 +376,7 @@ function actions() {
     const target=document.createElement('canvas');Object.assign(target,size);
     drawRig(target.getContext('2d'),state,images);
     target.toBlob(blob => {
-      if (blob) {download(blob,'newborn-v05-rig.png');status('已导出透明 PNG');}
+      if (blob) {download(blob,'newborn-v'+version+'-rig.png');status('已导出透明 PNG');}
       else status('PNG 导出失败，请重试。');
     });
   };
@@ -361,9 +398,9 @@ async function start() {
       if (saved) {state=validate(JSON.parse(saved));restored=true;}
     } catch {status('本地进度无法读取，已加载校准版本。');}
     if (matchMedia('(max-width: 760px)').matches) $('parameters').open=false;
-    renderFields();actions();ready=true;
+    renderFields();actions();motionControls();ready=true;
     setMode('compare');sync();
-    status(restored?'已恢复本地进度':'V0.5 素材已加载');
+    status(restored?'已恢复本地进度':label+' 素材已加载');
     new ResizeObserver(draw).observe(view);
   } catch(error) {
     status('素材加载失败，请刷新重试。');

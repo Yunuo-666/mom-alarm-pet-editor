@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新生期小恐龙 · 拼装编辑器</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="editor.js"></script>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div><p>与诺的闹钟 · V3.3</p><h1>新生期拼装编辑器</h1></div></div><output id="status" aria-live="polite">正在加载 V0.5 素材…</output></header>
+<main>
+<section class="preview" aria-label="画布预览">
+  <div class="preview-head"><h2>画布预览</h2><div class="history"><button id="undo">撤销</button><button id="redo">重做</button></div></div>
+  <div class="modes" aria-label="预览模式">
+    <button data-mode="compare" aria-pressed="true">并排对比</button><button data-mode="overlay">半透明叠加</button><button data-mode="reference">原画</button><button data-mode="rig">拼装</button><button data-mode="solo">专注预览</button>
+  </div>
+  <div id="stage" class="stage checker"><canvas id="view" aria-label="原画和分层拼装画布"></canvas></div>
+  <div id="labels" class="labels"><span>用户认可原画</span><span>V0.5 分层拼装</span></div>
+  <div class="view-tools">
+    <div class="group"><button id="zoom-out" aria-label="缩小">−</button><button id="fit" aria-label="重置画布视图">适应</button><button id="zoom-in" aria-label="放大">＋</button><button id="pan" aria-pressed="false">平移</button></div>
+    <label class="background">背景 <select id="background"><option value="checker">棋盘格</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
+    <label class="pivot-toggle"><input id="show-pivot" type="checkbox" checked> 显示旋转中心</label>
+    <label id="blend-label" hidden>原画透明度 <input id="blend" type="range" min="0" max="1" step=".01" value=".5"></label>
+  </div>
+  <div class="file-tools"><button id="import">导入 JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button id="json">导出 JSON</button><button id="copy">复制 JSON</button><button id="png" class="primary">导出透明 PNG</button></div>
+</section>
+<aside id="editor-panel">
+<details open><summary>图层</summary><div class="layer-tools"><button id="raise">上移一层</button><button id="lower">下移一层</button><button id="open-assets">全部素材</button></div><div id="layers"></div></details>
+<details id="parameters" open><summary>部件参数 <span id="selected-name"></span></summary>
+ <div class="params"><label id="variant-row" hidden>替代素材 <select id="variant"></select></label><div id="fields"></div><label><input id="mirror" type="checkbox"> 水平镜像</label>
+ <div class="reset"><button id="reset-layer">恢复部件默认</button><button id="reset-all">恢复全部默认</button></div></div>
+</details>
+</aside>
+</main>
+<dialog id="asset-dialog"><form method="dialog"><div class="preview-head"><h2>V0.5 可用图层</h2><button>关闭</button></div></form><div id="asset-grid"></div></dialog>
+<dialog id="copy-dialog" aria-labelledby="copy-heading">
+  <form method="dialog"><div class="preview-head"><h2 id="copy-heading">手动复制 JSON</h2><button>关闭</button></div></form>
+  <p>浏览器未允许直接复制。请长按下方文本，选择「全选」和「复制」。</p>
+  <textarea id="copy-text" rows="9" readonly aria-label="完整拼装 JSON"></textarea>
+  <button id="select-json">全选 JSON</button>
+</dialog>
+<dialog id="confirm"><form method="dialog"><h2>恢复全部默认参数？</h2><p>当前拼装会恢复至初次校准版本。可用「撤销」找回编辑。</p><div><button value="cancel">返回</button><button value="reset" class="primary">确认恢复</button></div></form></dialog>
+</body>
+</html>

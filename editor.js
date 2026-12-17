@@ -51,7 +51,7 @@ const json = () => JSON.stringify(state, null, 2);
 const definitions = [
   ['x','位置 X',-1312,2624,1],['y','位置 Y',-1199,2398,1],['rotation','旋转 °',-180,180,.5],
   ['uniform','等比',.05,5,.01],['scaleX','缩放 X',.05,5,.01],['scaleY','缩放 Y',.05,5,.01],
-  ['pivotX','中心 X',-100,650,1],['pivotY','中心 Y',-100,650,1],['opacity','不透明度',0,1,.01],
+  ['pivotX','中心 X',-100,legacy?650:1000,1],['pivotY','中心 Y',-100,legacy?650:1000,1],['opacity','不透明度',0,1,.01],
 ];
 
 function remember() {

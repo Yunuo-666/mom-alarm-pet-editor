@@ -1,0 +1,173 @@
+import {create,sample,project} from './timeline2.js?v=2';
+
+// Local play time only. All cues use the editor's millisecond keyframe sampler.
+const random=(a,b)=>a+Math.random()*(b-a);
+const choose=items=>items[Math.floor(Math.random()*items.length)];
+const ease=x=>x*x*(3-2*x);
+const mouth=['smile','small','mid','open'],eyes=['closed','half','soft','open'];
+const neutral=()=>({root:{scaleY:1,scaleX:1},head:{tilt:0,nod:0,shake:0,shiftY:0,stretch:0},
+ leftArm:{rotation:0},rightArm:{rotation:0},tail:{rotation:0},
+ leftEye:{expression:'open'},rightEye:{expression:'open'},mouth:{expression:'open'}});
+function blend(a,b,t){
+ const out=neutral();
+ for(const [id,entries] of Object.entries(out))for(const key of Object.keys(entries)){
+  const l=a[id][key],r=b[id][key];
+  if(key==='expression'){
+   const states=id==='mouth'?mouth:eyes;
+   entries[key]=states[Math.round(states.indexOf(l)*(1-t)+states.indexOf(r)*t)]
+  }else entries[key]=l+(r-l)*t;
+ }
+ return out;
+}
+const variants={
+ pet:['好舒服呀！','再摸摸我吧','好喜欢你呀'],
+ poke:['咦？','有点痒呢！','吓我一小跳'],
+ feed:['啊呜！','草莓好香呀','开饭啦！']
+};
+function reaction(base,action,index){
+ const clip=create(action,base);clip.loop=false;
+ const set=(id,key,points)=>{clip.tracks[id][key]=points.map(([ms,value])=>({ms,value,ease:key==='expression'?'step':'smooth'}))};
+ const both=points=>{for(const id of ['leftEye','rightEye'])set(id,'expression',points)};
+ const lips=p=>set('mouth','expression',p);
+ const rotate=(id,p)=>set(id,'rotation',p);
+ const tilt=p=>set('head','tilt',p);
+ const nod=p=>set('head','nod',p);
+ const sign=[1,-1,1][index];
+ if(action==='pet'){
+  clip.durationMs=2020;
+  tilt([[0,0],[460,[5.8,-5.4,3][index]],[920,sign*3.6],[1380,index===2?-3:sign*1.4],[2010,0]]);
+  nod([[0,0],[290,-.46],[690,.21],[1100,-.24],[1820,0]]);
+  both([[0,'open'],[65,'soft'],[105,'half'],[145,'closed'],[index===1?1170:850,'half'],[1240,'soft'],[1360,'open']]);
+  lips(index===1?[[0,'open'],[125,'mid'],[210,'small'],[315,'smile'],[1160,'small'],[1280,'mid'],[1480,'open']]:
+   [[0,'open'],[860,'mid'],[980,'small'],[1100,'smile'],[1490,'small'],[1650,'mid'],[1780,'open']]);
+  rotate('tail',[[0,0],[260,-9],[620,8],[980,-7],[1350,6],[1900,0]]);
+  rotate('rightArm',[[0,0],[440,9+index],[820,3],[1230,8],[1930,0]]);
+  rotate('leftArm',[[0,0],[560,-5-index],[1200,-2],[1950,0]]);
+ }else if(action==='poke'){
+  clip.durationMs=1340;
+  const side=[-1,1,-.6][index];
+  set('root','scaleY',[[0,1],[155,.954],[370,1.016],[650,.992],[1000,1]]);
+  set('root','scaleX',[[0,1],[155,1.027],[380,.993],[920,1]]);
+  tilt([[0,0],[220,side*4.8],[520,side*3.7],[1110,0]]);
+  nod([[0,0],[160,-.51],[410,-.23],[680,.22],[1160,0]]);
+  both([[0,'open'],[55,'half'],[95,'closed'],[205,'half'],[255,'open']]);
+  lips([[0,'open'],[55,'mid'],[100,'small'],[415,index===1?'smile':'small'],[710,'small'],[860,'mid'],[1010,'open']]);
+  rotate('rightArm',[[0,0],[230,11],[660,4],[1100,0]]);
+  rotate('leftArm',[[0,0],[200,-8],[630,-3],[1110,0]]);
+  rotate('tail',[[0,0],[250,-6*side],[640,2*side],[1230,0]]);
+ }else{
+  clip.durationMs=3620;
+  tilt([[0,0],[460,[3,-3,1][index]],[1240,0],[2240,-sign*2.4],[2850,sign*4],[3500,0]]);
+  nod([[0,0],[310,-.53],[660,.61],[990,-.08],[1240,.46],[1550,0],[1810,.39],[2100,-.04],[2330,.32],[2840,-.29],[3540,0]]);
+  lips([[0,'open'],[80,'mid'],[145,'small'],[235,'mid'],[305,'open'],[560,'mid'],[630,'small'],[705,'smile'],
+   [890,'small'],[1010,'mid'],[1140,'small'],[1220,'smile'],[1440,'small'],[1550,'mid'],[1690,'small'],[1780,'smile'],
+   [2020,'small'],[2250,'smile'],[3020,'small'],[3200,'mid'],[3320,'open']]);
+  both([[0,'open'],[580,'soft'],[630,'half'],[690,'closed'],[955,'half'],[1040,'soft'],[1110,'open'],
+   [2140,'soft'],[2200,'half'],[2270,'closed'],[2930,'half'],[3010,'soft'],[3120,'open']]);
+  rotate('leftArm',[[0,0],[530,-8+index*1.6],[1750,-6],[2580,-2],[3410,0]]);
+  rotate('rightArm',[[0,0],[480,10+index],[1800,8],[2500,4],[3450,0]]);
+  rotate('tail',[[0,0],[410,[-8,7,-6][index]],[880,sign*5],[1640,0],[2380,[-9,9,-6][index]],[2780,sign*7],[3240,-5],[3590,0]]);
+ }
+ return clip
+}
+function apply(out,clip,ms,gain=1,filter=()=>true){
+ for(const [id,track] of Object.entries(clip.tracks))for(const key of Object.keys(track)){
+  if(!filter(id,key)||!Object.hasOwn(out[id]||{},key))continue;
+  const v=sample(clip,id,key,ms);
+  out[id][key]=key==='expression'?v:out[id][key]+(v-out[id][key])*gain;
+ }
+}
+export class Pet {
+ constructor(base){
+  this.base=base;this.rest=create('idle',base);
+  this.samples=new Map(project(base).clips.map(c=>[c.name.replace('示例 · ',''),c]));
+  this.time=0;this.breath=0;this.period=random(3150,4200);
+  this.lastFood=0;this.lastPet=0;this.nextMood=9500;this.mood='心情不错';
+  this.state='idle';this.need='';this.prior={};this.pose=neutral();
+  this.cues={
+   blink:{next:random(850,1750),gap:[2000,4550],choices:['单次眨眼','单次眨眼','连续眨眼','慢慢眨眼']},
+   head:{next:random(3200,5200),gap:[3400,6900],choices:['左右歪头','轻轻点头','左右摇头','好奇歪头']},
+   mouth:{next:random(1800,3200),gap:[2800,5800],choices:['自然张合','轻微张合','开心张嘴']},
+   tail:{next:random(300,1150),gap:[1200,4050],choices:['开心晃脑']}
+  }
+ }
+ get busy(){return this.state!=='idle'&&this.state!=='calm'}
+ start(action){
+  if(this.busy||!Object.hasOwn(variants,action))return false;
+  const index=choose([0,1,2].filter(i=>i!==this.prior[action]));
+  this.prior[action]=index;
+  const speed=random(.94,1.07);
+  this.event={action,index,speed,from:this.pose,clip:reaction(this.base,action,index),at:this.time};
+  this.state={pet:'happy',poke:'startled',feed:'eating'}[action];
+  this.mood=variants[action][index];this.need='';
+  if(action==='feed')this.lastFood=this.time;
+  if(action==='pet')this.lastPet=this.time;
+  for(const cue of Object.values(this.cues))cue.clip=null;
+  return true
+ }
+ idle(out){
+  const t=this.time;
+  if(t>=this.nextMood){
+   this.need=t-this.lastFood>45000&&this.need!=='slightly_hungry'?'slightly_hungry':
+    t-this.lastPet>24000&&this.need!=='wants_attention'?'wants_attention':'';
+   this.mood=this.need==='slightly_hungry'?'有点饿啦':this.need?'想被摸摸':this.mood==='心情不错'?'正在发呆':'心情不错';
+   this.nextMood=t+random(7400,11800)
+  }
+  this.active=[];
+  for(const [name,cue] of Object.entries(this.cues)){
+   if(!cue.clip&&t>=cue.next){
+    cue.clip=this.samples.get(choose(cue.choices));cue.at=t;
+    cue.gain=random(.6,1);cue.rate=name==='blink'?random(.91,1.15):random(.83,1.23);
+   }
+   if(!cue.clip)continue;
+   const ms=(t-cue.at)*cue.rate;
+   if(ms>=cue.clip.durationMs){
+    cue.clip=null;
+    const faster=(this.need==='slightly_hungry'&&name==='mouth')||(this.need==='wants_attention'&&name==='head');
+    cue.next=t+random(...cue.gap)*(faster ? .48 : 1);
+    continue
+   }
+   this.active.push(name);
+   if(name==='mouth'){
+    // The editor's mouth clips begin closed; ease into and out of them.
+    const phase=Math.min(ms,cue.clip.durationMs-ms);
+    out.mouth.expression=phase<100?'open':phase<205?'mid':phase<320?'small':sample(cue.clip,'mouth','expression',ms)
+   }else if(name==='blink')apply(out,cue.clip,ms,1,id=>id.endsWith('Eye'));
+   else if(name==='tail')apply(out,cue.clip,ms,cue.gain,id=>id==='tail');
+   else apply(out,cue.clip,ms,cue.gain,id=>id==='head');
+  }
+ }
+ advance(delta){
+  this.time+=delta;
+  this.breath+=delta/this.period;
+  if(this.breath>=1){this.breath%=1;this.period=random(3200,4350)}
+  let out=neutral();
+  if(this.state==='idle')this.idle(out);
+  else if(this.state==='calm'){
+   const t=(this.time-this.recovery)/480;
+   if(t>=1){
+    this.state='idle';this.mood='心情不错';this.nextMood=this.time+random(6500,9700);
+    for(const cue of Object.values(this.cues))cue.next=this.time+random(400,3600);
+   }else out=blend(this.last,out,ease(t))
+  }else{
+   const {clip,from,at,speed,action}=this.event;
+   const t=(this.time-at)*speed;
+   apply(out,clip,t);
+   const fade=action==='poke'?85:145;
+   if(t<fade)out=blend(from,out,ease(t/fade));
+   if(action==='feed'){
+    if(t>=2400){this.state='happy';this.mood='吃饱啦，真甜！'}
+    else if(t>=670)this.mood='嚼呀嚼…'
+   }
+   if(t>=clip.durationMs){
+    this.state='calm';this.recovery=this.time;this.last=out;
+    this.mood=action==='poke'?'没事啦':action==='feed'?'好满足呀':'好喜欢你呀'
+   }
+  }
+  this.pose=out;
+  const breathing=this.samples.get('轻微呼吸');
+  const t=breathing.durationMs*this.breath;
+  return {...out,root:{scaleX:out.root.scaleX*sample(breathing,'root','scaleX',t),
+   scaleY:out.root.scaleY*sample(breathing,'root','scaleY',t)}}
+ }
+}

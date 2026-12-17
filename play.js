@@ -36,11 +36,14 @@ function draw(dt){
   const t=Math.min(1,(pet.time-pet.event.at)*pet.event.speed/592);
   if(t===1){food.remove();food=null}
   else{
-   const r=buttons[2].getBoundingClientRect(),g=garden.getBoundingClientRect();
-   const target=poses.mouth.point,arc=Math.sin(t*Math.PI);
-   const x=(r.left+r.width/2-g.left)*(1-t)+(x0+target.x*scale)*t;
-   const y=(r.top+r.height/2-g.top)*(1-t)+(canvas.offsetTop+y0+target.y*scale)*t-72*arc;
-   food.style.transform='translate('+x+'px,'+y+'px) rotate('+(1-t)*28+'deg) scale('+Math.min(1,(1-t)*4)+')'
+   const r=buttons[2].querySelector("svg").getBoundingClientRect(),g=garden.getBoundingClientRect();
+   const target=poses.mouth.point;
+   // Ease toward the moving mouth, then stay centered for the final bite.
+   const u=Math.min(1,t/.88),remaining=(1-u)**2;
+   const x=(r.left+r.width/2-g.left)*remaining+(x0+target.x*scale)*(1-remaining)+28*4*u*remaining;
+   const y=(r.top+r.height/2-g.top)*remaining+(canvas.offsetTop+y0+target.y*scale)*(1-remaining);
+   const bite=Math.max(0,(t-.61)/.39),size=1-bite*bite*(3-2*bite);
+   food.style.transform="translate("+x+"px,"+y+"px) rotate("+remaining*28+"deg) scale("+size+")"
   }
  }
  ui()
@@ -62,7 +65,7 @@ function feedback(action){
  const x=x0+pt.x*scale,y=canvas.offsetTop+y0+pt.y*scale;
  if(action==='feed'){
   food=buttons[2].querySelector("svg").cloneNode(true);food.id="berry";garden.append(food);
-  Object.assign(food.style,{position:"absolute",pointerEvents:"none",width:"42px",height:"38px",left:"-21px",top:"-19px"});
+  Object.assign(food.style,{position:"absolute",pointerEvents:"none",width:"80px",height:"72px",left:"-40px",top:"-36px"});
   draw(0);return
  }
  spark.textContent=action==='pet'?'♥':'!';

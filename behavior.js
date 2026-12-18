@@ -1,7 +1,7 @@
-import {foods} from './menu.js?v=7';
-import {picnic} from './picnic.js?v=7';
+import {foods} from './menu.js?v=8';
+import {picnic} from './picnic.js?v=8';
 import {moves} from './moves.js?v=5';
-import {rules,fresh} from './care.js?v=7';
+import {rules,fresh} from './care.js?v=8';
 import {gardenClips} from './garden-clips.js?v=4';
 import {create,sample,project} from './timeline2.js?v=2';
 

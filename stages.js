@@ -1,9 +1,27 @@
 export const H=3600000;
 export const kinds=['stroke','poke','rock','quilt'];
-export const stages={
- egg:{duration:48*H,credit:1.5*H,cap:6*H,cooldown:2*H,actions:kinds,next:'newborn'},
- newborn:{duration:null,actions:['pet','poke','feed','nap'],sleep:20,wake:7,next:null}
+// Durations are stage-local. Only released destinations can change saved state.
+export const species={
+ dinosaur:{
+  egg:{id:'egg',name:'孵化期',duration:48*H,credit:1.5*H,cap:6*H,cooldown:2*H,
+   actions:kinds,next:'newborn',event:'hatch',enabled:true,sleep:null,wake:null},
+  newborn:{id:'newborn',name:'新生期',duration:7*24*H,actions:['pet','poke','feed','nap','wake'],
+   sleep:20,wake:7,next:'young',event:'grow',enabled:true},
+  young:{id:'young',name:'幼年期',enabled:false,duration:null,actions:[],sleep:null,wake:null,next:null,event:null}
+ }
 };
+export const stages=species.dinosaur;
+export function progress(s,config=stages){
+ const current=config[s.stage],next=config[current.next];
+ const remaining=current.id==='egg'?s.egg.remaining:current.duration===null?null:Math.max(0,current.duration-s.age);
+ return {current,next,remaining,ready:remaining===0&&!!next?.enabled}
+}
+// An animation must finish in the foreground before the caller commits its event.
+export function finishStage(s,event,config=stages){
+ const {current,next,ready}=progress(s,config);
+ if(!ready||event!==current.event)return false;
+ s.stage=next.id;s.age=0;return true
+}
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
 export function upgrade(s,isNew=false){
  const remaining=isNew?stages.egg.duration:0;
@@ -28,8 +46,8 @@ export function tend(s,i){
  e.bonus+=credit;e.remaining-=credit;return credit
 }
 export function birth(s,initial,now){
- if(s.stage!=='egg'||s.egg.remaining)return false;
- s.stage=stages.egg.next;s.born=now;s.last=Math.max(s.last,now);s.egg.cover=false;s.age=0;
+ if(!finishStage(s,'hatch'))return false;
+ s.born=now;s.last=Math.max(s.last,now);s.egg.cover=false;
  Object.assign(s,initial);return true
 }
 export function boundary(t,h){
@@ -37,8 +55,8 @@ export function boundary(t,h){
  if(+d<=t)d.setDate(d.getDate()+1);
  return +d
 }
-export function night(t){
- const h=new Date(t).getHours();return h>=stages.newborn.sleep||h<stages.newborn.wake
+export function night(t,stage=stages.newborn){
+ const h=new Date(t).getHours();return stage.sleep!==null&&(h>=stage.sleep||h<stage.wake)
 }
 const clamp=v=>Math.max(0,Math.min(100,v));
 export function settle(s,start,end,rules){

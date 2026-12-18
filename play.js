@@ -1,12 +1,12 @@
-import {stages,H,birth,tend,recap,boundary} from './stages.js?v=7';
-import {hatchFrame,shell,shellText} from './shell.js?v=7';
-import {foods,ids,levels,lightAt} from './menu.js?v=7';
-import {icon,contact} from './treats.js?v=7';
-import {rules,advance,care,fresh,key,legacy,previousKey,parse} from './care.js?v=7';
+import {progress,stages,H,birth,tend,recap,boundary} from './stages.js?v=8';
+import {hatchFrame,shell,shellText} from './shell.js?v=8';
+import {foods,ids,levels,lightAt} from './menu.js?v=8';
+import {icon,contact} from './treats.js?v=8';
+import {rules,advance,care,fresh,key,legacy,previousKey,parse} from './care.js?v=8';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './head.js?v=2';
 import {render} from './timeline2.js?v=2';
-import {Pet} from './behavior.js?v=7';
+import {Pet} from './behavior.js?v=8';
 
 const $=id=>document.getElementById(id);
 const canvas=$('pet'),ctx=canvas.getContext('2d'),images=new Map();
@@ -75,7 +75,7 @@ function touchShell(i){
  badge();save()
 }
 function startBirth(){
- if(!isEgg()||egg.open||life.egg.remaining)return;
+ if(egg.open||!progress(life).ready)return;
  egg.open=true;egg.elapsed=0;
  $('recap').hidden=true;
  main.querySelector('footer').inert=true;badge()
@@ -84,16 +84,18 @@ function drawEgg(dt){
  if(egg.open&&!$('panel').open)egg.elapsed+=dt;
  const h=egg.elapsed,e=life.egg;
  garden.dataset.state=egg.open?'hatching':'egg';
- const text=egg.open?h<1700?'咔嚓…咔嚓…':h<3550?'探出小脑袋啦！':'你好呀，我出生啦！':
+ const text=egg.open?h<1050?'咚、咚…':h<2820?'咔嚓…再用点力！':h<4200?'让我瞧瞧…':h<5870?'原来你在这里呀！':'你好呀，我出生啦！':
   egg.time-egg.touch<2150?egg.reply:!e.remaining?'我准备好啦！':e.remaining<3*H?'快见面啦！':e.remaining<14*H?'听，蛋壳里有动静':e.cover?'暖呼呼，好舒服':'摸摸我，听听心跳';
  if(mood.textContent!==text)mood.textContent=text;
  hatchFrame(ctx,life,egg,dt,main.dataset.light==='night',t=>{
-  const eye=t<2660?'closed':t<2880?'half':t<3070?'soft':t>4330&&t<4490?'closed':'open';
-  const phase=Math.max(0,Math.min(1,(t-2570)/2900));
-  const wave=Math.sin(phase*Math.PI*4);
-  render(ctx,pet.rest,0,images,{leftEye:{expression:eye},rightEye:{expression:eye},mouth:{expression:t<3110?'small':'open'},head:{tilt:wave*4},rightArm:{rotation:wave*12},tail:{rotation:-wave*8}})
+  const ease=(start,length)=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,(t-start)/length)));
+  const blink=Math.min(Math.abs(t-4540),Math.abs(t-6690));
+  const eye=t<2930||blink<69?'closed':t<3130||blink<115?'half':t<3390||blink<155?'soft':'open';
+  const look=ease(3050,620)-2*ease(3860,770)+ease(4940,690);
+  const wave=Math.sin(ease(6060,1900)*Math.PI*4);
+  render(ctx,pet.rest,0,images,{leftEye:{expression:eye},rightEye:{expression:eye},mouth:{expression:t<4620?'small':'open'},head:{tilt:look*5+wave*3},rightArm:{rotation:wave*13},tail:{rotation:-wave*9}})
  });
- if(h>=5600){
+ if(h>=8050){
   birth(life,rules.initial,Date.now());save();reset();pet.perform('joy','你好呀，以后一起玩吧')
  }
 }
@@ -151,7 +153,28 @@ function describe(){
 }
 function controls(){
  const panel=$('panel'),note=$('note');
+ let previewAt=null;
+ function road(){
+  const {current,next,remaining}=progress(life);
+  $('coverCheck').textContent=life.egg.cover?'已盖好 · 掀开':'未盖被 · 盖好';
+  const minutes=Math.ceil(remaining/60000);
+  const duration=[Math.floor(minutes/1440)+' 天',Math.floor(minutes%1440/60)+' 小时',minutes%60+' 分钟'].filter(x=>!x.startsWith('0 ')).join(' ');
+  $('roadTitle').textContent=current.name+'　→　'+next.name+(next.enabled?'':'（预备）');
+  $('distance').textContent=isEgg()?(life.egg.cover?'被窝暖暖的':'被子已掀开')+' · '+shellText(life.egg):
+   (minutes?'距成长预演还剩 '+duration:'已到成长预演时间')+' · 暂按 7 天体验，仍会留在新生期';
+  if(previewAt!==null){
+   const virtual={...life,age:current.duration-Math.max(0,previewAt-Date.now())};
+   const left=progress(virtual).remaining;
+   $('keepsake').hidden=false;
+   $('keepsake').textContent=left?'模拟中 · 还差 '+Math.ceil(left/60000)+' 分钟就要长大啦':'成长纪念预览 · 第一个星期，谢谢你陪我从蛋壳里探出头，一天天长大。';
+  }
+ }
+ $('almost').onclick=()=>{previewAt=Date.now()+600000;road()};
+ $('showGrowth').onclick=()=>{previewAt=Date.now();road()};
+ $('bananaTest').onclick=()=>{$('dish').value='banana';$('quick').click()};
+ $('coverCheck').onclick=()=>{life.egg.cover=!life.egg.cover;apply();panel.close()};
  function info(){
+  road();
   $('schedule').textContent=(testingEgg?'临时试蛋 · 不写入存档 · ':'')+(isEgg()?'孵化期 · '+shellText(life.egg):'新生期 · '+(life.sleeping?'睡眠':'清醒')+' · 作息 20:00–07:00')+' · 作息钟 '+clock();
   $('now').textContent='正在播放 · '+describe();
   $('clock').textContent='现实时间 '+new Date().toLocaleTimeString()+' · 累计模拟 '+Math.round(life.sim/60000)+' 分钟';
@@ -172,8 +195,9 @@ function controls(){
   const n=$('left').valueAsNumber;
   if(Number.isFinite(n)&&n>=0&&n<=48)remaining(Math.round(n*H))
  };
+ $('replay').onclick=()=>{$('trial').onclick();$('hatch').click()};
  $('trial').onclick=()=>{
-  if(testingEgg)return;
+  previewAt=null;$('keepsake').hidden=true;
   sync();testingEgg=true;life=fresh();$('recap').hidden=true;
   $('returnPet').hidden=false;$('ver').hidden=true;$('trial').hidden=true;$('backup').hidden=true;
   apply();panel.close()
@@ -189,12 +213,12 @@ function controls(){
   if(life.sleeping)life.since=at-8*H;
   apply();panel.close()
  }
- $('bedtime').onclick=()=>beforeBoundary(20);
- $('dawn').onclick=()=>beforeBoundary(7);
+ $('bedtime').onclick=()=>beforeBoundary(stages.newborn.sleep);
+ $('dawn').onclick=()=>beforeBoundary(stages.newborn.wake);
  $('overnight').onclick=()=>{
   if(isEgg())return;
   sync();const t=life.last+life.sim;
-  const bed=boundary(t,20),end=boundary(bed,7)+60000;
+  const bed=boundary(t,stages.newborn.sleep),end=boundary(bed,stages.newborn.wake)+60000;
   advance(life,Date.now(),end-t);apply();panel.close();summary(t,0)
  };
  function setValues(values){
@@ -246,7 +270,7 @@ function controls(){
   reset();pet.perform($('list').value,null,true);panel.close()
  };
  for(const id of ['backup','tools','diary'])$(id).onclick=()=>{
-  cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
+  previewAt=null;$('keepsake').hidden=true;cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
   $('book').hidden=id!=='diary';if(id==='diary')diary();
   $('phase').value=life.scene;$('dish').onchange();
   $('debug').hidden=id!=='tools';$('files').hidden=id!=='backup';panel.showModal()
@@ -309,6 +333,8 @@ function diary(){
   '<li>'+day(t)+' · 第一次'+(k==='nap'?'睡在小窝里':(k==='milk'?'喝':'吃')+foods[k].name)+'</li>');
  const n=s.egg.visits.reduce((a,b)=>a+b,0);
  const total=s.counts.pet+s.counts.feed+s.counts.nap+n;
+ const week=s.stage==='newborn'&&progress(s).remaining===0;
+ if(week)milestones.push('<li>新生期满一周 · 谢谢你陪我慢慢长大'+(s.sim?'（含模拟时间）':'')+'</li>');
  if(s.born)milestones.unshift('<li>'+day(s.born)+' · 亲眼看见它破壳</li>');
  if(n)milestones.unshift('<li>蛋期有效照料 '+n+' 次 · 加速 '+(s.egg.bonus/H).toFixed(2)+' 小时</li>');
  $('memory').innerHTML=`<b>一起度过了 ${days} 天</b>
@@ -399,7 +425,7 @@ function fly(){
  const sip=milk?bites.reduce((v,t)=>v+smooth((elapsed-t+185)/310),0):0;
  const angle=milk?(-48-16*smooth((elapsed-480)/670)+4*Math.sin(sip*2*Math.PI)+22*leave)*u:retreat*(item==='banana'?-12:12);
  const [ax,ay]=contact[item],a=angle*Math.PI/180;
- const cuts=({apple:[[0,0],[0,11],[12,14]],banana:[[0,0],[2,11]],carrot:[[0,0],[6,6],[12,12],[18,18]]})[item];
+ const cuts=({apple:[[0,0],[0,11],[12,14]],banana:[[0,0],[15,13]],carrot:[[0,0],[6,6],[12,12],[18,18]]})[item];
  let cx=0,cy=0;
  if(cuts&&stage){
   const step=smooth((elapsed-prev)/162);

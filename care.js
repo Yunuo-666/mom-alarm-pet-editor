@@ -1,5 +1,5 @@
-import {upgrade,validStage,settle,night} from './stages.js?v=7';
-import {foods,ids,tastes} from './menu.js?v=7';
+import {stages,upgrade,validStage,settle,night} from './stages.js?v=8';
+import {foods,ids,tastes} from './menu.js?v=8';
 export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',key='yunuo.garden.life.v07';
 function extend(s,now,old){
  return {...s,version:2,created:old?null:now,recordFrom:now,scene:'auto',
@@ -47,12 +47,12 @@ export function advance(s,now=Date.now(),skip=0){
 }
 export function care(s,action,now=Date.now(),item='berry'){
  advance(s,now);
- if(s.stage==='egg')return;
+ if(action==='petting')action='pet';
+ if(!stages[s.stage].actions.includes(action))return;
  const t=s.last+s.sim;
  if(action==='wake'){if(s.sleeping)s.woke=t;s.nightRest=s.sleeping=false;return}
- if(action==='petting')action='pet';
  s.counts[action]++;s.care=t;
- if(action==='nap'){s.first.nap??=now;s.nightRest=night(t);s.sleeping=true;s.since=t;s.tips|=8}
+ if(action==='nap'){s.first.nap??=now;s.nightRest=night(t,stages[s.stage]);s.sleeping=true;s.since=t;s.tips|=8}
  if(action==='pet')s.mood=limit(s.mood+rules.cuddle);
  if(action==='feed'){if(!s.meals[item])s.first[item]=now;s.meals[item]++;s.food=limit(s.food+foods[item].gain);s.mood=limit(s.mood+rules.treat)}
  if(action==='poke'&&s.mood>rules.floor)s.mood=Math.max(rules.floor,s.mood-rules.annoy);

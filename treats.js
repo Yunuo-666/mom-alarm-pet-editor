@@ -1,5 +1,5 @@
 // All food art shares the original 72 × 64 design box. Contact points in SVG units.
-export const contact={apple:[25,16],milk:[36,4],banana:[23,9],carrot:[19,7]};
+export const contact={apple:[25,16],milk:[36,4],banana:[8,26],carrot:[19,7]};
 export function icon(id,stage=0){
  if(id==='berry')return document.querySelector('#fruit').innerHTML;
  const a={
@@ -8,10 +8,12 @@ export function icon(id,stage=0){
  <path fill="url(#fruitRed)" stroke="#bd4943" d="M36 18C13 6 4 31 17 51Q24 62 36 57Q50 63 58 44Q68 8 36 18Z"/>
  <path fill="none" stroke="#ffe5c6" stroke-width="4" d="M26 22Q20 23 19 30"/>
  ${stage?'<path d="M14 31Q15 15 30 17L36 18Q37 24 31 26Q27 33 20 31Z" fill="#fff3cb" stroke="#d77052"/>':''}`,
- banana:`<path fill="#fff2bf" stroke="#d89d39" d="M35 44Q15 25 19 10Q22 3 29 9Q33 24 49 27Z"/>
- <path fill="url(#fruitGold)" stroke="#c4822b" d="M29 28Q43 35 53 23L57 28Q50 49 33 53Q19 57 9 48Q27 48 30 35Q20 41 8 33Q20 32 22 22Z"/>
- <path fill="#ffe384" stroke="#c4822b" d="M33 30Q50 27 61 48Q50 42 47 48Q48 36 33 30Z"/>
- <path stroke="#fff2aa" fill="none" d="M27 48Q36 46 40 39"/>`,
+ banana:`<path fill="url(#fruitGold)" stroke="#b47a27" d="M7 29Q6 23 11 24C27 37 48 35 55 14L54 7L62 5L63 16C70 47 32 76 7 29Z"/>
+ <path fill="#f6ad27" stroke="none" d="M12 34C33 56 59 37 62 18C61 52 29 64 12 34Z"/>
+ <path fill="none" stroke="#fff6a5" stroke-width="3.6" d="M17 33Q37 45 53 27"/>
+ <path fill="#b4c54d" stroke="#97772c" d="M55 15L53 7L62 5L63 16Q60 13 55 15Z"/>
+ <path stroke="#80542b" stroke-width="4" d="M54 7L61 5M7 29L10 25"/>
+ ${stage?'<path fill="#fff5cf" stroke="#c3862f" d="M21 32Q31 36 37 34Q32 38 32 42Q26 44 25 50Q18 46 15 42Z"/>':''}`,
  milk:`<path fill="#ffc68c" stroke="#b77946" d="M27 18Q26 13 32 11V7C32 1 40 1 40 7V11Q46 13 45 18Z"/>
  <rect x="21" y="21" width="30" height="39" rx="10" fill="#c9e8ed" stroke="#568aa1"/>
  <rect class="level" x="24" y="26" width="24" height="31" rx="5" fill="#fffdf2" stroke="none"/>
@@ -26,7 +28,7 @@ export function icon(id,stage=0){
  }[id];
  const cut=id==='apple'&&stage?'<circle cx="22" cy="13" r="12"/><circle cx="13" cy="19" r="10"/><circle cx="13" cy="26" r="8"/>'+(stage>1?'<circle cx="40" cy="12" r="17"/><circle cx="53" cy="20" r="12"/>':''):
  id==='carrot'&&stage?'<path d="M0 0H'+(24+stage*13)+'L0 '+(24+stage*13)+'Z"/>':
- id==='banana'&&stage?'<circle cx="24" cy="5" r="14"/>':'';
+ id==='banana'&&stage?'<path d="M0 0H35V30Q25 32 26 37Q20 36 19 41Q14 41 14 48H0Z"/>':'';
  return `<svg viewBox="0 0 72 64" aria-hidden="true" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">
  ${cut?'<defs><mask id="eaten"><rect width="72" height="64" fill="white"/><g fill="black">'+cut+'</g></mask></defs>':''}
  <g ${cut?'mask="url(#eaten)"':''}>${a}</g></svg>`

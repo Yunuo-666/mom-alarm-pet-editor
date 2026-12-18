@@ -128,3 +128,6 @@ main.egg[data-light=night] #incubate{color:white}
 .egg.ready #meet{height:calc(2 * clamp(64px,10svh,100px) + clamp(8px,1.6svh,14px));margin:0 auto;width:100%;background:radial-gradient(ellipse at center,#fff7cf,#ffdfa0);color:#775133}
 @media(max-height:630px){.egg.ready #meet{height:calc(118px + clamp(8px,1.6svh,14px))}}
 #panel input[type=number]{border-radius:10px;border:1px solid #abbb91;padding:8px;color:inherit}
+#road{padding:12px;border-radius:17px;background:#edf6e3;color:#385635;margin-bottom:12px}
+#road p{margin:6px 0;line-height:1.55}
+#keepsake{padding:10px;background:#fff6d7;border-radius:13px;color:#865125}

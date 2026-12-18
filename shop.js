@@ -4,11 +4,11 @@ const $=id=>document.getElementById(id);
 export function shopUI({state,name,rename,commit,preview,tip,beforeOpen,onNav,openSchool,openWork,home}){
  const dlg=$('store'),page=$('shelf');
  let bag=false,category='全部',selected=null;
- const names=['花园','商店','背包','上学','打工','记录'];
- $('dock').innerHTML=names.map((name,i)=>`<button>${i===3?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10l10-6 10 6zM6 13v6q6 4 12 0v-6"/></svg>':i===4?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18h16M7 18V8h10v10M9 8V5h6v3M10 12h4"/></svg>':navArt[i===5?3:i]}${name}</button>`).join('');
+ const names=['花园','背包','商店','学习','打工','记录'];
+ $('dock').innerHTML=names.map((name,i)=>`<button>${i===3?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10l10-6 10 6zM6 13v6q6 4 12 0v-6"/></svg>':i===4?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18h16M7 18V8h10v10M9 8V5h6v3M10 12h4"/></svg>':navArt[i===5?3:i===1?2:i===2?1:i]}${name}</button>`).join('');
  const nav=Array.from($('dock').children);
  nav[0].onclick=home;
- nav[1].onclick=()=>open(false);nav[2].onclick=()=>open(true);nav[3].onclick=openSchool;nav[4].onclick=openWork;nav[5].onclick=()=>$('diary').click();
+ nav[1].onclick=()=>open(true);nav[2].onclick=()=>open(false);nav[3].onclick=openSchool;nav[4].onclick=openWork;nav[5].onclick=()=>$('diary').click();
  $('coins').onclick=()=>open(false);
  $('homeward').onclick=home;
  dlg.onclose=()=>preview(null);
@@ -16,10 +16,10 @@ export function shopUI({state,name,rename,commit,preview,tip,beforeOpen,onNav,op
  const owned=id=>id==='rename'?!!state().cards:Object.hasOwn(state().owned,id);
  function open(inBag){
   if(!beforeOpen()||!state())return;
-  bag=inBag;category='全部';list();if(!dlg.open)dlg.show();onNav(inBag?2:1)
+  bag=inBag;category='全部';list();if(!dlg.open)dlg.show();onNav(inBag?1:2)
  }
  function header(){
-  onNav(bag?2:1);
+  onNav(bag?1:2);
   $('shopTitle').textContent=bag?'我的背包':'花园小铺';
   $('cash').innerHTML=art.coin+state().balance+' 金币';
   dlg.scrollTop=0

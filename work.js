@@ -15,11 +15,11 @@ export function validWork(w,stamp){
  if(w.first!==null&&!stamp(w.first)||typeof w.guide!=='boolean')return false;
  for(const [id,d] of Object.entries(w.done))if(!jobs[id]||!d||!stamp(d.at)||!Number.isSafeInteger(d.wage)||d.wage<0)return false;
  const a=w.active;
- return a===null||!!(jobs[a.id]&&[a.start,a.elapsed,a.duration].every(stamp)&&a.duration===jobs[a.id].duration&&a.elapsed<a.duration&&typeof a.manual==='boolean'&&typeof a.settled==='boolean');
+ return a===null||!!(jobs[a.id]&&[a.start,a.elapsed,a.duration].every(stamp)&&a.duration===jobs[a.id].duration&&a.elapsed<a.duration&&a.wage===jobs[a.id].wage&&typeof a.manual==='boolean'&&a.settled===false);
 }
 export function hasSkill(s,required){return !required||(Array.isArray(required)&&required.length===0)||Object.keys(s.school?.done||{}).some(id=>s.school.done[id]&&courses[id]?.skill===required)}
 export function startWork(s,id){
- const c=jobs[id]; if(!c||s.stage!=='late'||s.sleeping||s.work.active||s.work.done[id]||s.school?.active||!hasSkill(s,c.requires))return false;
+ const c=jobs[id]; if(!c||s.stage!=='late'||s.sleeping||s.work.active||s.school?.active||!hasSkill(s,c.requires))return false;
  const now=s.last+s.sim;s.work.first??=now;s.work.active={id,start:now,elapsed:0,duration:c.duration,wage:c.wage,manual:false,settled:false};return true;
 }
 export function workSegment(s,start,end){

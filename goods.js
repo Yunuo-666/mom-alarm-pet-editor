@@ -1,3 +1,4 @@
+import {jobs} from './work.js?v=13';
 export const gift=500;
 const item=(name,cost,type,slot,action,tip)=>({name,cost,type,slot,action,tip,stage:'young'});
 export const goods={
@@ -36,13 +37,22 @@ export function change(w,id,op,t){
  return false
 }
 export function checkWallet(w,end){
- if(!w||Array.isArray(w.owned)||Array.isArray(w.slots)||typeof w.owned!=='object'||typeof w.slots!=='object'||!Array.isArray(w.log)||w.log.length>512||!w.owned||!w.slots||typeof w.learned!=='boolean')return false;
+ if(!w||Array.isArray(w.owned)||Array.isArray(w.slots)||typeof w.owned!=='object'||typeof w.slots!=='object'||!Array.isArray(w.log)||!w.owned||!w.slots||typeof w.learned!=='boolean')return false;
  const valid=t=>Number.isSafeInteger(t)&&t>=0&&t<=end;
  const first=w.log[0];if(!first||!valid(first.time)||first.source!=='gift'||first.amount!==gift)return false;
  const copy=wallet(first.time);
+ let lastWageTime=-1;
  for(const row of w.log.slice(1)){
-  if(typeof row.source!=='string'||!valid(row.time)||row.time<copy.log.at(-1).time)return false;
-  if(row.source.startsWith('work:')){if(!Number.isSafeInteger(row.amount)||row.amount<=0){return false}copy.balance+=row.amount;copy.log.push(row);continue}
+  if(!row||typeof row.source!=='string'||!valid(row.time)||row.time<copy.log.at(-1).time)return false;
+  if(row.source.startsWith('work:')){
+   const id=row.source.slice(5);
+   if(!Object.hasOwn(jobs,id)||row.amount!==jobs[id].wage||row.time<=lastWageTime||
+      !Number.isSafeInteger(copy.balance+row.amount))return false;
+   lastWageTime=row.time;
+   copy.balance+=row.amount;
+   copy.log.push(row);
+   continue;
+  }
   if(!change(copy,row.source,'buy',row.time)||copy.log.at(-1).amount!==row.amount)return false
  }
  const purchases=w.log.filter(row=>row.source!=='rename'&&!row.source.startsWith('work:')).length-1;

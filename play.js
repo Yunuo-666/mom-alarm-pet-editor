@@ -366,14 +366,14 @@ function controls(){
  };
  $('save').onclick=()=>{
   sync();const a=document.createElement('a');a.download='garden-'+life.id+'.json';
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(life,null,2)],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(life)],{type:'application/json'}));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  };
  $('load').onclick=()=>$('file').click();
  $('file').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
-   if(f.size>64000)throw Error();
+   if(f.size>8*1024*1024){note.textContent='备份超过 8 MB，请保留原文件';return}
    const next=parse(await f.text());
    if(!confirm('用这份生活备份替换当前记录？'))return;
    const before=next.last+next.sim,left=next.egg.remaining;life=advance(next);apply();summary(before,left);note.textContent=blocked?'当前只能临时使用，请导出备份':'已恢复生活存档'
@@ -385,7 +385,7 @@ function controls(){
   reset();pet.perform($('list').value,null,true);panel.close()
  };
  for(const id of ['backup','tools','diary'])$(id).onclick=()=>{
-  closePages();if(id==='diary')chooseNav(4);previewAt=null;$('keepsake').hidden=true;cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
+  closePages();if(id==='diary')chooseNav(5);previewAt=null;$('keepsake').hidden=true;cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
   $('book').hidden=id!=='diary';if(id==='diary')diary();
   $('phase').value=life.scene;$('dish').onchange();
   $('debug').hidden=id!=='tools';$('files').hidden=id!=='backup';panel.show()
@@ -552,10 +552,13 @@ function commit(id,op){
 function playItem(id,byHand=true,x){
  if(!life.shop||pet.locked||pet.tray||life.sleeping||id==='pillow')return;
  const it=goods[id];if(!it||life.shop.slots[it.slot]!==id)return;
- if(byHand){yard.start(id,pet.time,x,true);return}
+ if(byHand){
+  yard.start(id,pet.time,x,true);
+  if(!life.shop.played){life.shop.played={id,time:life.last+life.sim};write()}
+  return;
+ }
  stopGuide();yard.start(id,pet.time,x);
  pet.perform(it.action,({bear:'小熊，抱一抱',ball:'接住啦，推给你！',bubbles:'一起戳泡泡吧',flower:'花儿在点头呢',wheel:'风车转起来啦！'})[id]);
- if(byHand&&!life.shop.played){life.shop.played={id,time:life.last+life.sim};write()}
  nextVisit=pet.time+21500+Math.random()*18000
 }
 function toyTouch(e,x,y){
@@ -652,7 +655,7 @@ function grow(event){
  if(dragToy!==null||gesture||flight)return false;
  if(!mutateSchool(s=>finishStage(s,event)))return false;
  previewSize=null;$('endSize').hidden=true;stopGuide();
- if(!life.sleeping&&!pet.locked)pet.perform('joy',event==='school'?'我长大啦！可以去上学了！':'我长大啦！收到 '+gift+' 金币');
+ if(!life.sleeping&&!pet.locked)pet.perform('joy',event==='school'?'我长大啦！可以去上学了！':event==='work'?'我可以去打工啦！':'我长大啦！收到 '+gift+' 金币');
  notice(event==='school'?'下方出现「上学」啦':event==='work'?'下方出现「打工」啦':'收到 500 金币，商店和背包已开放');
  return true;
 }
@@ -674,7 +677,7 @@ function gardenControls(){
  chooseNav(0);pocket();
  $('schoolHome').onclick=closePages;
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&['school','store','panel'].some(id=>$(id).open))closePages();
+  if(e.key==='Escape'&&['school','store','work','panel'].some(id=>$(id).open))closePages();
  });
  $('studyStatus').onclick=openSchool;
  $('coins').setAttribute('aria-label','金币和商店');
@@ -921,7 +924,7 @@ function draw(dt){
  paint(pose);
  if(slots){
   const reach=pillowAway?Math.min(1,Math.max(0,(performance.now()-pillowStart-610)/850)):null;
-  if(pet.down===1)yard.draw(ctx,slots,pet.time,poses,images,true,life.wheel,reach,pet.rest.layers.find(part=>part.id==='leftArm'));
+  if(pet.down===1)yard.draw(ctx,slots,pet.time,poses,images,true,life.wheel,reach,pet.base.layers.find(part=>part.id==='leftArm'));
   else if(!pet.down)yard.draw(ctx,pet.locked||pet.tray?{left:slots.left,right:slots.right}:slots,pet.time,poses,images,false,life.wheel);
  }
  if(flight)fly();
@@ -1094,4 +1097,4 @@ async function start(){
  document.addEventListener('visibilitychange',playback);
  new ResizeObserver(()=>draw(0)).observe(canvas)
 }
-start().catch(()=>{mood.textContent='加载失败，点此重试';$('bubble').onclick=()=>location.reload();$('help').onclick=()=>location.reload()})
+start().catch(error=>{console.error('花园加载失败',error);mood.textContent='加载失败，点此重试';$('bubble').onclick=()=>location.reload();$('help').onclick=()=>location.reload()})

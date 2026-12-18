@@ -1,9 +1,10 @@
+import {wallet,gift} from './goods.js?v=10';
 export const H=3600000;
 export const kinds=['stroke','poke','rock','quilt'];
 // Durations are stage-local. Only released destinations can change saved state.
 export const species={
  dinosaur:{
-  egg:{id:'egg',name:'孵化期',duration:48*H,credit:1.5*H,cap:6*H,cooldown:2*H,
+  egg:{id:'egg',name:'孵化期',duration:48*H,touchCredits:2,credit:1.5*H,cap:6*H,cooldown:2*H,
    actions:kinds,next:'newborn',event:'hatch',enabled:true,sleep:null,wake:null},
   newborn:{id:'newborn',name:'新生期',duration:7*24*H,actions:['pet','poke','feed','nap','wake'],
    sleep:20,wake:7,next:'young',event:'grow',enabled:true},
@@ -21,14 +22,14 @@ export function finishStage(s,event,config=stages){
  const {current,next,ready}=progress(s,config);
  if(!ready||event!==current.event)return false;
  s.stage=next.id;s.age=0;
- if(event==='grow')s.shop={gift:s.last+s.sim,balance:gift,bought:null,placed:null};
+ if(event==='grow')s.shop=wallet(s.last+s.sim);
  return true
 }
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
 export function upgrade(s,isNew=false){
  const remaining=isNew?stages.egg.duration:0;
- return {...s,version:4,small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
-  egg:{remaining,cover:false,bonus:0,visits:[0,0,0,0],until:[0,0,0,0]}}
+ return {...s,version:5,small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
+  egg:{learned:false,credits:0,remaining,cover:false,bonus:0,visits:[0,0,0,0],until:[0,0,0,0]}}
 }
 export function validStage(s,stamp){
  const e=s.egg;
@@ -40,10 +41,13 @@ export function validStage(s,stamp){
 export function tend(s,i){
  const e=s.egg,c=stages.egg,now=s.last+s.sim;
  if(s.stage!=='egg'||!e.remaining||!kinds[i])return 0;
+ if(i===1)i=0;
  if(i===3)e.cover=!e.cover;
  if(now<e.until[i])return 0;
  e.until[i]=now+c.cooldown;s.care=now;
- if(e.visits[i]++)return 0;
+ e.visits[i]++;
+ if(i===0){if(e.credits>=c.touchCredits)return 0;e.credits++}
+ else if(e.visits[i]>1)return 0;
  const credit=Math.min(c.credit,c.cap-e.bonus,e.remaining);
  e.bonus+=credit;e.remaining-=credit;return credit
 }
@@ -96,7 +100,9 @@ export function recap(s,before,left){
  return events.join(' · ')||'回来啦，陪我坐坐吧'
 }
 
-export const gift=500,price=50,infancy=72*H;
+export {gift};
+const price=50; // V0.9 windmill migration only
+export const infancy=72*H;
 export function maturity(s){
  if(s.stage==='young'||!s.small)return 1;
  const x=Math.min(1,s.age/infancy);
@@ -110,11 +116,4 @@ export function validWallet(s,stamp){
   (w.bought===null?w.balance===gift&&w.placed===null:
    stamp(w.bought)&&w.bought>=w.gift&&w.bought<=s.last+s.sim&&w.balance===gift-price&&
     (w.placed===null||stamp(w.placed)&&w.placed>=w.bought&&w.placed<=s.last+s.sim))
-}
-export function trade(s,action){
- if(!stages[s.stage].actions.includes('shop'))return false;
- const w=s.shop,t=s.last+s.sim;
- if(action==='buy'&&w.bought===null&&w.balance>=price){w.balance-=price;w.bought=t;return true}
- if(action==='place'&&w.bought!==null&&w.placed===null){w.placed=t;return true}
- return false
 }

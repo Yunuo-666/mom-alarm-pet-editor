@@ -1,0 +1,43 @@
+export const gift=500;
+const item=(name,cost,type,slot,action,tip)=>({name,cost,type,slot,action,tip,stage:'young'});
+export const goods={
+ wheel:item('彩虹小风车',50,'装饰','left','watch','点风车，看它跟着风转呀转。'),
+ ball:item('彩色小皮球',80,'玩具','toy','joy','轻点或拖动球，它会抱一抱，再推给你。'),
+ bubbles:item('泡泡玩具',60,'玩具','toy','watch','点泡泡瓶吹泡泡，再戳一戳飘起来的泡泡。'),
+ bear:item('小熊玩偶',100,'玩具','toy','full','点小熊，陪它抱抱好朋友。'),
+ flower:item('向日葵盆栽',40,'装饰','right','watch','放在花园右边，和它一起看花儿摇摆。'),
+ pillow:item('柔软小抱枕',70,'家具','bed','sleep','放进睡窝，睡觉时就能靠着它歇一歇。')
+};
+for(const [id,it] of Object.entries(goods))it.art=id;
+export function credit(w,source,amount,time){
+ if(!Number.isSafeInteger(amount)||amount<=0||w.log.some(row=>row.source===source))return false;
+ w.balance+=amount;w.log.push({source,amount,time});return true
+}
+export function wallet(time){
+ const w={balance:0,owned:{},slots:{},log:[],used:null,played:null,learned:false};
+ credit(w,'gift',gift,time);return w
+}
+export function change(w,id,op,t){
+ if(!Object.hasOwn(goods,id))return false;
+ const {slot,cost}=goods[id];
+ if(op==='buy'){
+  if(Object.hasOwn(w.owned,id)||w.balance<cost)return false;
+  w.balance-=cost;w.owned[id]=t;w.log.push({source:id,amount:-cost,time:t});return true
+ }
+ if(!Object.hasOwn(w.owned,id))return false;
+ if(op==='put'&&w.slots[slot]!==id){w.slots[slot]=id;w.used??={id,time:t};return true}
+ if(op==='away'&&w.slots[slot]===id){delete w.slots[slot];return true}
+ return false
+}
+export function checkWallet(w,end){
+ if(!w||Array.isArray(w.owned)||Array.isArray(w.slots)||typeof w.owned!=='object'||typeof w.slots!=='object'||!Array.isArray(w.log)||w.log.length>7||!w.owned||!w.slots||typeof w.learned!=='boolean')return false;
+ const valid=t=>Number.isSafeInteger(t)&&t>=0&&t<=end;
+ const first=w.log[0];if(!first||!valid(first.time)||first.source!=='gift'||first.amount!==gift)return false;
+ const copy=wallet(first.time);
+ for(const row of w.log.slice(1)){
+  if(typeof row.source!=='string'||!valid(row.time)||row.time<copy.log.at(-1).time||!change(copy,row.source,'buy',row.time)||copy.log.at(-1).amount!==row.amount)return false
+ }
+ if(copy.balance!==w.balance||Object.keys(w.owned).length!==w.log.length-1||!Object.keys(copy.owned).every(id=>w.owned[id]===copy.owned[id]))return false;
+ for(const [slot,id] of Object.entries(w.slots))if(typeof id!=='string'||goods[id]?.slot!==slot||!Object.hasOwn(copy.owned,id))return false;
+ return [w.used,w.played].every(v=>v===null||valid(v.time)&&v.time>=copy.owned[v.id])&&(!Object.keys(w.slots).length||!!w.used)
+}

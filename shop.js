@@ -1,0 +1,65 @@
+import {goods} from './goods.js?v=10';
+import {art,navArt} from './toy-art.js?v=10';
+const $=id=>document.getElementById(id);
+export function shopUI({state,commit,preview,tip}){
+ const dlg=$('store'),page=$('shelf');
+ let bag=false,category='全部',selected=null;
+ const names=['花园','小铺','背包','记录'];
+ $('dock').innerHTML=names.map((name,i)=>`<button>${navArt[i]}${name}</button>`).join('');
+ const nav=Array.from($('dock').children);
+ nav[0].onclick=()=>tip('点花园里的物品，陪我一起玩');
+ nav[1].onclick=()=>open(false);nav[2].onclick=()=>open(true);nav[3].onclick=()=>$('diary').click();
+ $('coins').onclick=()=>open(false);
+ $('homeward').onclick=()=>dlg.close();
+ dlg.onclose=()=>preview(null);
+ const active=id=>state().slots[goods[id].slot]===id;
+ const owned=id=>Object.hasOwn(state().owned,id);
+ function open(inBag){
+  if(!state())return;
+  bag=inBag;category='全部';list();dlg.showModal()
+ }
+ function header(){
+  $('shopTitle').textContent=bag?'我的背包':'花园小铺';
+  $('cash').innerHTML=art.coin+state().balance+' 金币';
+  dlg.scrollTop=0
+ }
+ function list(){
+  selected=null;preview(null);header();
+  const items=Object.keys(goods).filter(id=>goods[id].stage==='young'&&(!bag||owned(id)));
+  page.innerHTML=`<div class="saying">${bag?'点物品放进花园，也可以收起来。':'挑一件喜欢的，先看看怎么玩。'}</div>
+   <div class="tabs">${(bag?['全部']:['全部','玩具','装饰','家具']).map(name=>`<button class="${category===name?'active':''}">${name}</button>`).join('')}</div><div class="cards"></div>`;
+  page.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{category=b.textContent;list()});
+  for(const id of items){
+   const it=goods[id];if(category!=='全部'&&category!==it.type)continue;
+   const b=document.createElement('button');b.dataset.item=id;
+   b.innerHTML=`<div>${art[it.art]}</div><b>${it.name}</b><small>${active(id)?'使用中':owned(id)?'已拥有':it.cost+' 金币'}</small>`;
+   page.querySelector('.cards').append(b);b.onclick=()=>detail(id)
+  }
+  const swap=document.createElement('button');swap.className='major';swap.textContent=bag?'去小铺看看':'打开背包';
+  swap.onclick=()=>{bag=!bag;category='全部';list()};page.append(swap)
+ }
+ function detail(id,message=''){
+  selected=id;header();
+  const it=goods[id],has=owned(id),on=active(id),poor=!has&&it.cost>state().balance;
+  const other=state().slots[it.slot];
+  const label=has?(on?'收进背包':it.slot==='bed'?'放进睡窝':other?'换下'+goods[other].name:'放进花园'):'确认购买 · '+it.cost+' 金币';
+  page.innerHTML=`<button id="backList">‹ 返回${bag?'背包':'商品'}</button>
+   <div class="showcase ${it.slot}"><canvas width="720" height="540"></canvas></div>
+   <div class="caption">${art[it.art]}<div><b>${it.name}</b><small>${it.cost} 金币 · ${has?'已拥有':'效果预览'}</small></div></div>
+   <p>${it.tip}</p><div role="status">${message||(poor?'金币还不够，先看看别的吧。':'')}</div>
+   <button class="major" id="confirmItem" ${poor?'disabled':''}>${label}</button>`;
+  preview(id,page.querySelector('canvas'));
+  $('backList').onclick=list;
+  const btn=$('confirmItem');
+  btn.onclick=()=>{
+   if(selected!==id||btn.disabled)return;
+   btn.disabled=true;
+   if(!commit(id,!has?'buy':on?'away':'put')){page.querySelector('[role=status]').textContent='没有保存成功，请刷新后重试';return}
+   if(!has){
+    detail(id,'买好啦！已放进背包。');
+    const go=document.createElement('button');go.textContent='去背包看看';go.onclick=()=>{bag=true;category='全部';list()};go.style.marginTop='10px';page.append(go);
+    const next=$('confirmItem');next.disabled=true;setTimeout(()=>next.disabled=false,470)
+   }else{dlg.close();tip(on?'收好啦，还在背包里':it.slot==='bed'?'睡觉时就能看到小抱枕啦':it.tip)}
+  }
+ }
+}

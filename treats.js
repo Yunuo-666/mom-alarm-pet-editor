@@ -1,5 +1,5 @@
 // All food art shares the original 72 × 64 design box. Contact points in SVG units.
-export const contact={apple:[25,16],milk:[36,4],banana:[22,7],carrot:[19,7]};
+export const contact={apple:[25,16],milk:[36,4],banana:[23,6],carrot:[19,7]};
 export function icon(id,stage=0){
  if(id==='berry')return document.querySelector('#fruit').innerHTML;
  const a={
@@ -8,15 +8,17 @@ export function icon(id,stage=0){
  <path fill="url(#fruitRed)" stroke="#bd4943" d="M36 18C13 6 4 31 17 51Q24 62 36 57Q50 63 58 44Q68 8 36 18Z"/>
  <path fill="none" stroke="#ffe5c6" stroke-width="4" d="M26 22Q20 23 19 30"/>
  ${stage?'<path d="M14 31Q15 15 30 17L36 18Q37 24 31 26Q27 33 20 31Z" fill="#fff3cb" stroke="#d77052"/>':''}`,
- banana:`<g stroke="#ae7528">
- <path fill="url(#fruitGold)" d="M31 31Q48 19 64 32Q55 32 51 42L35 39Z"/>
- <g opacity="${stage===2?0:1}"><path fill="#fff2ba" d="${stage?'M20 20Q25 23 28 18Q32 21 35 16':'M18 22C13 2 25 0 30 9L35 16'}Q40 26 49 30L38 44Q25 37 ${stage?'20 20':'18 22'}Z"/>
- <path stroke="#fffdf1" stroke-width="3" fill="none" d="${stage?'M26 25L31 31':'M21 12Q21 21 29 29'}"/></g>
- <path fill="url(#fruitGold)" d="M28 32Q37 33 47 28Q48 44 62 50L59 57Q38 56 28 32Z"/>
- <path fill="#986335" d="M61 49L66 51L63 58L58 57Z"/>
- <path fill="#ffdc48" d="M31 31Q12 23 5 48Q12 42 19 44Q20 34 31 31Z"/>
- <path fill="url(#fruitGold)" d="M37 32Q23 32 25 54Q31 48 39 51Q33 39 42 31Z"/>
- <path fill="none" stroke="#fff5ad" d="M31 38L30 44M44 36Q49 46 56 48"/>
+ banana:`<g stroke="#ad762e" stroke-width="2.1">
+ <path fill="#ffc638" d="M43 28C57 31 46 50 62 58Q48 60 46 44L40 37Z"/>
+ <path fill="#fff0a9" stroke="none" d="M45 30Q52 32 51 44Q48 35 45 35"/>
+ <g opacity="${stage===2?0:1}">
+ <path fill="#ffefb7" d="${stage?'M19 20Q24 24 28 19Q32 21 35 17':'M19 20C17 8 19 4 24 4C30 3 31 12 35 17'}Q39 27 49 31L40 43Q23 37 19 20Z"/>
+ <path fill="none" stroke="#fffce4" stroke-width="4" d="${stage?'M26 25':'M24 10Q24 18 28 24'}Q31 29 36 31"/></g>
+ <path fill="url(#fruitGold)" d="M26 30Q37 37 46 28Q51 37 64 37L65 45Q43 49 26 30Z"/>
+ <path fill="#896137" d="M63 37L68 37L68 44L64 45Z"/>
+ <path fill="#ffd239" d="M36 33C29 36 38 61 12 59C28 51 14 32 26 30Q30 32 36 33Z"/>
+ <path fill="#fff0aa" stroke-width="1.6" d="M32 32C21 34 33 57 12 59C24 50 14 25 32 32Z"/>
+ <path fill="none" stroke="#fff5a5" d="M44 38Q51 42 58 41"/>
  </g>`,
  milk:`<path fill="#ffc68c" stroke="#b77946" d="M27 18Q26 13 32 11V7C32 1 40 1 40 7V11Q46 13 45 18Z"/>
  <rect x="21" y="21" width="30" height="39" rx="10" fill="#c9e8ed" stroke="#568aa1"/>

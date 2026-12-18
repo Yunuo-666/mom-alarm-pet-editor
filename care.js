@@ -1,7 +1,8 @@
+import {newSchool,validSchool} from './school.js?v=11';
 import {wallet,change,checkWallet} from './goods.js?v=10';
-import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=10';
+import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=11';
 import {foods,ids,tastes} from './menu.js?v=10';
-export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',oldKey='yunuo.garden.life.v07',v09='yunuo.garden.life.v09',key='yunuo.garden.life.v10';
+export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',oldKey='yunuo.garden.life.v07',v09='yunuo.garden.life.v09',v10='yunuo.garden.life.v10',key='yunuo.garden.life.v11';
 function extend(s,now,old){
  return {...s,version:2,created:old?null:now,recordFrom:now,scene:'auto',
   tastes:tastes(s.id),meals:Object.fromEntries(ids.map(k=>[k,k==='berry'?s.counts.feed:0])),
@@ -20,7 +21,7 @@ export function fresh(now=Date.now()){
 export function parse(raw){
  const s=JSON.parse(raw);
  const stamp=x=>Number.isSafeInteger(x)&&x>=0&&x<8640000000000000;
- if(!s||![1,2,3,4,5].includes(s.version)||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
+ if(!s||![1,2,3,4,5,6].includes(s.version)||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
  !['food','energy','mood'].every(k=>Number.isFinite(s[k])&&limit(s[k])===s[k])||
  !['last','care','since','woke','sim'].every(k=>stamp(s[k]))||
  !['pet','feed','poke','nap'].every(k=>stamp(s.counts?.[k]))||
@@ -50,8 +51,10 @@ export function parse(raw){
   }
   s.version=5
  }
+ if(s.version===5){s.version=6;s.school=newSchool()}
+ if(!validSchool(s.school,stamp)||(s.stage!=='middle'&&(s.school.active||s.school.first!==null||s.school.grown!==null||Object.keys(s.school.done).length)))throw Error('学习记录无效');
  if(typeof s.small!=='boolean'||typeof s.egg.learned!=='boolean'||![0,1,2].includes(s.egg.credits)||
-   (s.stage==='young'?!checkWallet(s.shop,s.last+s.sim):s.shop!==null))throw Error('成长记录无效');
+   (['young','middle'].includes(s.stage)?!checkWallet(s.shop,s.last+s.sim):s.shop!==null))throw Error('成长记录无效');
  return s
 }
 // last is a real-clock high water mark. Simulated intervals live on a separate axis.

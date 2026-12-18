@@ -1,24 +1,25 @@
 import {goods} from './goods.js?v=10';
 import {art,navArt} from './toy-art.js?v=10';
 const $=id=>document.getElementById(id);
-export function shopUI({state,commit,preview,tip}){
+export function shopUI({state,commit,preview,tip,beforeOpen,onNav,openSchool,home}){
  const dlg=$('store'),page=$('shelf');
  let bag=false,category='全部',selected=null;
- const names=['花园','小铺','背包','记录'];
- $('dock').innerHTML=names.map((name,i)=>`<button>${navArt[i]}${name}</button>`).join('');
+ const names=['花园','商店','背包','上学','记录'];
+ $('dock').innerHTML=names.map((name,i)=>`<button>${i===3?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10l10-6 10 6-10 6zM6 13v6q6 4 12 0v-6"/></svg>':navArt[i===4?3:i]}${name}</button>`).join('');
  const nav=Array.from($('dock').children);
- nav[0].onclick=()=>tip('点花园里的物品，陪我一起玩');
- nav[1].onclick=()=>open(false);nav[2].onclick=()=>open(true);nav[3].onclick=()=>$('diary').click();
+ nav[0].onclick=home;
+ nav[1].onclick=()=>open(false);nav[2].onclick=()=>open(true);nav[3].onclick=openSchool;nav[4].onclick=()=>$('diary').click();
  $('coins').onclick=()=>open(false);
- $('homeward').onclick=()=>dlg.close();
+ $('homeward').onclick=home;
  dlg.onclose=()=>preview(null);
  const active=id=>state().slots[goods[id].slot]===id;
  const owned=id=>Object.hasOwn(state().owned,id);
  function open(inBag){
-  if(!state())return;
-  bag=inBag;category='全部';list();dlg.showModal()
+  if(!beforeOpen()||!state())return;
+  bag=inBag;category='全部';list();if(!dlg.open)dlg.show();onNav(inBag?2:1)
  }
  function header(){
+  onNav(bag?2:1);
   $('shopTitle').textContent=bag?'我的背包':'花园小铺';
   $('cash').innerHTML=art.coin+state().balance+' 金币';
   dlg.scrollTop=0

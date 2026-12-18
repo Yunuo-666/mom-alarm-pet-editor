@@ -193,3 +193,43 @@ main.egg[data-light=night] #incubate{color:white}
 #eggReport{display:block;white-space:normal}
 @media(max-width:365px){.young h1{font-size:15px}#coins{padding:3px 6px}#dock button{padding:0;font-size:14px}.bar{font-size:17px}#cash{padding:4px;font-size:13px}}
 @media(max-height:650px){.young .controls{padding-top:6px}.young .meters{padding-block:1px}.young .buttons button{padding:2px}.young #dock{margin-top:4px}.caption{margin:3px}.caption svg{width:46px}#store #backList{margin-bottom:0}}
+/* Persistent navigation shares one row across garden, shop and school. */
+body{--dock-h:calc(52px + env(safe-area-inset-bottom, 0px))}
+.lifeNav main{height:calc(100svh - var(--dock-h));min-height:410px}
+#dock{position:fixed;z-index:12;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,660px);height:var(--dock-h);display:flex;background:#fffdf4;margin:0;padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));box-shadow:0 -3px 16px #354c3518}
+#dock button{flex:1;min-width:0;gap:3px;padding:0 1px;font-size:clamp(12px,3.7vw,16px);color:#34533c}
+#dock button[aria-current]{background:#e3efd9;color:#24543a;border-radius:15px}
+#dock svg{width:21px;flex-shrink:0}
+.young #tray{bottom:42px}
+#store,#school,#panel{position:fixed;z-index:10;inset:0 0 auto;margin:0 auto;max-height:100svh;overscroll-behavior:contain}
+.lifeNav #store,.lifeNav #school,.lifeNav #panel{max-height:calc(100svh - var(--dock-h))}
+#school{width:min(100%,560px);height:calc(100svh - var(--dock-h));border:0;padding:0;background:#fff8e9;color:#34533c}
+#school button{border-radius:14px;min-height:44px;padding:7px 12px;background:#eaeed8}
+.classroom{padding:12px 4% 22px}
+#classScene{display:block;width:100%;border-radius:21px;background:#f8ead3}
+.classroom h2{font-size:19px;margin:10px 0}
+#lessonMeter{width:100%;accent-color:#638b51}
+#lessonTime{margin:3px 0 10px}
+#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#lessons button{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;text-align:left;background:#fffdf6;border:1px solid #e7dcc2;column-gap:7px}
+#lessons svg{width:36px;grid-row:span 2}
+#lessons small{font-size:12px}
+#lessons button[aria-pressed=true]{background:#e6eed9;border-color:#8da782}
+#school .lessonPrimary{background:#386a50;color:white;font-weight:700}
+#school button:disabled{opacity:.57}
+#schoolGuide:has(p[hidden]){display:none}
+#schoolGuide{margin:10px 0;padding:10px;background:#f9ebc9;border-radius:14px}
+#schoolGuide p{margin:0 0 5px}
+#lessonDetail{padding:12px;background:#fffdf5;border-radius:14px}
+#lessonDetail h3{margin:0}
+#studyStatus{position:absolute;z-index:3;inset:23% 8% auto;margin:auto;width:max-content;max-width:84%;min-height:44px;border-radius:20px;padding:7px 14px;background:#fff8d9;font-weight:700}
+.atSchool #pet,.atSchool #bubble{visibility:hidden}
+.studying .buttons,.studying #nap{opacity:.6;pointer-events:none}
+@media(max-height:570px){.lifeNav main{min-height:0}header{padding-block:2px}.lifeNav footer{margin-top:2px}.lifeNav .controls{padding-block:4px}.lifeNav .buttons button{min-height:38px}}
+.lifeNav footer #diary{display:none}
+.studying #nap{opacity:1;pointer-events:auto}
+.lifeNav #school,.lifeNav #store{bottom:var(--dock-h);height:auto;overflow-y:auto;scroll-padding-block:12px}
+#lessons button,#beginLesson{scroll-margin-block:14px}
+#dock button:first-child:not([aria-current]){color:#34533c}
+#panel{inset:0 0 auto;overflow:auto;max-height:calc(100svh - 10px)}
+.lifeNav #panel{max-height:calc(100svh - var(--dock-h) - 4px)}

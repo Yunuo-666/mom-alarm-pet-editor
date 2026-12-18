@@ -1,17 +1,19 @@
-import {goods,change} from './goods.js?v=10';
-import {Playground,loadToys} from './toys.js?v=10';
-import {shopUI} from './shop.js?v=10';
-import {art} from './toy-art.js?v=10';
-import {babyPose} from './growing.js?v=10';
-import {maturity,finishStage,gift,progress,stages,H,birth,tend,recap,boundary} from './stages.js?v=10';
-import {hatchFrame,shell,shellText} from './shell.js?v=10';
-import {foods,ids,levels,lightAt} from './menu.js?v=10';
-import {icon,contact} from './treats.js?v=10';
-import {rules,advance,care,fresh,key,v09,oldKey,legacy,previousKey,parse} from './care.js?v=10';
+import {courses,newSchool,latestResult,learnedSkills} from './school.js?v=11';
+import {bindSchool,drawClass,schoolArt} from './classroom.js?v=11';
+import {goods,change} from './goods.js?v=11';
+import {Playground,loadToys} from './toys.js?v=11';
+import {shopUI} from './shop.js?v=11';
+import {art} from './toy-art.js?v=11';
+import {babyPose} from './growing.js?v=11';
+import {maturity,finishStage,gift,progress,stages,H,birth,tend,recap,boundary} from './stages.js?v=11';
+import {hatchFrame,shell,shellText} from './shell.js?v=11';
+import {foods,ids,levels,lightAt} from './menu.js?v=11';
+import {icon,contact} from './treats.js?v=11';
+import {rules,advance,care,fresh,key,v10,v09,oldKey,legacy,previousKey,parse} from './care.js?v=11';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './head.js?v=2';
 import {render} from './timeline2.js?v=2';
-import {Pet} from './behavior.js?v=10';
+import {Pet} from './behavior.js?v=11';
 
 const $=id=>document.getElementById(id);
 const canvas=$('pet'),ctx=canvas.getContext('2d'),images=new Map();
@@ -57,7 +59,7 @@ function clock(){
  return new Date(life.last+life.sim).toLocaleTimeString('zh-CN',{hour12:false})
 }
 function followClock(){
- if($('store').open||isEgg()||gesture||flight||pet.tray||document.hidden||$('panel').open)return;
+ if(isEgg()||gesture||flight||pet.tray||document.hidden||$('panel').open)return;
  if(!life.sleeping&&pet.state==='sleeping')pet.wake(true);
  if(life.sleeping&&!pet.locked&&['idle','calm','acting','invite'].includes(pet.state)){
   autoBed=pet.start('drowsy')
@@ -155,7 +157,7 @@ function sync(periodic=false){
  if(!pet)return;
  const asleep=life.sleeping;
  advance(life);
- if(isEgg())badge();else pocket();followClock();
+ if(isEgg())badge();else pocket();followClock();schoolUI?.refresh();
  if(periodic!==true||asleep!==life.sleeping||Math.abs(life.last-hiddenSince)>=15000){save();hiddenSince=life.last}
 }
 function notify(action,item){
@@ -199,16 +201,16 @@ function controls(){
   $('coverCheck').textContent=life.egg.cover?'已盖好 · 掀开':'未盖被 · 盖好';
   const minutes=Math.ceil(remaining/60000);
   const duration=[Math.floor(minutes/1440)+' 天',Math.floor(minutes%1440/60)+' 小时',minutes%60+' 分钟'].filter(x=>!x.startsWith('0 ')).join(' ');
-  $('roadTitle').textContent=current.name+(next?'　→　'+next.name:' · 已解锁花园小铺');
-  $('almost').hidden=$('showGrowth').hidden=current.id==='young';
+  $('roadTitle').textContent=current.name+(next?'　→　'+next.name+(next.enabled?'':'（预留）'):'');
+  $('almost').hidden=$('showGrowth').hidden=current.id==='middle';
   $('distance').textContent=isEgg()?(life.egg.cover?'被窝暖暖的':'被子已掀开')+' · '+shellText(life.egg):
-   current.id==='young'?'本阶段暂定 7 天，后续阶段未开放':(minutes?'距第一次长大还有 '+duration:'已准备好，回到花园点「长大啦」')+
+   current.id==='middle'?'幼年中期 · 后续阶段未开放':(minutes?'距下一次长大还有 '+duration:'已准备好，回到花园点「长大啦」')+
    (maturity(life)<1?' · 出生前三天慢慢长大':' · 标准体型');
   if(previewAt!==null){
    const virtual={...life,age:current.duration-Math.max(0,previewAt-Date.now())};
    const left=progress(virtual).remaining;
    $('keepsake').hidden=false;
-   $('keepsake').textContent=left?'模拟中 · 还差 '+Math.ceil(left/60000)+' 分钟就要长大啦':'成长纪念预览 · 我的第一份零花钱，500 金币！';
+   $('keepsake').textContent=left?'模拟中 · 还差 '+Math.ceil(left/60000)+' 分钟就要长大啦':(current.id==='young'?'成长纪念预览 · 我可以去上学啦！':'成长纪念预览 · 我的第一份零花钱，500 金币！');
   }
  }
  $('almost').onclick=()=>{previewAt=Date.now()+600000;road()};
@@ -242,10 +244,33 @@ function controls(){
  }
  $('giftTest').onclick=()=>{
   sync();testingEgg=true;life=structuredClone(life);
-  life.stage='newborn';life.shop=null;life.age=stages.newborn.duration;life.sleeping=life.nightRest=false;
+  life.stage='newborn';life.shop=null;life.school=newSchool();life.age=stages.newborn.duration;life.sleeping=life.nightRest=false;
   $('returnPet').hidden=false;$('returnPet').textContent='退出试玩';$('ver').hidden=$('backup').hidden=true;
   panel.close();reset()
  };
+ function schoolTrial(confirmGrowth){
+  $('giftTest').click();finishStage(life,'grow');life.age=stages.young.duration;
+  if(confirmGrowth)finishStage(life,'school');
+  reset();notice('临时试玩 · 不影响原宠物');
+ }
+ $('trialMiddle').onclick=()=>schoolTrial(true);
+ $('trialSchoolGrowth').onclick=()=>schoolTrial(false);
+ $('trialLessons').onclick=()=>{if(life.stage!=='middle')schoolTrial(true);openSchool()};
+ $('trialSchoolHelp').onclick=()=>{if(life.stage!=='middle')schoolTrial(true);openSchool(true)};
+ function studyCopy(){
+  if(!life.school.active){note.textContent='请先开始一门课';return false}
+  if(!testingEgg){life=structuredClone(life);pet.life=life;testingEgg=true;$('returnPet').hidden=false;$('returnPet').textContent='退出试玩'}
+  return true;
+ }
+ $('trialProgress').onclick=()=>{
+  if(studyCopy()){const a=life.school.active;a.elapsed=Math.min(a.duration-1,Math.max(0,Math.round((+$('trialMinutes').value||0)*60000)));apply()}
+ };
+ $('trialFinish').onclick=()=>{
+  if(studyCopy()){const a=life.school.active;a.manual=false;skip(2*1440,true);openSchool()}
+ };
+ $('trialLong').onclick=()=>{if(studyCopy())skip(365*1440,true)};
+ $('trialBack').onclick=()=>{if(studyCopy()){advance(life,life.last-H);note.textContent='模拟时钟倒退，学习进度不变'}};
+ $('trialResult').onclick=()=>{classTime=0;openSchool()};
  $('bananaTest').onclick=()=>{$('dish').value='banana';$('quick').click()};
  $('coverCheck').onclick=()=>{life.egg.cover=!life.egg.cover;apply();panel.close()};
  function info(){
@@ -277,6 +302,7 @@ function controls(){
   $('returnPet').hidden=false;$('ver').hidden=true;$('trial').hidden=true;$('backup').hidden=true;
   apply();panel.close()
  };
+ $('panel').addEventListener('close',()=>{if(!$('school').open&&!$('store').open)chooseNav(0)});
  $('returnPet').onclick=()=>location.reload();
  $('near').onclick=()=>remaining(8*60000);
  $('hatch').onclick=()=>{remaining(0);startBirth()};
@@ -345,10 +371,10 @@ function controls(){
   reset();pet.perform($('list').value,null,true);panel.close()
  };
  for(const id of ['backup','tools','diary'])$(id).onclick=()=>{
-  previewAt=null;$('keepsake').hidden=true;cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
+  closePages();if(id==='diary')chooseNav(4);previewAt=null;$('keepsake').hidden=true;cancel();stopGuide();sync();info();note.textContent=blocked?'浏览器限制保存、存档异常或其他页面已更新，请备份并刷新。':'';
   $('book').hidden=id!=='diary';if(id==='diary')diary();
   $('phase').value=life.scene;$('dish').onchange();
-  $('debug').hidden=id!=='tools';$('files').hidden=id!=='backup';panel.showModal()
+  $('debug').hidden=id!=='tools';$('files').hidden=id!=='backup';panel.show()
  };
  $('close').onclick=()=>panel.close();
  $('help').onclick=()=>{
@@ -410,7 +436,7 @@ function diary(){
   '<li>'+day(t)+' · 第一次'+(k==='nap'?'睡在小窝里':(k==='milk'?'喝':'吃')+foods[k].name)+'</li>');
  const n=s.egg.visits.reduce((a,b)=>a+b,0);
  const total=s.counts.pet+s.counts.feed+s.counts.nap+n;
- const week=s.stage==='young'||s.stage==='newborn'&&progress(s).remaining===0;
+ const week=!!s.shop||s.stage==='newborn'&&progress(s).remaining===0;
  if(s.small&&!isEgg()&&maturity(s)===1)milestones.push('<li>长大一点啦 · 已长成标准体型</li>');
  if(s.shop){
   milestones.push('<li>进入幼年早期 · 收到 500 金币</li>');
@@ -421,6 +447,11 @@ function diary(){
   for(const row of w.log)milestones.push('<li>'+day(row.time)+' · '+(goods[row.source]?.name||'成长礼物')+' '+(row.amount>0?'+':'')+row.amount+' 金币</li>')
 
  }
+ if(s.school.grown!==null)milestones.push('<li>'+day(s.school.grown)+' · 长大啦，可以上学了</li>');
+ if(Object.keys(s.school.done).length){const totalMinutes=Object.values(s.school.done).reduce((sum,d)=>sum+d.duration,0)/60000;milestones.push('<li>已学会 '+learnedSkills(s.school).length+' 项本领 · 完成课时 '+Math.round(totalMinutes)+' 分钟</li>')}
+ if(s.school.first!==null)milestones.push('<li>'+day(s.school.first)+' · 第一次上学</li>');
+ for(const [id,d] of Object.entries(s.school.done).sort((a,b)=>a[1].at-b[1].at))
+  milestones.push('<li>'+day(d.at)+' · 第一次学会'+courses[id].name+'（'+Math.round(d.duration/60000)+' 分钟）</li>');
  if(week)milestones.push('<li>新生期满一周 · 谢谢你陪我慢慢长大'+(s.sim?'（含模拟时间）':'')+'</li>');
  if(s.born)milestones.unshift('<li>'+day(s.born)+' · 亲眼看见它破壳</li>');
  if(n)milestones.unshift('<li>蛋期有效照料 '+n+' 次 · 加速 '+(s.egg.bonus/H).toFixed(2)+' 小时</li>');
@@ -435,11 +466,21 @@ function diary(){
 const yard=new Playground(),sample=new Playground();
 let view=null,dragToy=null,nextVisit=18000;
 function pocket(){
- const young=life.stage==='young';
- $('pocket').hidden=young||isEgg()||!progress(life).ready;
- $('pocket').textContent='长大啦 · 拆礼物';
+ const young=Boolean(life.shop);
+ const ready=progress(life).ready;
+ $('pocket').hidden=isEgg()||!ready;
+ $('pocket').textContent=young?'我长大啦 · 可以上学了':'我长大啦 · 打开商店';
  main.classList.toggle('young',young);
- $('dock').hidden=$('coins').hidden=!young;
+ document.body.classList.toggle('lifeNav',!isEgg());
+ $('dock').hidden=isEgg();$('coins').hidden=!young;
+ const nav=$('dock').children;
+ if(nav.length){nav[1].hidden=nav[2].hidden=!(young||ready&&!isEgg());nav[3].hidden=life.stage!=='middle'}
+ const a=life.school.active,last=latestResult(life.school),status=$('studyStatus');
+ status.hidden=life.stage!=='middle'||!(a||last);
+ if(!status.hidden)status.textContent=a?(a.manual?'课程已暂停':life.sleeping?'醒来后继续学习':'正在学校学习')+' · 去看看':courses[last].name+'学会啦 · 去看看';
+ const away=!!a&&!a.manual&&!life.sleeping;
+ garden.classList.toggle('atSchool',away);
+ main.querySelector('.controls').classList.toggle('studying',away);
  if(young&&$('coins').dataset.balance!==String(life.shop.balance)){
   $('coins').dataset.balance=life.shop.balance;$('coins').innerHTML=art.coin+life.shop.balance
  }
@@ -472,6 +513,7 @@ function playItem(id,byHand=true,x){
  nextVisit=pet.time+21500+Math.random()*18000
 }
 function toyTouch(e,x,y){
+ if(garden.classList.contains('atSchool'))return false;
  if(!life.shop||life.sleeping||pet.locked||pet.tray)return false;
  const hit=yard.hit((x-x0)/scale,(y-y0)/scale);
  if(!hit)return false;
@@ -505,23 +547,54 @@ function drawPreview(dt){
  }else result=render(c,pet.rest,0,images,sample.pose({root:{scaleY:1+.008*Math.sin(t/500)}},t));
  sample.draw(c,{[slot]:id},t,result,images,bed)
 }
+let schoolUI,classView,classTime=0,classStill;
+const props=Object.fromEntries(Object.keys(courses).map(id=>{
+ const img=new Image();img.src='data:image/svg+xml,'+encodeURIComponent(schoolArt(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));return [id,img]
+}));
+function chooseNav(index){
+ [...$('dock').children].forEach((b,i)=>i===index?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+function closePages(){
+ for(const id of ['store','school','panel'])if($(id).open)$(id).close();
+ chooseNav(0);classView=null;classStill=null;
+}
+function mutateSchool(update){
+ sync();
+ const copy=structuredClone(life);
+ if(!update(copy))return false;
+ const prior=life;life=copy;write();
+ if(blocked&&!testingEgg){life=prior;return false}
+ pet.life=life;pocket();return true;
+}
+function grow(event){
+ if(dragToy!==null||gesture||flight)return false;
+ if(!mutateSchool(s=>finishStage(s,event)))return false;
+ previewSize=null;$('endSize').hidden=true;stopGuide();
+ if(!life.sleeping&&!pet.locked)pet.perform('joy',event==='school'?'我长大啦！可以去上学了！':'我长大啦！收到 '+gift+' 金币');
+ notice(event==='school'?'下方出现「上学」啦':'收到 500 金币，商店和背包已开放');
+ return true;
+}
+function openSchool(help=false){
+ if(life.stage!=='middle')return;
+ closePages();showTray(false);chooseNav(3);schoolUI.open(help===true)
+}
 function gardenControls(){
- shopUI({state:()=>life.shop,commit,preview,tip:notice});
- $('coins').setAttribute('aria-label','金币和小铺');
- $('pocket').onclick=()=>{
-  if(dragToy!==null||gesture||flight)return;
-  sync();if(isEgg()||life.stage==='young')return;
-  if(life.sleeping||pet.locked){notice(life.sleeping?'先叫醒我，再一起拆礼物吧':'等我一下呀');return}
-  const copy=structuredClone(life);
-  if(!finishStage(copy,'grow'))return;
-  const old=life;life=copy;write();
-  if(blocked&&!testingEgg){life=old;notice('请刷新后再拆礼物');return}
-  pet.life=life;previewSize=null;$('endSize').hidden=true;stopGuide();pocket();
-  pet.perform('joy','我长大啦！收到 '+gift+' 金币');
-  $('help').textContent='看提示';
-  $('dock').animate([{transform:'translateY(12px)',opacity:0},{transform:'none',opacity:1}],{duration:450});
-  notice('下方有小铺啦，先看看再决定')
- };
+ schoolUI=bindSchool({life:()=>life,sync,mutate:mutateSchool,preview:(id,done,asleep,paused)=>{classView={id,done,asleep,paused}}});
+ shopUI({state:()=>life.shop,commit,preview,tip:notice,home:closePages,onNav:chooseNav,openSchool,
+  beforeOpen:()=>{
+   if(dragToy!==null||gesture||flight)return false;
+   if(!life.shop&&!grow('grow'))return false;
+   for(const id of ['school','panel'])if($(id).open)$(id).close();
+   showTray(false);classView=null;return true
+  }});
+ chooseNav(0);pocket();
+ $('schoolHome').onclick=closePages;
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&['school','store','panel'].some(id=>$(id).open))closePages();
+ });
+ $('studyStatus').onclick=openSchool;
+ $('coins').setAttribute('aria-label','金币和商店');
+ $('pocket').onclick=()=>{if(life.shop)grow('school');else $('dock').children[1].click()};
  for(const id of ids){
   const b=document.createElement('button');b.dataset.food=id;
   b.innerHTML=icon(id)+foods[id].name;
@@ -707,6 +780,7 @@ function paint(pose){
   ctx.restore();
 }
 function draw(dt){
+ if(document.hidden)return;
  const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
  if(!width||!height)return;
  const w=Math.round(width*dpr),h=Math.round(height*dpr);
@@ -727,6 +801,7 @@ function draw(dt){
  if(isEgg()){drawEgg(dt);return}
  followClock();
  let pose=babyPose(pet.advance(dt),m);
+ if(garden.classList.contains('atSchool')){ui();return}
  const slots=life.shop?.slots;
  if(slots&&!pet.locked&&!pet.tray){
   if(pet.time>nextVisit&&pet.state==='idle'&&!$('panel').open){
@@ -748,9 +823,24 @@ function tick(now){
  if(document.hidden)return;
  const elapsed=now-previous;
  if(now-lastSync>=1000){sync(true);lastSync=now}
- const rate=isEgg()?(egg.open||!$('hand').hasAttribute('hidden')||egg.finger||Math.abs(egg.lean)>.002||egg.time-egg.touch<1600||egg.time-egg.nudge<1300?32:9):pet.state==='sleeping'?15:pet.state==='idle'&&!pet.active?.length?21:32;
+ const rate=$('school').open?(classView?.asleep?12:24):isEgg()?(egg.open||!$('hand').hasAttribute('hidden')||egg.finger||Math.abs(egg.lean)>.002||egg.time-egg.touch<1600||egg.time-egg.nudge<1300?32:9):pet.state==='sleeping'?15:pet.state==='idle'&&!pet.active?.length?21:32;
  if(elapsed>=1000/rate-1){
-  if($('store').open)drawPreview(Math.min(120,elapsed));
+  if($('school').open&&classView){
+   const {id,done,asleep,paused}=classView,c=$('classScene').getContext('2d');
+   const still=!asleep&&paused?id:null;
+   if(still&&classStill===still){previous=now;frame=requestAnimationFrame(tick);return}
+   classStill=still;
+   if(!asleep&&!paused)classTime+=Math.min(100,elapsed);
+   if(asleep){
+    c.resetTransform();c.fillStyle='#e8dfed';c.fillRect(0,0,720,510);
+    c.drawImage($('nest'),54,277,612,199);
+    const breathing=3*Math.sin(classTime/900);
+    c.drawImage(prone,119,149-breathing,482,279+breathing);
+    c.fillStyle='#665278';c.textAlign='center';c.font='21px sans-serif';c.fillText('在睡窝休息，醒来再继续',360,92);
+    classTime+=Math.min(100,elapsed);
+   }else drawClass(c,id,classTime,pose=>render(c,pet.rest,0,images,pose),props[id],done);
+  }
+  else if($('store').open)drawPreview(Math.min(120,elapsed));
   else draw(Math.min(120,elapsed));previous=now
  }
  frame=requestAnimationFrame(tick)
@@ -770,12 +860,12 @@ function feedback(action){
   {opacity:0,transform:'translateY(-42px) scale(.9)'}],{duration:960,easing:'ease-out'})
 }
 function interact(action){
- if(dragToy!==null||gesture||flight||!pet.start(action))return;
+ if(garden.classList.contains('atSchool')||dragToy!==null||gesture||flight||!pet.start(action))return;
  if(action==='feed')approach(null);
  else{ui();feedback(action)}
 }
 function down(e){
- if(isEgg())return;
+ if(isEgg()||garden.classList.contains('atSchool'))return;
  if((!poses&&pet?.state!=='sleeping')||gesture||flight||!e.isPrimary||e.button!==0)return;
  const dragging=e.currentTarget!==canvas,sleep=pet.state==='sleeping';
  if(pet.locked&&(!sleep||dragging))return;
@@ -857,7 +947,7 @@ async function start(){
  })]);
  try{
   stored=localStorage.getItem(key);
-  const raw=stored??localStorage.getItem(v09)??localStorage.getItem(oldKey)??localStorage.getItem(previousKey)??localStorage.getItem(legacy);
+  const raw=stored??localStorage.getItem(v10)??localStorage.getItem(v09)??localStorage.getItem(oldKey)??localStorage.getItem(previousKey)??localStorage.getItem(legacy);
   life=raw===null?fresh():parse(raw);
   const before=life.last+life.sim,left=life.egg.remaining;
   advance(life);summary(before,left)

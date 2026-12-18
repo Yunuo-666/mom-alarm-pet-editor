@@ -1,3 +1,4 @@
+import {studySegment,newSchool} from './school.js?v=11';
 import {wallet,gift} from './goods.js?v=10';
 export const H=3600000;
 export const kinds=['stroke','poke','rock','quilt'];
@@ -8,7 +9,9 @@ export const species={
    actions:kinds,next:'newborn',event:'hatch',enabled:true,sleep:null,wake:null},
   newborn:{id:'newborn',name:'新生期',duration:7*24*H,actions:['pet','poke','feed','nap','wake'],
    sleep:20,wake:7,next:'young',event:'grow',enabled:true},
-  young:{id:'young',name:'幼年早期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop'],sleep:20,wake:7,next:null,event:null}
+  young:{id:'young',name:'幼年早期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop'],sleep:20,wake:7,next:'middle',event:'school'},
+  middle:{id:'middle',name:'幼年中期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop','study'],sleep:20,wake:7,next:'late',event:null},
+  late:{id:'late',name:'幼年后期',enabled:false,duration:null,actions:[],sleep:20,wake:7}
  }
 };
 export const stages=species.dinosaur;
@@ -21,19 +24,20 @@ export function progress(s,config=stages){
 export function finishStage(s,event,config=stages){
  const {current,next,ready}=progress(s,config);
  if(!ready||event!==current.event)return false;
- s.stage=next.id;s.age=0;
+ s.stage=next.id;s.age=Math.max(0,s.age-current.duration);
+ if(event==='school'){s.school??=newSchool();s.school.grown=s.last+s.sim}
  if(event==='grow')s.shop=wallet(s.last+s.sim);
  return true
 }
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
 export function upgrade(s,isNew=false){
  const remaining=isNew?stages.egg.duration:0;
- return {...s,version:5,small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
+ return {...s,version:6,school:newSchool(),small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
   egg:{learned:false,credits:0,remaining,cover:false,bonus:0,visits:[0,0,0,0],until:[0,0,0,0]}}
 }
 export function validStage(s,stamp){
  const e=s.egg;
- return ['egg','newborn','young'].includes(s.stage)&&stamp(s.age)&&(s.born===null||stamp(s.born))&&typeof s.nightRest==='boolean'&&
+ return ['egg','newborn','young','middle'].includes(s.stage)&&stamp(s.age)&&(s.born===null||stamp(s.born))&&typeof s.nightRest==='boolean'&&
   e&&typeof e.cover==='boolean'&&stamp(e.remaining)&&e.remaining<=stages.egg.duration&&stamp(e.bonus)&&e.bonus<=stages.egg.cap&&
   [e.visits,e.until].every(a=>Array.isArray(a)&&a.length===4&&a.every(stamp))&&
   (s.stage!=='egg'||(!s.sleeping&&s.born===null))
@@ -74,11 +78,14 @@ export function settle(s,start,end,rules){
  const stage=stages[s.stage];
  // After several complete nights energy has saturated, and food has bottomed out.
  // Replaying the last week is sufficient even after years away.
- let t=Math.max(start,end-7*24*H);
+ let t=start;
  while(t<end){
+  const studying=s.school?.active&&!s.school.active.manual;
+  if(!studying&&t<end-7*24*H)t=end-7*24*H;
   const bed=boundary(t,stage.sleep),morning=boundary(t,stage.wake);
   const napEnd=s.sleeping&&!s.nightRest?Math.max(t,s.since+rules.minNap,t+Math.round((100-s.energy)*H/rates.rest.energy)):Infinity;
   const stop=Math.min(bed,morning,napEnd,end),rate=s.sleeping?rates.rest:rates.awake;
+  studySegment(s,t,stop);
   s.food=clamp(s.food-rate.food*(stop-t)/H);
   s.energy=clamp(s.energy+rate.energy*(stop-t)/H);
   if(stop===bed){
@@ -96,6 +103,8 @@ export function recap(s,before,left){
  if(s.stage==='egg')return s.egg.remaining?'离开时，孵化又前进了 '+Math.round((left-s.egg.remaining)/60000)+' 分钟':'蛋壳在动，等你一起迎接它';
  const time=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
  const events=[[s.since,'入睡'],[s.woke,'醒来']].filter(([t])=>t>before&&t<=end).sort((a,b)=>a[0]-b[0]).map(([t,v])=>time(t)+v);
+ const completed=Object.values(s.school?.done||{}).filter(d=>d.at>before&&d.at<=end).length;
+ if(completed)events.push('上完了 '+completed+' 门课');
  if(s.sleeping)events.push('正在睡窝里休息');else if(s.food<40)events.push('肚子有点饿了');
  return events.join(' · ')||'回来啦，陪我坐坐吧'
 }
@@ -104,7 +113,7 @@ export {gift};
 const price=50; // V0.9 windmill migration only
 export const infancy=72*H;
 export function maturity(s){
- if(s.stage==='young'||!s.small)return 1;
+ if(['young','middle'].includes(s.stage)||!s.small)return 1;
  const x=Math.min(1,s.age/infancy);
  return x*x*(3-2*x)
 }

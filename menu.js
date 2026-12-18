@@ -1,10 +1,10 @@
 // Time is clip time in milliseconds. The last bite commits care exactly once.
 export const foods={
- berry:{name:'草莓',gain:20,bites:[592],duration:3620},
- apple:{name:'苹果',gain:25,bites:[620,1450,2290],duration:4040},
- banana:{name:'香蕉',gain:30,bites:[780,1880],duration:3670},
- milk:{name:'牛奶',gain:15,bites:[810,1490,2170,2850],duration:4230},
- carrot:{name:'胡萝卜',gain:20,bites:[560,1060,1560,2050],duration:3530}
+ berry:{name:'草莓',gain:20,bites:[695],duration:3840},
+ apple:{name:'苹果',gain:25,bites:[750,1870,3150],duration:4910},
+ banana:{name:'香蕉',gain:30,bites:[905,2300],duration:4160},
+ milk:{name:'牛奶',gain:15,bites:[890,1530,2530,3280],duration:4880},
+ carrot:{name:'胡萝卜',gain:20,bites:[680,1150,1820,2390],duration:3890}
 };
 export const ids=Object.keys(foods);
 export const lightAt=h=>h>=6&&h<17?'day':h>=17&&h<19?'dusk':'night';

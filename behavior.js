@@ -1,7 +1,7 @@
-import {foods} from './menu.js?v=6';
-import {picnic} from './picnic.js?v=6';
+import {foods} from './menu.js?v=7';
+import {picnic} from './picnic.js?v=7';
 import {moves} from './moves.js?v=5';
-import {rules,fresh} from './care.js?v=6';
+import {rules,fresh} from './care.js?v=7';
 import {gardenClips} from './garden-clips.js?v=4';
 import {create,sample,project} from './timeline2.js?v=2';
 
@@ -192,11 +192,11 @@ export class Pet {
    this.event.item=this.item;
    this.event.taste=this.taste;
    const dish=foods[this.item];
-   if(this.item!=='berry')this.event.clip=this.actions['eat-'+this.item];
+   this.event.clip=this.actions['eat-'+this.item];
    this.mood=this.taste===2?'最爱的'+dish.name+'！':this.item==='milk'?'喝奶啦':'啊呜，'+dish.name;
    this.event.full=this.life.food>=rules.full;
    this.event.credit=true;
-   if(this.event.full)this.mood='再尝一小口';
+   if(this.event.full)this.mood='饱饱的，再尝一口';
   }else this.notify(action);
   if(action==='pet')this.lastPet=this.time;
   for(const cue of Object.values(this.cues))cue.clip=null;
@@ -281,6 +281,11 @@ export class Pet {
    }else if(action==='feed'){
     const {item,taste,full}=this.event;
     const finish=foods[item].bites.at(-1);
+    const excited=Math.sin(Math.PI*Math.min(1,t/1040));
+    out.tail.rotation+=taste*excited*3*Math.sin(t/110);
+    out.rightArm.y-=taste*excited*5;
+    out.head.tilt+=taste*excited*1.25;
+    if(item==='berry'&&t>=1240&&t<=2240)out.head.nod+=.24*Math.sin((t-1240)*Math.PI/250);
     if(t>=finish&&this.event.credit){this.event.credit=false;this.notify('feed',item)}
     if(t>=Math.max(finish+180,clip.durationMs-1220)){
      this.state='happy';this.mood=full?'吃饱啦':this.life.food>=rules.full?'肚子饱饱的':'好香呀！'

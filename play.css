@@ -108,3 +108,23 @@ main[data-light=dusk] .sky{filter:sepia(.22)}
 main[data-light=night] #garden:not(.rest)::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 16%,#fff4b8 2px,transparent 3px),radial-gradient(circle at 75% 13%,#fff4b8 1px,transparent 2px),radial-gradient(circle at 86% 6%,#ffefbc 1px,transparent 2px),radial-gradient(circle at 9% 31%,#fffad9 1px,transparent 2px)}
 #book hr{border:0;border-top:1px solid #e6dbc3}
 #tray button{touch-action:none}
+#nursery,#meet,#incubate,.eggOnly,.egg .meters,.egg .controls>.buttons:not(#nursery),.isEgg .babyOnly,.egg #help{display:none}
+.egg #incubate{display:block;width:79%;margin:0 auto;text-align:center;font-weight:600}
+#incubate small{font-weight:400;color:inherit}
+main.egg[data-light=night] #incubate{color:white}
+#growth{height:15px;--bar:#e99b42}
+.egg:not(.ready) #nursery{display:grid}
+.egg.ready #meet{display:block;min-height:62px;background:#ffdb93;border-radius:24px;margin:13px auto;padding:10px 30px;font-size:20px;font-weight:700;box-shadow:0 4px #d6a05c}
+.egg header{padding-right:calc(3% + 44px)}
+#panel.isEgg .eggOnly{display:block}
+#left{width:74px;font-size:18px}
+#recap{position:absolute;z-index:4;top:13%;left:50%;transform:translateX(-50%);width:max-content;max-width:93%;font-size:14px;padding:10px 15px;background:#fff4cd;border-radius:14px;box-shadow:0 3px 14px #4632191f}
+#recap:after{content:"  ×"}
+#nursery button:nth-child(3){background:#e5edff}
+#nursery button:nth-child(4){background:#ffe4dd}
+#nursery button:active{transform:scale(.96)}
+#nursery button{touch-action:manipulation}
+#garden[data-state=hatching] #bubble{background:#fff3cb}
+.egg.ready #meet{height:calc(2 * clamp(64px,10svh,100px) + clamp(8px,1.6svh,14px));margin:0 auto;width:100%;background:radial-gradient(ellipse at center,#fff7cf,#ffdfa0);color:#775133}
+@media(max-height:630px){.egg.ready #meet{height:calc(118px + clamp(8px,1.6svh,14px))}}
+#panel input[type=number]{border-radius:10px;border:1px solid #abbb91;padding:8px;color:inherit}

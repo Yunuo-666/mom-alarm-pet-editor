@@ -1,7 +1,7 @@
 // All food art shares the original 72 × 64 design box. Contact points in SVG units.
 export const contact={apple:[25,16],milk:[36,4],banana:[23,9],carrot:[19,7]};
 export function icon(id,stage=0){
- if(id==='berry')return document.querySelector('[data-action=feed] svg').outerHTML;
+ if(id==='berry')return document.querySelector('#fruit').innerHTML;
  const a={
  apple:`<path d="M36 22Q37 11 31 5" stroke="#88552c" stroke-width="4"/>
  <path fill="#97c765" stroke="#628d40" d="M37 14Q41 2 56 5Q52 16 37 14Z"/>
@@ -14,7 +14,7 @@ export function icon(id,stage=0){
  <path stroke="#fff2aa" fill="none" d="M27 48Q36 46 40 39"/>`,
  milk:`<path fill="#ffc68c" stroke="#b77946" d="M27 18Q26 13 32 11V7C32 1 40 1 40 7V11Q46 13 45 18Z"/>
  <rect x="21" y="21" width="30" height="39" rx="10" fill="#c9e8ed" stroke="#568aa1"/>
- <rect x="24" y="${26+stage*7}" width="24" height="${31-stage*7}" rx="5" fill="#fffdf2" stroke="none"/>
+ <rect class="level" x="24" y="26" width="24" height="31" rx="5" fill="#fffdf2" stroke="none"/>
  <path d="M44 31h6M46 37h4M44 43h6" stroke="#7dabbd"/>
  <rect x="18" y="15" width="36" height="10" rx="5" fill="#ffb786" stroke="#cb784d"/>
  <path fill="#f49081" stroke="none" d="M34 47Q20 37 29 35Q32 34 34 37Q39 31 41 38Q42 42 34 47Z"/>
@@ -24,7 +24,7 @@ export function icon(id,stage=0){
  <path d="M32 13l-4 5m16 5-6 6m-7 10 5-4" stroke="#da702d" fill="none"/>
  <path d="M46 31q6 6 1 11" stroke="#ffd592" stroke-width="3" fill="none"/>`
  }[id];
- const cut=id==='apple'&&stage?'<circle cx="20" cy="15" r="14"/><circle cx="10" cy="23" r="11"/>'+(stage>1?'<circle cx="46" cy="13" r="19"/>':''):
+ const cut=id==='apple'&&stage?'<circle cx="22" cy="13" r="12"/><circle cx="13" cy="19" r="10"/><circle cx="13" cy="26" r="8"/>'+(stage>1?'<circle cx="40" cy="12" r="17"/><circle cx="53" cy="20" r="12"/>':''):
  id==='carrot'&&stage?'<path d="M0 0H'+(24+stage*13)+'L0 '+(24+stage*13)+'Z"/>':
  id==='banana'&&stage?'<circle cx="24" cy="5" r="14"/>':'';
  return `<svg viewBox="0 0 72 64" aria-hidden="true" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">

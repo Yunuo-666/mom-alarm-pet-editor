@@ -1,4 +1,4 @@
-import {foods,ids} from './menu.js?v=6';
+import {foods,ids} from './menu.js?v=7';
 import {create} from './timeline2.js?v=2';
 
 export function picnic(base){
@@ -27,16 +27,32 @@ export function picnic(base){
    'head.tilt':[0,[-3,4,-5,2,5][i],0],'head.nod':[0,milk?-.42:.36,0],
    tail:[0,3+i,-4-i,0],rightArm:[0,5+i*2,0]
   },[[0,'small'],[200+i*40,'mid'],[470+i*50,'open']]);
-  if(id==='berry')continue;
-  const lips=[[0,'mid'],[260,milk?'small':'open']];
-  for(const t of bites){
-   if(milk)lips.push([t-130,'smile'],[t+68,'small']);
-   else lips.push([t-75,'mid'],[t+20,'smile'],[t+176,'small'],[t+280,'open'])
+  const crisp=id==='carrot',soft=id==='banana';
+  const lips=[[0,'mid'],[140,'small'],[330,'mid'],[455,milk?'small':'open']];
+  const nod=[[0,0],[270,-.3]],grip=milk?1:soft?.75:.62;
+  for(const [j,t] of bites.entries()){
+   const last=j===bites.length-1;
+   if(milk){
+    lips.push([t-112,'smile'],[t+95,'small']);
+    nod.push([t-165,-.62],[t+90,-.31]);
+   }else{
+    lips.push([t-61,'mid'],[t+14,'smile'],[t+(soft?225:115),'small'],[t+(soft?362:204),'smile']);
+    if(!last)lips.push([bites[j+1]-(crisp?199:360),'mid'],[bites[j+1]-(crisp?135:195),'open']);
+    nod.push([t-148,-.26],[t+(crisp?67:124),crisp?.46:soft?.34:.56]);
+   }
   }
-  lips.push([bites.at(-1)+410,'mid'],[bites.at(-1)+535,'smile'],[duration-300,'small'],[duration-135,'open']);
-  const nod={milk:[0,-.65,-.46,-.65,-.43,-.58,-.3,.2,0],apple:[0,-.3,.39,-.24,.54,-.12,.4,0],banana:[0,-.23,.4,-.18,.24,0],carrot:[0,-.25,.39,-.22,.41,-.24,.34,-.21,.31,0]}[id];
-  build('eat-'+id,(milk?'小口喝':'慢慢吃')+name,duration,{'head.nod':nod,'head.tilt':[0,milk?-4:4-i,2,0],leftArm:[0,-6,-4,0],rightArm:[0,10,6,0],tail:[0,-4,5,-3,4,0]},
-   lips,[[0,'open'],[720,'soft'],[840,milk?'closed':'half'],[milk?2100:1090,'open'],[duration-806,'closed'],[duration-326,'soft'],[duration-150,'open']])
+  const end=bites.at(-1);
+  nod.push([end+420,milk?.31:-.12],[end+655,.27],[duration-180,0]);
+  if(id==='berry')lips.push([1090,'small'],[1200,'mid'],[1390,'small'],[1530,'smile'],[1710,'small'],[1940,'smile']);
+  if(!milk&&id!=='berry')lips.push([end+460,'small']);
+  lips.push([end+(id==='berry'?1460:610),'smile'],[duration-525,'small'],[duration-318,'mid'],[duration-150,'open']);
+  const hold=v=>[0,v*grip,v*grip*.91,v*grip,v*grip*.79,0];
+  build('eat-'+id,(milk?'小口喝':crisp?'脆脆咬':'慢慢吃')+name,duration,{
+   'head.tilt':[0,milk?-4:4-i,2,-1,0],leftArm:[0,-7,-4,-8,0],rightArm:[0,11,6,9,0],
+   'leftArm.x':hold(32),'rightArm.x':hold(-47),'leftArm.y':hold(-21),'rightArm.y':hold(-30),
+   tail:[0,-6,6,-4,7,-4,0]},
+   lips,[[0,'open'],[bites[0]+38,'soft'],[bites[0]+123,milk?'closed':'half'],[milk?1870:bites[0]+369,'open'],[duration-1050,'soft'],[duration-940,'closed'],[duration-373,'half'],[duration-270,'soft'],[duration-125,'open']]);
+  result['eat-'+id].tracks.head.nod=nod.map(([ms,value])=>({ms,value,ease:'smooth'}))
  }
  return result
 }

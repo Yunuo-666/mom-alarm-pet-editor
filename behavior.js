@@ -1,5 +1,7 @@
+import {foods} from './menu.js?v=6';
+import {picnic} from './picnic.js?v=6';
 import {moves} from './moves.js?v=5';
-import {rules,fresh} from './care.js?v=5';
+import {rules,fresh} from './care.js?v=6';
 import {gardenClips} from './garden-clips.js?v=4';
 import {create,sample,project} from './timeline2.js?v=2';
 
@@ -82,7 +84,8 @@ function apply(out,clip,ms,gain=1,filter=()=>true){
 }
 export class Pet {
  constructor(base,life=fresh(),notify=()=>{}){
-  this.life=life;this.notify=notify;this.actions=moves(base);this.nextAction=1400;
+  this.life=life;this.notify=notify;this.actions={...moves(base),...picnic(base)};
+  this.item='berry';this.visitAt=random(32000,63000);this.nextAction=1400;
   this.lastChoice={};this.deck={};this.manual=false;
   this.extra=gardenClips(base);this.down=0;this.pokes=[];this.inviteAt=random(23000,38000);
   this.base=base;this.rest=create('idle',base);
@@ -98,6 +101,7 @@ export class Pet {
    tail:{next:random(300,1150),gap:[1200,4050],choices:['开心晃脑']}
   }
  }
+ get taste(){return this.life.tastes[this.item]}
  get library(){
   return {...this.extra,...this.actions,...Object.fromEntries([...this.samples].map(([n,c])=>[n,c]))}
  }
@@ -115,13 +119,19 @@ export class Pet {
  decide(){
   const {food,mood,energy}=this.life,t=this.time;
   const tired=energy<rules.tired,empty=food<rules.empty,hungry=food<rules.hungry;
+  if(this.tray)return;
+  if(t>=this.visitAt&&!tired&&!empty){
+   this.visitAt=t+random(60000,125000);
+   this.nextAction=t+10500;
+   this.perform('watch','小蝴蝶来啦');return
+  }
   if(t>=this.nextAction){
    this.nextAction=t+random(hungry||tired?9100:14200,hungry||tired?17200:26000);
    const needs=[];
    if(hungry)needs.push(empty?'empty':'hungry');
    if(tired)needs.push('tired');
    const key=needs.length?this.pick('needs:'+needs.join('-'),needs):'idle';
-   const group={empty:['hug','droop','beg'],hungry:['look','rub','seek'],tired:['yawn','doze','sleepy'],idle:['shift','gaze','bounce','joy']};
+   const group={empty:['hug','droop','beg'],hungry:['look','rub','seek'],tired:['yawn','doze','sleepy'],idle:['shift','gaze','bounce','joy','breeze']};
    const id=this.pick(key,group[key]);
    this.perform(id,({empty:'肚子咕噜咕噜…',hungry:'想尝一颗草莓',tired:'哄我睡一会儿吧',idle:mood<rules.lonely?'想被摸摸':'陪你坐一会儿'})[key]);
   }else if(t>=this.inviteAt&&!tired&&!hungry)this.begin('invite','摸摸我嘛')
@@ -166,17 +176,24 @@ export class Pet {
   const message={petting:'舒服得眯起眼啦',tracking:'是给我的吗？',drowsy:'有一点困了…'};
   if(message[action]){
    this.follow=this.target=0;this.near=false;
-   this.begin(action,message[action]);if(action==='petting')this.notify(action);return true
+   this.begin(action,message[action]);
+   if(action==='tracking')this.event.clip=this.actions['want-'+this.item];
+   if(action==='petting')this.notify(action);return true
   }
   if(!Object.hasOwn(variants,action))return false;
   const index=choose([0,1,2].filter(i=>i!==this.prior[action]));
   this.manual=false;this.schedule();this.prior[action]=index;
-  const speed=random(.94,1.07);
+  const speed=random(.94,1.07)*(action==="feed"&&this.item!=="berry"?1+this.taste*.035:1);
   this.event={action,index,speed,from:this.pose,clip:reaction(this.base,action,index),at:this.time-(dropping?305/speed:0)};
   this.state={pet:'happy',poke:'startled',feed:'eating'}[action];
   this.mood=variants[action][index];this.need='';
   if(action==='feed'){
    this.nextAction=this.time+random(11200,15900);
+   this.event.item=this.item;
+   this.event.taste=this.taste;
+   const dish=foods[this.item];
+   if(this.item!=='berry')this.event.clip=this.actions['eat-'+this.item];
+   this.mood=this.taste===2?'最爱的'+dish.name+'！':this.item==='milk'?'喝奶啦':'啊呜，'+dish.name;
    this.event.full=this.life.food>=rules.full;
    this.event.credit=true;
    if(this.event.full)this.mood='再尝一小口';
@@ -247,7 +264,9 @@ export class Pet {
     out.head.shiftX=this.follow*15;
     if(action==='tracking'){
      out.rightArm.rotation+=Math.sin(t/230)*(this.life.food<rules.hungry?6:3);
-     if(this.near)out.mouth.expression='open'
+     out.tail.rotation+=this.taste*3*Math.sin(t/170);
+     out.leftArm.rotation-=this.taste*3*Math.sin(t/250)**2;
+     if(this.near)out.mouth.expression=this.item==='milk'?'small':'open'
     }
    }
    if(action==='drowsy'){
@@ -260,10 +279,13 @@ export class Pet {
     this.down=1-ease(Math.min(1,t/1050));
     if(t>=clip.durationMs)this.perform('stretch','睡得好香呀')
    }else if(action==='feed'){
-    if(t>=592&&this.event.credit){this.event.credit=false;this.notify('feed')}
-    if(t>=2400){this.state='happy';this.mood=this.event.full?'已经吃饱啦':this.life.food>=rules.full?'吃饱啦，真甜！':'啊，好甜呀！'}
-    else if(t>=670)this.mood='嚼呀嚼…';
-    if(t>=clip.durationMs)this.perform(this.pick('after',['full','joy','sway']),this.life.food>=rules.full?'肚子饱饱的':'好好吃呀')
+    const {item,taste,full}=this.event;
+    const finish=foods[item].bites.at(-1);
+    if(t>=finish&&this.event.credit){this.event.credit=false;this.notify('feed',item)}
+    if(t>=Math.max(finish+180,clip.durationMs-1220)){
+     this.state='happy';this.mood=full?'吃饱啦':this.life.food>=rules.full?'肚子饱饱的':'好香呀！'
+    }else if(t>=630)this.mood=({milk:'咕嘟，咕嘟…',apple:'咔嚓，再咬一口',carrot:'脆脆的！',banana:'软软甜甜的'})[item]||'嚼呀嚼…';
+    if(t>=clip.durationMs)this.perform(full?'enough':taste===2?'favorite':this.pick('after',taste?['full','joy','sway']:['sway','full']),full?'吃饱啦':taste===2?'还想再尝一口':'好满足呀')
    }else if(action==='acting'){
     if(t>=clip.durationMs){this.manual=false;this.recover(out,'我陪着你呀')}
    }else if(action!=='tracking'&&t>=clip.durationMs&&!clip.loop){

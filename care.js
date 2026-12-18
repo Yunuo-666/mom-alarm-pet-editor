@@ -1,23 +1,37 @@
-export const key='yunuo.garden.life.v05';
+import {foods,ids,tastes} from './menu.js?v=6';
+export const legacy='yunuo.garden.life.v05',key='yunuo.garden.life.v06';
+function extend(s,now,old){
+ return {...s,version:2,created:old?null:now,recordFrom:now,scene:'auto',
+  tastes:tastes(s.id),meals:Object.fromEntries(ids.map(k=>[k,k==='berry'?s.counts.feed:0])),
+  first:{},traySeen:false}
+}
 export const rules={
  initial:{food:80,mood:80,energy:90},hunger:20,fatigue:5,rest:15,drift:1,
- floor:35,berry:20,cuddle:9,treat:4,annoy:4,full:70,hungry:40,empty:20,tired:30,lonely:55,
+ floor:35,berry:foods.berry.gain,cuddle:9,treat:4,annoy:4,full:70,hungry:40,empty:20,tired:30,lonely:55,
  minNap:10*60000
 };
 const hour=3600000,limit=x=>Math.max(0,Math.min(100,x));
 export function fresh(now=Date.now()){
- return {version:1,id:crypto.randomUUID(),...rules.initial,last:now,care:now,
-  sleeping:false,since:0,woke:0,sim:0,counts:{pet:0,feed:0,poke:0,nap:0},tips:0}
+ return extend({version:1,id:crypto.randomUUID(),...rules.initial,last:now,care:now,
+  sleeping:false,since:0,woke:0,sim:0,counts:{pet:0,feed:0,poke:0,nap:0},tips:0},now,false)
 }
 export function parse(raw){
  const s=JSON.parse(raw);
  const stamp=x=>Number.isSafeInteger(x)&&x>=0&&x<8640000000000000;
- if(!s||s.version!==1||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
+ if(!s||![1,2].includes(s.version)||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
  !['food','energy','mood'].every(k=>Number.isFinite(s[k])&&limit(s[k])===s[k])||
  !['last','care','since','woke','sim'].every(k=>stamp(s[k]))||
  !['pet','feed','poke','nap'].every(k=>stamp(s.counts?.[k]))||
  typeof s.sleeping!=='boolean'||s.since>s.last+s.sim||!Number.isInteger(s.tips)||s.tips<0||s.tips>31)
  throw Error('无法识别生活存档');
+ if(s.version===1)return extend(s,Date.now(),true);
+ if(!stamp(s.recordFrom)||!(s.created===null||stamp(s.created))||
+   !['auto','day','dusk','night'].includes(s.scene)||typeof s.traySeen!=='boolean'||
+   !ids.every(k=>[0,1,2].includes(s.tastes?.[k])&&stamp(s.meals?.[k]))||
+   ids.reduce((n,k)=>n+s.meals[k],0)!==s.counts.feed||
+   !s.first||typeof s.first!=='object'||Array.isArray(s.first)||
+   Object.entries(s.first).some(([k,v])=>![...ids,'nap'].includes(k)||!stamp(v)))
+   throw Error('陪伴记录格式无效');
  return s
 }
 // last is a real-clock high water mark. Simulated intervals live on a separate axis.
@@ -37,14 +51,14 @@ export function advance(s,now=Date.now(),skip=0){
  if(s.mood>r.floor)s.mood=Math.max(r.floor,s.mood-r.drift*dt/hour);
  return s
 }
-export function care(s,action,now=Date.now()){
+export function care(s,action,now=Date.now(),item='berry'){
  advance(s,now);
  const t=s.last+s.sim;
  if(action==='wake'){if(s.sleeping)s.woke=t;s.sleeping=false;return}
  if(action==='petting')action='pet';
  s.counts[action]++;s.care=t;
- if(action==='nap'){s.sleeping=true;s.since=t;s.tips|=8}
+ if(action==='nap'){s.first.nap??=now;s.sleeping=true;s.since=t;s.tips|=8}
  if(action==='pet')s.mood=limit(s.mood+rules.cuddle);
- if(action==='feed'){s.food=limit(s.food+rules.berry);s.mood=limit(s.mood+rules.treat)}
+ if(action==='feed'){if(!s.meals[item])s.first[item]=now;s.meals[item]++;s.food=limit(s.food+foods[item].gain);s.mood=limit(s.mood+rules.treat)}
  if(action==='poke'&&s.mood>rules.floor)s.mood=Math.max(rules.floor,s.mood-rules.annoy);
 }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 184">
+<defs>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff0ba"/><stop offset=".5" stop-color="#ffce94"/><stop offset="1" stop-color="#ee946e"/></linearGradient>
+ <radialGradient id="soft"><stop stop-color="#ffe8bf"/><stop offset=".72" stop-color="#ffd6a0"/><stop offset="1" stop-color="#ce815e"/></radialGradient>
+ <pattern id="spots" width="40" height="26" patternUnits="userSpaceOnUse"><circle cx="7" cy="6" r="3" fill="#fff9db" opacity=".45"/><circle cx="28" cy="19" r="3" fill="#fff9db" opacity=".45"/></pattern>
+</defs>
+<ellipse cx="230" cy="157" rx="207" ry="22" fill="#895043" opacity=".23"/>
+<path id="bed" d="M16 113Q-4 72 36 56Q71 26 138 30Q205 3 268 23Q352 16 385 46Q458 56 443 112Q433 167 231 169Q31 168 16 113Z" fill="url(#rim)" stroke="#ce8463" stroke-width="4"/>
+<use href="#bed" fill="url(#spots)" opacity=".16"/>
+<ellipse cx="230" cy="97" rx="198" ry="46" fill="url(#soft)"/>
+<path d="M23 103Q40 146 236 147Q409 145 438 104" fill="none" stroke-linecap="round" stroke="#ffebbc" stroke-width="9"/>
+<path d="M32 123Q82 158 230 158T430 123" fill="none" stroke="#fff1cd" stroke-width="2.3" stroke-linecap="round" stroke-dasharray="5 7"/>
+<path d="M229 134C210 119 200 147 229 159C258 147 250 119 229 134Z" fill="#f18472" stroke="#d66c57" stroke-width="2.6"/>
+</svg>

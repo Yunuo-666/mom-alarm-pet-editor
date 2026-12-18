@@ -21,7 +21,7 @@ export function validSchool(s,stamp){
 }
 export function startStudy(s,id){
  const c=Object.hasOwn(courses,id)?courses[id]:null;
- if(!c||s.stage!==c.stage||s.sleeping||s.school.active||Object.hasOwn(s.school.done,id))return false;
+ if(!c||!['middle','late'].includes(s.stage)||s.sleeping||s.school.active||s.work?.active||Object.hasOwn(s.school.done,id))return false;
  const now=s.last+s.sim;
  s.school.first??=now;
  s.school.active={id,start:now,duration:c.duration,elapsed:0,manual:false};
@@ -29,7 +29,7 @@ export function startStudy(s,id){
 }
 export function studySegment(s,start,end){
  const a=s.school?.active;
- if(!a||a.manual||s.sleeping||s.stage!=='middle')return;
+ if(!a||a.manual||s.sleeping||!['middle','late'].includes(s.stage))return;
  const from=Math.max(start,a.start);
  if(end<=from)return;
  const used=Math.min(end-from,a.duration-a.elapsed);

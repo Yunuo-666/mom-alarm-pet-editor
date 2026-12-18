@@ -1,10 +1,14 @@
-import {art} from './toy-art.js?v=10';
+import {art} from './toy-art.js?v=13';
 import {drawRig} from './rig.js?v=6';
+import {wheelBlades,wheelStand,wheelCap,wheelMotion,wheelToggle} from './wheel.js?v=13';
 const sprites={};
+const wheelParts={wheelBlades,wheelStand,wheelCap};
+const defaultWheel={stopped:false,angle:0};
 export async function loadToys(){
- await Promise.all(Object.entries(art).map(async([id,markup])=>{
+ await Promise.all(Object.entries({...art,...Object.fromEntries(Object.entries(wheelParts).map(([id,part])=>[id,`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">${part}</svg>`]))}).map(async([id,markup])=>{
   const img=new Image();
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup.replace('<svg ','<svg width="384" height="384" '));
+  const size=Object.hasOwn(wheelParts,id)?'width="100" height="140"':'width="384" height="384"';
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup.replace('<svg ','<svg '+size+' '));
   await img.decode();sprites[id]=img
  }))
 }
@@ -12,12 +16,34 @@ const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x));
 export class Playground{
  constructor(){this.start('',0)}
- start(id,t,x=870){
+ wheelSync(state,now){
+  if(this.wheelState!==state){
+   this.wheelState=state;
+   this.wheelFrame={angle:state.angle,speed:state.stopped?0:.002,at:now};
+  }
+ }
+ toggleWheel(state,now){
+  this.wheelSync(state,now);
+  const next=wheelToggle(state,this.wheelFrame,now);
+  this.wheelState=next.state;this.wheelFrame=next.frame;
+  return next.state;
+ }
+ paintWheel(c,state,now){
+  this.wheelSync(state,now);
+  const {angle}=wheelMotion(state,this.wheelFrame,now);
+  c.save();c.translate(213,785);
+  c.drawImage(sprites.wheelStand,-125,-125,250,350);
+  c.save();c.rotate(angle);c.drawImage(sprites.wheelBlades,-125,-125,250,350);c.restore();
+  c.drawImage(sprites.wheelCap,-125,-125,250,350);c.restore();
+  this.hits.push({id:'wheel',x:213,y:785,r:116});
+ }
+ start(id,t,x=870,independent=false){
+  this.independent=independent;
   this.id=id;this.at=t;this.from=x;this.popped=new Set();this.drag=null;this.hits=[]
  }
  pose(p,t){
   const a=t-this.at;
-  if(a<0||a>4200||!this.id)return p;
+  if(a<0||a>4200||!this.id||this.independent)return p;
   const reach=ease(a/640)*(1-ease((a-2600)/700));
   const hold=this.id==='ball'||this.id==='bear',blink=Math.abs(a-1700)<130;
   const out={...p,head:{...p.head,tilt:reach*(this.id==='wheel'?-5:4),nod:reach*(hold?.78:-.45)}};
@@ -30,21 +56,29 @@ export class Playground{
   if(this.id==='bear')out.mouth={expression:'smile'};
   return out
  }
- draw(c,slots,t,poses,images,bed=false){
+ draw(c,slots,t,poses,images,bed=false,wheel=defaultWheel,pillowReach=null,sleepArm=null){
   this.hits=[];
   const age=t-this.at;
   const sprite=(id,x,y,size,rotation=0,index=-1)=>{
    c.save();c.translate(x,y);c.rotate(rotation);c.drawImage(sprites[id],-size/2,-size/2,size,size);c.restore();
    this.hits.push({id,x,y,index,r:Math.max(78,size*.47)})
   };
-  if(bed){if(slots.bed){sprite('pillow',256,1018,330,-.15);this.hits.push({id:'pillow',x:256,y:1018,r:175})}return}
-  if(slots.left){
-   c.save();c.translate(213,785);c.strokeStyle='#8d623f';c.lineWidth=16;c.beginPath();c.moveTo(0,0);c.lineTo(0,238);c.stroke();
-   c.rotate(t/1800+(this.id==='wheel'?6*ease(age/2700):0));
-   c.drawImage(sprites.wheel,55,55,274,274,-126,-126,252,252);c.restore();
-   this.hits.push({id:'wheel',x:213,y:785,r:116})
+  if(slots.left)this.paintWheel(c,wheel,performance.now());
+  if(bed){
+   if(slots.bed){
+    const reach=pillowReach===null?1:ease(pillowReach);
+    const x=256-160*(1-reach),y=1018+24*(1-reach);
+    sprite('pillow',x,y,330,-.15);
+    if(sleepArm&&pillowReach>0){
+     const handReach=Math.sin(Math.PI*pillowReach);
+     drawRig(c,{layers:[{...sleepArm,x:x+104+32*handReach,y:y-66,
+      rotation:-24-25*handReach,scaleX:sleepArm.scaleX*.8,scaleY:sleepArm.scaleY*.8,
+      opacity:Math.min(1,pillowReach*8,(1-pillowReach)*10)}]},images);
+    }
+   }
+   return;
   }
-  if(slots.right)sprite('flower',1080,931,234,.07*Math.sin(t/880));
+  if(slots.right)sprite('flower',1080,931,234,this.id==='flower'&&age<1800?.19*Math.sin(age/108)*(1-age/1800):.035*Math.sin(t/880));
   const toy=slots.toy;
   if(!toy)return;
   const active=this.id===toy&&age>=0&&age<4200;
@@ -58,9 +92,10 @@ export class Playground{
    }
    return
   }
-  const ball=toy==='ball',hold=active?ease(age/910)*(1-ease((age-(ball?2150:2820))/1040)):0;
+  const ball=toy==='ball',hold=active&&!this.independent?ease(age/910)*(1-ease((age-(ball?2150:2820))/1040)):0;
   const origin=active?this.from+(837-this.from)*ease((age-1150)/650):837;
-  const x=this.drag??(origin+(532-origin)*hold),y=954-164*hold-(ball&&active?Math.sin(Math.PI*clamp((age-2130)/910))*72:0);
+  const roll=ball&&active&&this.independent?160*ease(age/1300):0;
+  const x=this.drag??(origin+(532-origin)*hold+roll),y=954-164*hold-(ball&&active?Math.sin(Math.PI*clamp((age-2130)/910))*72:0);
   sprite(toy,x,y,ball?238:288,ball?(x-837)/103:.12*Math.sin(t/510));
   if(hold>.4&&poses)for(const id of ['leftArm','rightArm']){
    const {parent,layer}=poses[id];c.save();c.transform(parent.a,parent.b,parent.c,parent.d,parent.e,parent.f);

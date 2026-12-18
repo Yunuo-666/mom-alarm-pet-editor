@@ -1,3 +1,4 @@
+import {courses} from './school.js?v=13';
 const minute=60000;
 const job=(name,description,duration,wage,requires,skill)=>({name,description,duration:duration*minute,wage,requires,skill,stage:'late'});
 export const jobs={
@@ -16,9 +17,9 @@ export function validWork(w,stamp){
  const a=w.active;
  return a===null||!!(jobs[a.id]&&[a.start,a.elapsed,a.duration].every(stamp)&&a.duration===jobs[a.id].duration&&a.elapsed<a.duration&&typeof a.manual==='boolean'&&typeof a.settled==='boolean');
 }
-export function hasSkill(s,required){return !required||(Array.isArray(required)&&required.length===0)||Object.keys(s.school?.done||{}).some(id=>s.school.done[id]&&id===required)}
+export function hasSkill(s,required){return !required||(Array.isArray(required)&&required.length===0)||Object.keys(s.school?.done||{}).some(id=>s.school.done[id]&&courses[id]?.skill===required)}
 export function startWork(s,id){
- const c=jobs[id]; if(!c||s.stage!=='late'||s.sleeping||s.work.active||s.school?.active||!hasSkill(s,c.requires))return false;
+ const c=jobs[id]; if(!c||s.stage!=='late'||s.sleeping||s.work.active||s.work.done[id]||s.school?.active||!hasSkill(s,c.requires))return false;
  const now=s.last+s.sim;s.work.first??=now;s.work.active={id,start:now,elapsed:0,duration:c.duration,wage:c.wage,manual:false,settled:false};return true;
 }
 export function workSegment(s,start,end){

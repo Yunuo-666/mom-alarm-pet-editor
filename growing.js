@@ -17,6 +17,23 @@ export function babyPose(pose,m){
  out.tail={...pose.tail,rotation:(pose.tail?.rotation||0)*(1-.23*k)};
  return out
 }
+let shapes={newborn:[0,0,0],young:[.045,.06,.04],middle:[.10,.10,.065],late:[.145,.15,.09]};
+export function configureStages(config){shapes=Object.fromEntries(Object.entries(config).map(([id,s])=>[id,[s.arms,s.feet,s.body]]))}
+export function stagePose(pose, stage, next=stage, fraction=0){
+ const a=shapes[stage]||shapes.newborn,b=shapes[next]||a;
+ const [arms,feet,body]=a.map((v,i)=>v+(b[i]-v)*fraction);
+ if(!arms)return pose;
+ const out={...pose};
+ for(const side of ['left','right']){
+  const sign=side==='left'?-1:1;
+  const arm=side+'Arm',foot=side+'Foot';
+  out[arm]={...pose[arm],x:(pose[arm]?.x||0)+sign*42*arms,scaleX:(pose[arm]?.scaleX||1)*(1+arms*.5),scaleY:(pose[arm]?.scaleY||1)*(1+arms)};
+  out[foot]={...pose[foot],x:(pose[foot]?.x||0)+sign*68*feet,scaleX:(pose[foot]?.scaleX||1)*(1+feet)};
+ }
+ out.root={...pose.root,scaleY:(pose.root?.scaleY||1)*(1+body)};
+ out.head={...pose.head,stretch:(pose.head?.stretch||0)-body*.25};
+ return out;
+}
 export const pinwheel=`<svg viewBox="0 0 100 140" aria-hidden="true">
 <path stroke="#985e33" stroke-width="8" stroke-linecap="round" d="M50 50V135"/>
 <path stroke="#f6c67a" stroke-width="4" stroke-linecap="round" d="M50 50V135"/>

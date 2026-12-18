@@ -1,0 +1,17 @@
+{
+  "stages":{
+    "newborn":{"arms":0,"feet":0,"body":0},
+    "young":{"arms":0.045,"feet":0.060,"body":0.040},
+    "middle":{"arms":0.100,"feet":0.100,"body":0.065},
+    "late":{"arms":0.145,"feet":0.150,"body":0.090}
+  },
+  "growth":{"duration":1800},
+  "jobs":{
+    "garden":{"period":2600,"reach":18,"tilt":-8,"color":"#72abbf"},
+    "library":{"period":3100,"reach":25,"tilt":7,"color":"#d78664"},
+    "shop":{"period":2700,"reach":16,"tilt":-4,"color":"#efbc6d"},
+    "painter":{"period":2100,"reach":13,"tilt":-6,"color":"#b68cc9"},
+    "craft":{"period":3000,"reach":18,"tilt":4,"color":"#dea979"},
+    "music":{"period":1200,"reach":10,"tilt":8,"color":"#7fb99b"}
+  }
+}

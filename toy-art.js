@@ -1,10 +1,11 @@
-import {pinwheel} from './growing.js?v=10';
+import {wheelIcon as pinwheel} from './wheel.js?v=13';
 const svg=body=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round" stroke="#8e5b3f" stroke-width="2.6">${body}</svg>`;
 const oval=(x,y,a,b,c,stroke='#915733')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="${stroke}"/>`;
 const orbit=(n,path)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360*i/n} 60 60)">${path}</g>`).join('');
 const face=oval(47,58,2,3,'#59352b','#59352b')+oval(73,58,2,3,'#59352b','#59352b')+
  oval(39,65,5,3,'#fa9881','none')+oval(81,65,5,3,'#fa9881','none');
 export const art={
+ rename:svg('<rect x="12" y="26" width="96" height="70" rx="12" fill="#ffedba"/><circle cx="37" cy="58" r="16" fill="#a4c88c"/><path d="M24 62q3-17 15-15 13 1 11 16-8 8-26-1" fill="#7ea768"/><circle cx="33" cy="54" r="2" fill="#54382b"/><circle cx="42" cy="54" r="2" fill="#54382b"/><path d="M59 51h33m-33 11h24m-24 11h29" stroke="#bd875c"/><path d="m87 36 3 5 6 1-5 4 1 6-5-3-5 3 1-6-4-4 6-1z" fill="#f5b952"/>'),
  wheel:pinwheel.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '),
  ball:svg(`<defs><radialGradient id="shine" cx=".32" cy=".23" r=".78"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#aa4537" stop-opacity=".24"/></radialGradient></defs>
  <circle cx="60" cy="60" r="52" fill="#ff8376"/>

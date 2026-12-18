@@ -1,9 +1,10 @@
-import {newSchool,validSchool} from './school.js?v=11';
-import {newWork,validWork} from './work.js?v=12.1';
-import {wallet,change,checkWallet} from './goods.js?v=10';
-import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=12.1';
+import {newSchool,validSchool} from './school.js?v=13';
+import {newWork,validWork} from './work.js?v=13';
+import {wallet,change,checkWallet} from './goods.js?v=13';
+import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=13';
 import {foods,ids,tastes} from './menu.js?v=10';
-export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',oldKey='yunuo.garden.life.v07',v09='yunuo.garden.life.v09',v10='yunuo.garden.life.v10',v11='yunuo.garden.life.v11',key='yunuo.garden.life.v12';
+import {normalizeName} from './names.js?v=13';
+export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',oldKey='yunuo.garden.life.v07',v09='yunuo.garden.life.v09',v10='yunuo.garden.life.v10',v11='yunuo.garden.life.v11',v12='yunuo.garden.life.v12',key='yunuo.garden.life.v13';
 function extend(s,now,old){
  return {...s,version:2,created:old?null:now,recordFrom:now,scene:'auto',
   tastes:tastes(s.id),meals:Object.fromEntries(ids.map(k=>[k,k==='berry'?s.counts.feed:0])),
@@ -58,6 +59,9 @@ export function parse(raw){
  if(!validWork(s.work,stamp))throw Error('工作记录无效');
  if(typeof s.small!=='boolean'||typeof s.egg.learned!=='boolean'||![0,1,2].includes(s.egg.credits)||
    (['young','middle','late'].includes(s.stage)?!checkWallet(s.shop,s.last+s.sim):s.shop!==null))throw Error('成长记录无效');
+ if(s.name!=null&&normalizeName(s.name)!==s.name)throw Error('名字无效');
+ if(s.wheel!=null&&(typeof s.wheel.stopped!=='boolean'||!Number.isFinite(s.wheel.angle)||s.wheel.angle<0||s.wheel.angle>=Math.PI*2))throw Error('风车状态无效');
+ if(s.names!=null&&(!Array.isArray(s.names)||s.names.some(n=>!n||!stamp(n.at)||normalizeName(n.to)!==n.to||(n.from!==null&&normalizeName(n.from)!==n.from))))throw Error('改名记录无效');
  return s
 }
 // last is a real-clock high water mark. Simulated intervals live on a separate axis.

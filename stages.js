@@ -1,6 +1,6 @@
-import {studySegment,newSchool} from './school.js?v=11';
-import {workSegment,newWork} from './work.js?v=12.1';
-import {wallet,gift,checkWallet} from './goods.js?v=10';
+import {studySegment,newSchool} from './school.js?v=13';
+import {workSegment,newWork} from './work.js?v=13';
+import {wallet,gift,checkWallet} from './goods.js?v=13';
 export const H=3600000;
 export const kinds=['stroke','poke','rock','quilt'];
 // Durations are stage-local. Only released destinations can change saved state.
@@ -26,9 +26,10 @@ export function finishStage(s,event,config=stages){
  const {current,next,ready}=progress(s,config);
  if(!ready||event!==current.event)return false;
  s.stage=next.id;s.age=Math.max(0,s.age-current.duration);
+ if(event!=='hatch')(s.growth??={})[event]=s.last+s.sim;
  if(event==='school'){s.school??=newSchool();s.school.grown=s.last+s.sim}
  if(event==='work'){s.work??=newWork();s.work.grown=s.last+s.sim}
- if(event==='grow')s.shop=wallet(s.last+s.sim);
+ if(event==='grow'&&!s.shop)s.shop=wallet(s.last+s.sim);
  return true
 }
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
@@ -83,7 +84,8 @@ export function settle(s,start,end,rules){
  let t=start;
  while(t<end){
   const studying=s.school?.active&&!s.school.active.manual;
-  if(!studying&&t<end-7*24*H)t=end-7*24*H;
+  const working=s.work?.active&&!s.work.active.manual;
+  if(!studying&&!working&&t<end-7*24*H)t=end-7*24*H;
   const bed=boundary(t,stage.sleep),morning=boundary(t,stage.wake);
   const napEnd=s.sleeping&&!s.nightRest?Math.max(t,s.since+rules.minNap,t+Math.round((100-s.energy)*H/rates.rest.energy)):Infinity;
   const stop=Math.min(bed,morning,napEnd,end),rate=s.sleeping?rates.rest:rates.awake;
@@ -116,7 +118,7 @@ export {gift};
 const price=50; // V0.9 windmill migration only
 export const infancy=72*H;
 export function maturity(s){
- if(['young','middle'].includes(s.stage)||!s.small)return 1;
+ if(s.stage!=='newborn'||!s.small)return 1;
  const x=Math.min(1,s.age/infancy);
  return x*x*(3-2*x)
 }

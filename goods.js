@@ -1,6 +1,7 @@
 export const gift=500;
 const item=(name,cost,type,slot,action,tip)=>({name,cost,type,slot,action,tip,stage:'young'});
 export const goods={
+ rename:{name:'改名卡',cost:50,type:'道具',kind:'consumable',tip:'想给小恐龙换一个新的名字？使用一张改名卡，就可以重新取名。',stage:'young'},
  wheel:item('彩虹小风车',50,'装饰','left','watch','点风车，看它跟着风转呀转。'),
  ball:item('彩色小皮球',80,'玩具','toy','joy','轻点或拖动球，它会抱一抱，再推给你。'),
  bubbles:item('泡泡玩具',60,'玩具','toy','watch','点泡泡瓶吹泡泡，再戳一戳飘起来的泡泡。'),
@@ -20,6 +21,11 @@ export function wallet(time){
 export function change(w,id,op,t){
  if(!Object.hasOwn(goods,id))return false;
  const {slot,cost}=goods[id];
+ if(goods[id].kind==='consumable'){
+  if(op!=='buy'||w.balance<cost)return false;
+  w.cards=(w.cards||0)+1;w.balance-=cost;
+  w.log.push({source:'rename',amount:-cost,time:t});return true;
+ }
  if(op==='buy'){
   if(Object.hasOwn(w.owned,id)||w.balance<cost)return false;
   w.balance-=cost;w.owned[id]=t;w.log.push({source:id,amount:-cost,time:t});return true
@@ -30,7 +36,7 @@ export function change(w,id,op,t){
  return false
 }
 export function checkWallet(w,end){
- if(!w||Array.isArray(w.owned)||Array.isArray(w.slots)||typeof w.owned!=='object'||typeof w.slots!=='object'||!Array.isArray(w.log)||w.log.length>7||!w.owned||!w.slots||typeof w.learned!=='boolean')return false;
+ if(!w||Array.isArray(w.owned)||Array.isArray(w.slots)||typeof w.owned!=='object'||typeof w.slots!=='object'||!Array.isArray(w.log)||w.log.length>512||!w.owned||!w.slots||typeof w.learned!=='boolean')return false;
  const valid=t=>Number.isSafeInteger(t)&&t>=0&&t<=end;
  const first=w.log[0];if(!first||!valid(first.time)||first.source!=='gift'||first.amount!==gift)return false;
  const copy=wallet(first.time);
@@ -39,7 +45,9 @@ export function checkWallet(w,end){
   if(row.source.startsWith('work:')){if(!Number.isSafeInteger(row.amount)||row.amount<=0){return false}copy.balance+=row.amount;copy.log.push(row);continue}
   if(!change(copy,row.source,'buy',row.time)||copy.log.at(-1).amount!==row.amount)return false
  }
- const purchases=w.log.filter(row=>!row.source.startsWith('work:')).length-1;
+ const purchases=w.log.filter(row=>row.source!=='rename'&&!row.source.startsWith('work:')).length-1;
+ const cards=w.cards??0,used=w.cardsUsed??0;
+ if(!Number.isSafeInteger(cards)||cards<0||!Number.isSafeInteger(used)||used<0||cards+used!==(copy.cards??0))return false;
  if(copy.balance!==w.balance||Object.keys(w.owned).length!==purchases||!Object.keys(copy.owned).every(id=>w.owned[id]===copy.owned[id]))return false;
  for(const [slot,id] of Object.entries(w.slots))if(typeof id!=='string'||goods[id]?.slot!==slot||!Object.hasOwn(copy.owned,id))return false;
  return [w.used,w.played].every(v=>v===null||valid(v.time)&&v.time>=copy.owned[v.id])&&(!Object.keys(w.slots).length||!!w.used)

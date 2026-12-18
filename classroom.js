@@ -1,4 +1,4 @@
-import {courses,latestResult,startStudy} from './school.js?v=11';
+import {courses,latestResult,startStudy} from './school.js?v=13';
 const $=id=>document.getElementById(id);
 const scenes={
  reading:{color:'#cf7854',tilt:-3,nod:5,arm:4,beat:3700},
@@ -37,9 +37,11 @@ export function drawClass(c,id,time,actor,prop,finished){
  round(c,454,48,202,130,17,'#c49369');round(c,463,57,184,112,13,'#63816c');
  c.fillStyle='#fff3c9';c.font='26px sans-serif';c.textAlign='center';c.fillText(courses[id].name,555,124);
  round(c,230,406,272,39,13,'#ae7759');
- c.save();c.translate(123,15);c.scale(.37,.37);actor(lessonPose(id,time,finished));c.restore();
+ c.save();c.translate(123,15);c.scale(.37,.37);const joints=actor(lessonPose(id,time,finished));c.restore();
  round(c,205,380,320,61,14,'#b67f5c');round(c,198,369,334,25,10,'#e6b689');
- if(prop?.complete)c.drawImage(prop,finished?347:329,309,77,77);
+ const hand=joints?.rightArm?.point;
+ const handX=hand?123+hand.x*.37:367,handY=hand?15+hand.y*.37+21:347;
+ if(prop?.complete)c.drawImage(prop,handX-34,handY-29,69,69);
  if(id==='reading'&&time%3700>3050){c.save();c.translate(370,343);c.rotate(-.35);round(c,-8,-19,24,28,3,'#fff7dc');c.restore()}
  if(id==='painting'){c.strokeStyle='#e28c71';c.lineWidth=3;c.beginPath();c.moveTo(353,369);c.quadraticCurveTo(366,363,362+9*Math.sin(time/320),350);c.stroke()}
  if(id==='music'){c.fillStyle='#8672a4';c.font='23px sans-serif';c.fillText('♪',413,321-19*(time%900)/900)}
@@ -90,7 +92,7 @@ export function bindSchool({life,sync,mutate,preview}){
  $('beginLesson').onclick=()=>{if(mutate(s=>{if(!startStudy(s,selected))return false;s.school.guide=true;return true})){refresh();dlg.scrollTop=0}};
  $('pauseLesson').onclick=()=>{mutate(s=>{if(!s.school.active)return false;s.school.active.manual=!s.school.active.manual;return true});refresh()};
  return {refresh,open(help=false){
-  sync();if(life().stage!=='middle')return;
+  sync();if(!['middle','late'].includes(life().stage))return;
   selected=null;showHelp=help||!life().school.guide;
   if(!dlg.open)dlg.show();
   refresh();dlg.scrollTop=0

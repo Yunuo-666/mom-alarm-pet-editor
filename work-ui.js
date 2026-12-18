@@ -16,7 +16,7 @@ export function bindWork({life,mutate,close,notice}){
  }
  function has(s,r){return !r||(Array.isArray(r)&&r.length===0)||Object.keys(s.school?.done||{}).includes(r)}
  for(const [id,c] of Object.entries(jobs)){const b=document.createElement('button');b.dataset.job=id;b.innerHTML='<span class="jobIcon">'+icons[id]+'</span><b>'+c.name+'</b><small></small>';b.onclick=()=>{selected=id;refresh()};list.append(b)}
- document.getElementById('beginWork').onclick=()=>{if(mutate(s=>startWork(s,selected))){notice('工作开始啦');refresh()}};
+ document.getElementById('beginWork').onclick=()=>{document.getElementById('store')?.close();if(mutate(s=>startWork(s,selected))){notice('工作开始啦');refresh()}};
  document.getElementById('pauseWork').onclick=()=>{mutate(s=>{if(!s.work.active)return false;s.work.active.manual=!s.work.active.manual;return true});refresh()};
  document.getElementById('workHome').onclick=close;
  return {open(){if(life().stage!=='late')return;selected=null;dialog.show();refresh()},refresh}

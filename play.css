@@ -204,6 +204,18 @@ body{--dock-h:calc(52px + env(safe-area-inset-bottom, 0px))}
 #store,#school,#panel{position:fixed;z-index:10;inset:0 0 auto;margin:0 auto;max-height:100svh;overscroll-behavior:contain}
 .lifeNav #store,.lifeNav #school,.lifeNav #panel{max-height:calc(100svh - var(--dock-h))}
 #school{width:min(100%,560px);height:calc(100svh - var(--dock-h));border:0;padding:0;background:#fff8e9;color:#34533c}
+#work{width:min(100%,560px);height:calc(100svh - var(--dock-h));border:0;padding:0;background:#fff8e9;color:#34533c}
+#work .workPage{padding:12px 4% 22px}
+#workScene{display:block;width:100%;border-radius:21px;background:#f8ead3;margin-bottom:10px}
+#jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#jobs button{display:grid;grid-template-columns:34px minmax(0,1fr);text-align:left;align-items:center;column-gap:7px;background:#fffdf6;border:1px solid #e7dcc2;border-radius:14px;min-height:60px;padding:7px}
+#jobs button:disabled{opacity:.55}
+#jobs small{font-size:12px;grid-column:2}
+.jobIcon{font-size:28px;grid-row:span 2;width:32px;height:32px}.jobIcon svg{width:32px;height:32px}
+#workProgress progress{width:100%;accent-color:#638b51}
+#work .lessonPrimary{background:#386a50;color:#fff;font-weight:700}
+#recap:not([hidden]){animation:toast-in .22s cubic-bezier(.2,1.25,.4,1)}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,-7px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 #school button{border-radius:14px;min-height:44px;padding:7px 12px;background:#eaeed8}
 .classroom{padding:12px 4% 22px}
 #classScene{display:block;width:100%;border-radius:21px;background:#f8ead3}

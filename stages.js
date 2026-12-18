@@ -1,5 +1,6 @@
 import {studySegment,newSchool} from './school.js?v=11';
-import {wallet,gift} from './goods.js?v=10';
+import {workSegment,newWork} from './work.js?v=12.1';
+import {wallet,gift,checkWallet} from './goods.js?v=10';
 export const H=3600000;
 export const kinds=['stroke','poke','rock','quilt'];
 // Durations are stage-local. Only released destinations can change saved state.
@@ -10,8 +11,8 @@ export const species={
   newborn:{id:'newborn',name:'新生期',duration:7*24*H,actions:['pet','poke','feed','nap','wake'],
    sleep:20,wake:7,next:'young',event:'grow',enabled:true},
   young:{id:'young',name:'幼年早期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop'],sleep:20,wake:7,next:'middle',event:'school'},
-  middle:{id:'middle',name:'幼年中期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop','study'],sleep:20,wake:7,next:'late',event:null},
-  late:{id:'late',name:'幼年后期',enabled:false,duration:null,actions:[],sleep:20,wake:7}
+  middle:{id:'middle',name:'幼年中期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop','study'],sleep:20,wake:7,next:'late',event:'work'},
+  late:{id:'late',name:'幼年后期',enabled:true,duration:null,actions:['pet','poke','feed','nap','wake','shop','study','work'],sleep:20,wake:7,next:null,event:null}
  }
 };
 export const stages=species.dinosaur;
@@ -26,18 +27,19 @@ export function finishStage(s,event,config=stages){
  if(!ready||event!==current.event)return false;
  s.stage=next.id;s.age=Math.max(0,s.age-current.duration);
  if(event==='school'){s.school??=newSchool();s.school.grown=s.last+s.sim}
+ if(event==='work'){s.work??=newWork();s.work.grown=s.last+s.sim}
  if(event==='grow')s.shop=wallet(s.last+s.sim);
  return true
 }
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
 export function upgrade(s,isNew=false){
  const remaining=isNew?stages.egg.duration:0;
- return {...s,version:6,school:newSchool(),small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
+ return {...s,version:7,school:newSchool(),work:newWork(),small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
   egg:{learned:false,credits:0,remaining,cover:false,bonus:0,visits:[0,0,0,0],until:[0,0,0,0]}}
 }
 export function validStage(s,stamp){
  const e=s.egg;
- return ['egg','newborn','young','middle'].includes(s.stage)&&stamp(s.age)&&(s.born===null||stamp(s.born))&&typeof s.nightRest==='boolean'&&
+ return ['egg','newborn','young','middle','late'].includes(s.stage)&&stamp(s.age)&&(s.born===null||stamp(s.born))&&typeof s.nightRest==='boolean'&&
   e&&typeof e.cover==='boolean'&&stamp(e.remaining)&&e.remaining<=stages.egg.duration&&stamp(e.bonus)&&e.bonus<=stages.egg.cap&&
   [e.visits,e.until].every(a=>Array.isArray(a)&&a.length===4&&a.every(stamp))&&
   (s.stage!=='egg'||(!s.sleeping&&s.born===null))
@@ -86,6 +88,7 @@ export function settle(s,start,end,rules){
   const napEnd=s.sleeping&&!s.nightRest?Math.max(t,s.since+rules.minNap,t+Math.round((100-s.energy)*H/rates.rest.energy)):Infinity;
   const stop=Math.min(bed,morning,napEnd,end),rate=s.sleeping?rates.rest:rates.awake;
   studySegment(s,t,stop);
+  workSegment(s,t,stop);
   s.food=clamp(s.food-rate.food*(stop-t)/H);
   s.energy=clamp(s.energy+rate.energy*(stop-t)/H);
   if(stop===bed){
@@ -119,6 +122,7 @@ export function maturity(s){
 }
 export function validWallet(s,stamp){
  if(typeof s.small!=='boolean')return false;
+ if(['young','middle','late'].includes(s.stage))return checkWallet(s.shop,s.last+s.sim);
  if(s.stage!=='young')return s.shop===null;
  const w=s.shop;
  return !!w&&stamp(w.gift)&&w.gift<=s.last+s.sim&&

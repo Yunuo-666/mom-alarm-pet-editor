@@ -37,7 +37,7 @@ export class Playground{
    c.save();c.translate(x,y);c.rotate(rotation);c.drawImage(sprites[id],-size/2,-size/2,size,size);c.restore();
    this.hits.push({id,x,y,index,r:Math.max(78,size*.47)})
   };
-  if(bed){if(slots.bed)sprite('pillow',256,1018,256,-.15);return}
+  if(bed){if(slots.bed){sprite('pillow',256,1018,330,-.15);this.hits.push({id:'pillow',x:256,y:1018,r:175})}return}
   if(slots.left){
    c.save();c.translate(213,785);c.strokeStyle='#8d623f';c.lineWidth=16;c.beginPath();c.moveTo(0,0);c.lineTo(0,238);c.stroke();
    c.rotate(t/1800+(this.id==='wheel'?6*ease(age/2700):0));

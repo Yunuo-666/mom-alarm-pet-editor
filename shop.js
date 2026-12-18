@@ -1,14 +1,14 @@
 import {goods} from './goods.js?v=10';
 import {art,navArt} from './toy-art.js?v=10';
 const $=id=>document.getElementById(id);
-export function shopUI({state,commit,preview,tip,beforeOpen,onNav,openSchool,home}){
+export function shopUI({state,commit,preview,tip,beforeOpen,onNav,openSchool,openWork,home}){
  const dlg=$('store'),page=$('shelf');
  let bag=false,category='全部',selected=null;
- const names=['花园','商店','背包','上学','记录'];
- $('dock').innerHTML=names.map((name,i)=>`<button>${i===3?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10l10-6 10 6-10 6zM6 13v6q6 4 12 0v-6"/></svg>':navArt[i===4?3:i]}${name}</button>`).join('');
+ const names=['花园','商店','背包','上学','打工','记录'];
+ $('dock').innerHTML=names.map((name,i)=>`<button>${i===3?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 10l10-6 10 6zM6 13v6q6 4 12 0v-6"/></svg>':i===4?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18h16M7 18V8h10v10M9 8V5h6v3M10 12h4"/></svg>':navArt[i===5?3:i]}${name}</button>`).join('');
  const nav=Array.from($('dock').children);
  nav[0].onclick=home;
- nav[1].onclick=()=>open(false);nav[2].onclick=()=>open(true);nav[3].onclick=openSchool;nav[4].onclick=()=>$('diary').click();
+ nav[1].onclick=()=>open(false);nav[2].onclick=()=>open(true);nav[3].onclick=openSchool;nav[4].onclick=openWork;nav[5].onclick=()=>$('diary').click();
  $('coins').onclick=()=>open(false);
  $('homeward').onclick=home;
  dlg.onclose=()=>preview(null);

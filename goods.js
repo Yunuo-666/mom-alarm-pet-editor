@@ -35,9 +35,12 @@ export function checkWallet(w,end){
  const first=w.log[0];if(!first||!valid(first.time)||first.source!=='gift'||first.amount!==gift)return false;
  const copy=wallet(first.time);
  for(const row of w.log.slice(1)){
-  if(typeof row.source!=='string'||!valid(row.time)||row.time<copy.log.at(-1).time||!change(copy,row.source,'buy',row.time)||copy.log.at(-1).amount!==row.amount)return false
+  if(typeof row.source!=='string'||!valid(row.time)||row.time<copy.log.at(-1).time)return false;
+  if(row.source.startsWith('work:')){if(!Number.isSafeInteger(row.amount)||row.amount<=0){return false}copy.balance+=row.amount;copy.log.push(row);continue}
+  if(!change(copy,row.source,'buy',row.time)||copy.log.at(-1).amount!==row.amount)return false
  }
- if(copy.balance!==w.balance||Object.keys(w.owned).length!==w.log.length-1||!Object.keys(copy.owned).every(id=>w.owned[id]===copy.owned[id]))return false;
+ const purchases=w.log.filter(row=>!row.source.startsWith('work:')).length-1;
+ if(copy.balance!==w.balance||Object.keys(w.owned).length!==purchases||!Object.keys(copy.owned).every(id=>w.owned[id]===copy.owned[id]))return false;
  for(const [slot,id] of Object.entries(w.slots))if(typeof id!=='string'||goods[id]?.slot!==slot||!Object.hasOwn(copy.owned,id))return false;
  return [w.used,w.played].every(v=>v===null||valid(v.time)&&v.time>=copy.owned[v.id])&&(!Object.keys(w.slots).length||!!w.used)
 }

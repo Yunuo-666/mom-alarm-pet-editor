@@ -1,15 +1,17 @@
 import {courses,newSchool,latestResult,learnedSkills} from './school.js?v=11';
 import {bindSchool,drawClass,schoolArt} from './classroom.js?v=11';
+import {jobs,startWork,latestWork,newWork} from './work.js?v=12.1';
+import {bindWork} from './work-ui.js?v=12.1';
 import {goods,change} from './goods.js?v=11';
 import {Playground,loadToys} from './toys.js?v=11';
 import {shopUI} from './shop.js?v=11';
 import {art} from './toy-art.js?v=11';
 import {babyPose} from './growing.js?v=11';
-import {maturity,finishStage,gift,progress,stages,H,birth,tend,recap,boundary} from './stages.js?v=11';
+import {maturity,finishStage,gift,progress,stages,H,birth,tend,recap,boundary} from './stages.js?v=12.1';
 import {hatchFrame,shell,shellText} from './shell.js?v=11';
 import {foods,ids,levels,lightAt} from './menu.js?v=11';
 import {icon,contact} from './treats.js?v=11';
-import {rules,advance,care,fresh,key,v10,v09,oldKey,legacy,previousKey,parse} from './care.js?v=11';
+import {rules,advance,care,fresh,key,v10,v11,v09,oldKey,legacy,previousKey,parse} from './care.js?v=12.1';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './head.js?v=2';
 import {render} from './timeline2.js?v=2';
@@ -26,6 +28,7 @@ function sizeNow(){
  return previewSize??maturity(life)
 }
 let life,stored,blocked=false,lastSync=0,tip='',nextTip=800,tipUntil=0;
+let workUI;
 const labels=['摸摸我的头试试','在头顶来回滑一滑','点喂食，选一样给我尝尝','困了可以哄我睡觉'];
 function write(){
  if(blocked||testingEgg)return;
@@ -271,6 +274,15 @@ function controls(){
  $('trialLong').onclick=()=>{if(studyCopy())skip(365*1440,true)};
  $('trialBack').onclick=()=>{if(studyCopy()){advance(life,life.last-H);note.textContent='模拟时钟倒退，学习进度不变'}};
  $('trialResult').onclick=()=>{classTime=0;openSchool()};
+ function workTrial(){
+  sync();testingEgg=true;life=structuredClone(life);life.stage='newborn';life.shop=null;life.school=newSchool();life.work=newWork();life.age=stages.newborn.duration;life.sleeping=false;life.nightRest=false;
+  finishStage(life,'grow');life.age=stages.young.duration;finishStage(life,'school');life.age=stages.middle.duration;finishStage(life,'work');
+  $('returnPet').hidden=false;$('returnPet').textContent='退出试玩';reset();notice('临时试玩 · 不影响原宠物')
+ }
+ $('trialLate').onclick=workTrial;
+ $('trialWork').onclick=()=>{if(life.stage!=='late')workTrial();openWork()};
+ $('trialFinishWork').onclick=()=>{if(life.stage!=='late')workTrial();if(!life.work.active){startWork(life,'garden')}life.work.active.elapsed=life.work.active.duration-1;advance(life,life.last+60000);apply();openWork()};
+ $('trialWorkProgress').onclick=()=>{if(life.stage!=='late')workTrial();if(!life.work.active)startWork(life,'garden');life.work.active.elapsed=Math.min(life.work.active.duration-1,Math.max(0,(+$('trialMinutes').value||0)*60000));apply();openWork()};
  $('bananaTest').onclick=()=>{$('dish').value='banana';$('quick').click()};
  $('coverCheck').onclick=()=>{life.egg.cover=!life.egg.cover;apply();panel.close()};
  function info(){
@@ -464,23 +476,24 @@ function diary(){
  <small>宠物编号　${s.id}</small>`
 }
 const yard=new Playground(),sample=new Playground();
-let view=null,dragToy=null,nextVisit=18000;
+let view=null,dragToy=null,nextVisit=18000,pillowAway=false,pillowTaps=0,pillowWindow=0,pillowBusy=false;
 function pocket(){
  const young=Boolean(life.shop);
  const ready=progress(life).ready;
- $('pocket').hidden=isEgg()||!ready;
- $('pocket').textContent=young?'我长大啦 · 可以上学了':'我长大啦 · 打开商店';
+ $('pocket').hidden=isEgg()||life.stage==='late'||!ready;
+ $('pocket').textContent=life.stage==='middle'?'我长大啦 · 可以开始工作了':young?'我长大啦 · 可以上学了':'我长大啦 · 打开商店';
  main.classList.toggle('young',young);
  document.body.classList.toggle('lifeNav',!isEgg());
  $('dock').hidden=isEgg();$('coins').hidden=!young;
  const nav=$('dock').children;
- if(nav.length){nav[1].hidden=nav[2].hidden=!(young||ready&&!isEgg());nav[3].hidden=life.stage!=='middle'}
+ if(nav.length){nav[1].hidden=nav[2].hidden=!(young||ready&&!isEgg());nav[3].hidden=!['middle','late'].includes(life.stage);nav[4].hidden=life.stage!=='late';nav[5].hidden=!['newborn','young','middle','late'].includes(life.stage)}
  const a=life.school.active,last=latestResult(life.school),status=$('studyStatus');
- status.hidden=life.stage!=='middle'||!(a||last);
- if(!status.hidden)status.textContent=a?(a.manual?'课程已暂停':life.sleeping?'醒来后继续学习':'正在学校学习')+' · 去看看':courses[last].name+'学会啦 · 去看看';
+ status.hidden=!['middle','late'].includes(life.stage)||!(a||last||life.work?.active||latestWork(life.work));
+ if(!status.hidden)status.textContent=a?(a.manual?'课程已暂停':life.sleeping?'醒来后继续学习':'正在学校学习')+' · 去看看':life.work?.active?(life.work.active.manual?'工作已暂停':'正在'+jobs[life.work.active.id].name)+' · 去看看':latestWork(life.work)?jobs[latestWork(life.work)].name+'完成啦 · 去看看':courses[last].name+'学会啦 · 去看看';
+ const workAway=!!life.work?.active&&!life.work.active.manual&&!life.sleeping;
  const away=!!a&&!a.manual&&!life.sleeping;
  garden.classList.toggle('atSchool',away);
- main.querySelector('.controls').classList.toggle('studying',away);
+ main.querySelector('.controls').classList.toggle('studying',away||workAway);
  if(young&&$('coins').dataset.balance!==String(life.shop.balance)){
   $('coins').dataset.balance=life.shop.balance;$('coins').innerHTML=art.coin+life.shop.balance
  }
@@ -514,11 +527,15 @@ function playItem(id,byHand=true,x){
 }
 function toyTouch(e,x,y){
  if(garden.classList.contains('atSchool'))return false;
- if(!life.shop||life.sleeping||pet.locked||pet.tray)return false;
+ if(!life.shop||pet.locked||pet.tray)return false;
  const hit=yard.hit((x-x0)/scale,(y-y0)/scale);
  if(!hit)return false;
  const id=hit.id;
- if(id==='bubble'){
+ if(id==='pillow'&&life.sleeping){
+  if(pillowBusy)return true;
+  const now=performance.now();if(now-pillowWindow>30000)pillowTaps=0;pillowWindow=now;pillowTaps++;pillowAway=true;pillowBusy=true;pet.perform('upset',pillowTaps>=3?'我的枕头……':'唔……');notice(pillowTaps>=3?'它醒来啦':'它在找自己的枕头');
+  setTimeout(()=>{pillowAway=false;pillowBusy=false;if(pillowTaps>=3){pet.wake(true);pillowTaps=0}},pillowTaps>=3?2400:1800);return true;
+ }else if(id==='bubble'){
   yard.popped.add(hit.index);
   pet.perform('joy','啵！又一个！');
   if(!life.shop.played){life.shop.played={id:'bubbles',time:life.last+life.sim};write()}
@@ -555,7 +572,7 @@ function chooseNav(index){
  [...$('dock').children].forEach((b,i)=>i===index?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 }
 function closePages(){
- for(const id of ['store','school','panel'])if($(id).open)$(id).close();
+ for(const id of ['store','school','work','panel'])if($(id).open)$(id).close();
  chooseNav(0);classView=null;classStill=null;
 }
 function mutateSchool(update){
@@ -571,20 +588,22 @@ function grow(event){
  if(!mutateSchool(s=>finishStage(s,event)))return false;
  previewSize=null;$('endSize').hidden=true;stopGuide();
  if(!life.sleeping&&!pet.locked)pet.perform('joy',event==='school'?'我长大啦！可以去上学了！':'我长大啦！收到 '+gift+' 金币');
- notice(event==='school'?'下方出现「上学」啦':'收到 500 金币，商店和背包已开放');
+ notice(event==='school'?'下方出现「上学」啦':event==='work'?'下方出现「打工」啦':'收到 500 金币，商店和背包已开放');
  return true;
 }
 function openSchool(help=false){
  if(life.stage!=='middle')return;
  closePages();showTray(false);chooseNav(3);schoolUI.open(help===true)
 }
+function openWork(){if(life.stage!=='late')return;closePages();showTray(false);chooseNav(4);workUI.open()}
 function gardenControls(){
  schoolUI=bindSchool({life:()=>life,sync,mutate:mutateSchool,preview:(id,done,asleep,paused)=>{classView={id,done,asleep,paused}}});
- shopUI({state:()=>life.shop,commit,preview,tip:notice,home:closePages,onNav:chooseNav,openSchool,
+ workUI=bindWork({life:()=>life,mutate:mutateSchool,close:closePages,notice});
+ shopUI({state:()=>life.shop,commit,preview,tip:notice,home:closePages,onNav:chooseNav,openSchool,openWork,
   beforeOpen:()=>{
    if(dragToy!==null||gesture||flight)return false;
    if(!life.shop&&!grow('grow'))return false;
-   for(const id of ['school','panel'])if($(id).open)$(id).close();
+   for(const id of ['school','work','panel'])if($(id).open)$(id).close();
    showTray(false);classView=null;return true
   }});
  chooseNav(0);pocket();
@@ -594,7 +613,7 @@ function gardenControls(){
  });
  $('studyStatus').onclick=openSchool;
  $('coins').setAttribute('aria-label','金币和商店');
- $('pocket').onclick=()=>{if(life.shop)grow('school');else $('dock').children[1].click()};
+ $('pocket').onclick=()=>{if(life.stage==='middle')grow('work');else if(life.shop)grow('school');else $('dock').children[1].click()};
  for(const id of ids){
   const b=document.createElement('button');b.dataset.food=id;
   b.innerHTML=icon(id)+foods[id].name;
@@ -813,8 +832,9 @@ function draw(dt){
  }
  paint(pose);
  if(slots){
-  if(pet.down===1)yard.draw(ctx,slots,pet.time,poses,images,true);
-  else if(!pet.down)yard.draw(ctx,pet.locked||pet.tray?{left:slots.left,right:slots.right}:slots,pet.time,poses,images);
+  const displaySlots=pillowAway?{...slots,bed:null}:slots;
+  if(pet.down===1)yard.draw(ctx,displaySlots,pet.time,poses,images,true);
+  else if(!pet.down)yard.draw(ctx,pet.locked||pet.tray?{left:displaySlots.left,right:displaySlots.right}:displaySlots,pet.time,poses,images);
  }
  if(flight)fly();
  ui()
@@ -947,13 +967,13 @@ async function start(){
  })]);
  try{
   stored=localStorage.getItem(key);
-  const raw=stored??localStorage.getItem(v10)??localStorage.getItem(v09)??localStorage.getItem(oldKey)??localStorage.getItem(previousKey)??localStorage.getItem(legacy);
+  const raw=stored??localStorage.getItem(v11)??localStorage.getItem(v10)??localStorage.getItem(v09)??localStorage.getItem(oldKey)??localStorage.getItem(previousKey)??localStorage.getItem(legacy);
   life=raw===null?fresh():parse(raw);
   const before=life.last+life.sim,left=life.egg.remaining;
   advance(life);summary(before,left)
  }
  catch{blocked=true;life=fresh();$('backup').textContent='未保存 · 请备份'}
- setupEgg();save();reset();gardenControls();controls();
+  setupEgg();save();reset();gardenControls();controls();
  buttons.forEach(btn=>btn.onclick=()=>{if(btn!==feed)interact(btn.dataset.action);else if(!gesture&&!flight&&!pet.locked)showTray(true)});
  for(const el of [canvas,...$('choices').children]){
   el.onpointerdown=down;el.onpointermove=move;

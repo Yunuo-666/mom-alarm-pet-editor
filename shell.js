@@ -1,4 +1,4 @@
-import {stages,H} from './stages.js?v=8';
+import {stages,H} from './stages.js?v=9';
 export const shell=new Image();shell.src='egg.png';
 const size=stages.egg.duration;
 const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
@@ -52,8 +52,12 @@ export function hatchFrame(c,s,anim,dt,quiet,showPet){
  if(t>anim.next){anim.next=t+(5200+Math.random()*4800)*(1-.66*p)/pulse;anim.nudge=t}
  const u=Math.min(1,(t-anim.nudge)/1250);
  const sway=(anim.open?0:1)*Math.sin(u*4*Math.PI)*Math.sin(u*Math.PI)*(.025+.088*p)*pulse;
- const rotation=(sway+wave*[.065,.08,.24,.035][anim.act]*w+bump*.14*Math.sin(h/(h<1000?91:57)))*(1-lift);
- const bounce=(anim.act===1?58:16)*wave*Math.abs(w)+bump*36*Math.abs(Math.sin(h/79));
+ const target=anim.finger?anim.finger.lean:0;
+ anim.lean=(anim.lean||0)+(target-(anim.lean||0))*(1-Math.exp(-dt/112));
+ const stroke=anim.act===0;
+ const motion=stroke&&anim.finger?.moving?0:wave*[.135,.08,.24,.035][anim.act]*w;
+ const rotation=((anim.finger?0:sway)+motion+anim.lean+bump*.14*Math.sin(h/(h<1000?91:57)))*(1-lift);
+ const bounce=(anim.act===1?58:stroke?7:16)*wave*Math.abs(w)+bump*36*Math.abs(Math.sin(h/79));
  c.save();c.translate(654,618);c.globalAlpha=1-smooth((exit-.22)/.75);nest(c);c.restore();
  function piece(upper){
   if(upper&&lift>=1||!upper&&exit>=1)return;
@@ -95,7 +99,7 @@ export function hatchFrame(c,s,anim,dt,quiet,showPet){
    const chip=new Path2D('M-17 -14L24 -8L5 23Z');c.fill(chip);c.stroke(chip);c.restore()
   }
   c.save();
-  const z=.42+.17*pop+.41*exit+.036*Math.sin(exit*Math.PI);
+  const z=.42+.17*pop+.19*exit+.036*Math.sin(exit*Math.PI);
   c.beginPath();c.rect(0,0,1350,762+425*exit);c.clip();
   c.translate(654,1042+14*Math.sin(Math.PI*ramp(6660,380))+34*(1-pop)-239*pop*(1-exit)-64*Math.sin(exit*Math.PI));c.scale(z,z);c.translate(-654,-1042);
   c.globalAlpha=ramp(2650,500);showPet(h);c.restore()

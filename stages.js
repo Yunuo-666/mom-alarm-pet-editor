@@ -7,7 +7,7 @@ export const species={
    actions:kinds,next:'newborn',event:'hatch',enabled:true,sleep:null,wake:null},
   newborn:{id:'newborn',name:'新生期',duration:7*24*H,actions:['pet','poke','feed','nap','wake'],
    sleep:20,wake:7,next:'young',event:'grow',enabled:true},
-  young:{id:'young',name:'幼年期',enabled:false,duration:null,actions:[],sleep:null,wake:null,next:null,event:null}
+  young:{id:'young',name:'幼年早期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop'],sleep:20,wake:7,next:null,event:null}
  }
 };
 export const stages=species.dinosaur;
@@ -20,17 +20,19 @@ export function progress(s,config=stages){
 export function finishStage(s,event,config=stages){
  const {current,next,ready}=progress(s,config);
  if(!ready||event!==current.event)return false;
- s.stage=next.id;s.age=0;return true
+ s.stage=next.id;s.age=0;
+ if(event==='grow')s.shop={gift:s.last+s.sim,balance:gift,bought:null,placed:null};
+ return true
 }
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
 export function upgrade(s,isNew=false){
  const remaining=isNew?stages.egg.duration:0;
- return {...s,version:3,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
+ return {...s,version:4,small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
   egg:{remaining,cover:false,bonus:0,visits:[0,0,0,0],until:[0,0,0,0]}}
 }
 export function validStage(s,stamp){
  const e=s.egg;
- return ['egg','newborn'].includes(s.stage)&&stamp(s.age)&&(s.born===null||stamp(s.born))&&typeof s.nightRest==='boolean'&&
+ return ['egg','newborn','young'].includes(s.stage)&&stamp(s.age)&&(s.born===null||stamp(s.born))&&typeof s.nightRest==='boolean'&&
   e&&typeof e.cover==='boolean'&&stamp(e.remaining)&&e.remaining<=stages.egg.duration&&stamp(e.bonus)&&e.bonus<=stages.egg.cap&&
   [e.visits,e.until].every(a=>Array.isArray(a)&&a.length===4&&a.every(stamp))&&
   (s.stage!=='egg'||(!s.sleeping&&s.born===null))
@@ -47,7 +49,7 @@ export function tend(s,i){
 }
 export function birth(s,initial,now){
  if(!finishStage(s,'hatch'))return false;
- s.born=now;s.last=Math.max(s.last,now);s.egg.cover=false;
+ s.small=true;s.born=now;s.last=Math.max(s.last,now);s.egg.cover=false;
  Object.assign(s,initial);return true
 }
 export function boundary(t,h){
@@ -92,4 +94,27 @@ export function recap(s,before,left){
  const events=[[s.since,'入睡'],[s.woke,'醒来']].filter(([t])=>t>before&&t<=end).sort((a,b)=>a[0]-b[0]).map(([t,v])=>time(t)+v);
  if(s.sleeping)events.push('正在睡窝里休息');else if(s.food<40)events.push('肚子有点饿了');
  return events.join(' · ')||'回来啦，陪我坐坐吧'
+}
+
+export const gift=500,price=50,infancy=72*H;
+export function maturity(s){
+ if(s.stage==='young'||!s.small)return 1;
+ const x=Math.min(1,s.age/infancy);
+ return x*x*(3-2*x)
+}
+export function validWallet(s,stamp){
+ if(typeof s.small!=='boolean')return false;
+ if(s.stage!=='young')return s.shop===null;
+ const w=s.shop;
+ return !!w&&stamp(w.gift)&&w.gift<=s.last+s.sim&&
+  (w.bought===null?w.balance===gift&&w.placed===null:
+   stamp(w.bought)&&w.bought>=w.gift&&w.bought<=s.last+s.sim&&w.balance===gift-price&&
+    (w.placed===null||stamp(w.placed)&&w.placed>=w.bought&&w.placed<=s.last+s.sim))
+}
+export function trade(s,action){
+ if(!stages[s.stage].actions.includes('shop'))return false;
+ const w=s.shop,t=s.last+s.sim;
+ if(action==='buy'&&w.bought===null&&w.balance>=price){w.balance-=price;w.bought=t;return true}
+ if(action==='place'&&w.bought!==null&&w.placed===null){w.placed=t;return true}
+ return false
 }

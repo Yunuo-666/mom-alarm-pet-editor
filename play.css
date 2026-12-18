@@ -131,3 +131,17 @@ main.egg[data-light=night] #incubate{color:white}
 #road{padding:12px;border-radius:17px;background:#edf6e3;color:#385635;margin-bottom:12px}
 #road p{margin:6px 0;line-height:1.55}
 #keepsake{padding:10px;background:#fff6d7;border-radius:13px;color:#865125}
+#pocket{position:absolute;right:3%;bottom:3%;border:2px solid #fffbe7;border-radius:22px;padding:9px 13px;font-weight:700;font-size:14px;color:#70431d;background:linear-gradient(#fff4be,#ffcd70);box-shadow:0 3px 7px #72563428;z-index:2}
+#pin{position:absolute;left:3%;bottom:4%;width:clamp(54px,16%,98px);pointer-events:none}
+#market{text-align:center;padding:4px 12px 22px}
+#market h2{margin:14px 0 6px}
+#money{display:inline-block;color:#865021;padding:6px 16px;background:#ffedb2;border-radius:24px}
+#product{width:108px;margin:15px auto 5px}
+#product svg,#pin svg{width:100%;display:block}
+#market button{background:#ffdc82;color:#72451e;padding:12px 24px;font-weight:700}
+#pin g,#product g{transform-origin:50px 50px;animation:turnWheel 8s linear infinite}
+@keyframes turnWheel{to{transform:rotate(360deg)}}
+#garden.rest #pin{visibility:hidden}
+#panel [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#pin g,#product g{animation:none}}
+#endSize{position:absolute;right:2%;top:17%;background:#fff7da;border-radius:20px;font-size:13px;padding:9px;z-index:2}

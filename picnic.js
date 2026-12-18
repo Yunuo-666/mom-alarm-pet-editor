@@ -1,4 +1,4 @@
-import {foods,ids} from './menu.js?v=8';
+import {foods,ids} from './menu.js?v=9';
 import {create} from './timeline2.js?v=2';
 
 export function picnic(base){

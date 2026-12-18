@@ -1,6 +1,6 @@
-import {stages,upgrade,validStage,settle,night} from './stages.js?v=8';
-import {foods,ids,tastes} from './menu.js?v=8';
-export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',key='yunuo.garden.life.v07';
+import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=9';
+import {foods,ids,tastes} from './menu.js?v=9';
+export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',oldKey='yunuo.garden.life.v07',key='yunuo.garden.life.v09';
 function extend(s,now,old){
  return {...s,version:2,created:old?null:now,recordFrom:now,scene:'auto',
   tastes:tastes(s.id),meals:Object.fromEntries(ids.map(k=>[k,k==='berry'?s.counts.feed:0])),
@@ -19,7 +19,7 @@ export function fresh(now=Date.now()){
 export function parse(raw){
  const s=JSON.parse(raw);
  const stamp=x=>Number.isSafeInteger(x)&&x>=0&&x<8640000000000000;
- if(!s||![1,2,3].includes(s.version)||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
+ if(!s||![1,2,3,4].includes(s.version)||typeof s.id!=='string'||!/^[-\w]{1,80}$/.test(s.id)||
  !['food','energy','mood'].every(k=>Number.isFinite(s[k])&&limit(s[k])===s[k])||
  !['last','care','since','woke','sim'].every(k=>stamp(s[k]))||
  !['pet','feed','poke','nap'].every(k=>stamp(s.counts?.[k]))||
@@ -35,7 +35,8 @@ export function parse(raw){
    throw Error('陪伴记录格式无效');
  if(s.last+s.sim>8600000000000000)throw Error('时间超出范围');
  if(s.version===2){const v=upgrade(s);v.nightRest=v.sleeping&&night(v.last+v.sim);return v}
- if(!validStage(s,stamp))throw Error('成长记录无效');
+ if(s.version===3){s.version=4;s.small=s.stage==='egg';s.shop=null}
+ if(!validStage(s,stamp)||!validWallet(s,stamp))throw Error('成长记录无效');
  return s
 }
 // last is a real-clock high water mark. Simulated intervals live on a separate axis.

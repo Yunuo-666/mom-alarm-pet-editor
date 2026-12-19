@@ -159,7 +159,10 @@ export class Pet {
  }
  start(action){
   const dropping=this.state==='tracking'&&action==='feed';
-  if(this.locked&&!dropping)return false;
+  const ordinary=action==='pet'||action==='poke';
+  const canInterrupt=ordinary&&!['waking','sleeping'].includes(this.state);
+  if(this.locked&&!dropping&&!canInterrupt)return false;
+  if(canInterrupt&&this.down)this.down=0;
   if(action==='poke'){
    this.pokes=this.pokes.filter(t=>this.time-t<4500);
    if(this.time-this.pokes.at(-1)<130)return false;
@@ -277,7 +280,12 @@ export class Pet {
     }
    }else if(action==='waking'){
     this.down=1-ease(Math.min(1,t/1050));
-    if(t>=clip.durationMs)this.perform('stretch','睡得好香呀')
+    if(t>=clip.durationMs){
+     const next=this.afterWake;
+     this.afterWake=null;
+     this.perform('stretch','睡得好香呀');
+     next?.()
+    }
    }else if(action==='feed'){
     const {item,taste,full}=this.event;
     const finish=foods[item].bites.at(-1);

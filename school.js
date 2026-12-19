@@ -21,8 +21,9 @@ export function validSchool(s,stamp){
 }
 export function startStudy(s,id){
  const c=Object.hasOwn(courses,id)?courses[id]:null;
- if(!c||!['middle','late'].includes(s.stage)||s.sleeping||s.school.active||s.work?.active||Object.hasOwn(s.school.done,id))return false;
+ if(!c||!['middle','late'].includes(s.stage)||s.school.active||s.work?.active||Object.hasOwn(s.school.done,id))return false;
  const now=s.last+s.sim;
+ if(s.sleeping){s.sleeping=s.nightRest=false;s.woke=now}
  s.school.first??=now;
  s.school.active={id,start:now,duration:c.duration,elapsed:0,manual:false};
  return true;
@@ -46,4 +47,15 @@ export function latestResult(s){
 // Read-only capability lookup for future activities.
 export function learnedSkills(school){
  return Object.keys(school.done).map(id=>courses[id]?.skill).filter(Boolean);
+}
+
+export function toggleStudyPause(s){
+ const active=s.school.active;
+ if(!active)return false;
+ active.manual=!active.manual;
+ if(!active.manual&&s.sleeping){
+  s.sleeping=s.nightRest=false;
+  s.woke=s.last+s.sim;
+ }
+ return true
 }

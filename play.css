@@ -266,3 +266,52 @@ dialog{max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px);overflow:auto
 }
 #dock button[hidden]{display:none}
 #work{position:fixed;z-index:10;inset:0 0 var(--dock-h);margin:0 auto;height:auto;overflow-y:auto;overscroll-behavior:contain}
+
+#dock button{font-size:16px;min-height:48px}
+header h1{font-size:24px}
+.bar button,#confirmItem,#confirmCard{min-height:48px;font-size:18px}
+.bar strong{font-size:20px}
+#lessons b,#jobs b,.caption b{font-size:18px}
+dialog p{font-size:16px}
+#schoolHelp,#workHelp{display:none}
+
+#store .cards{grid-template-columns:1fr;gap:3px}
+#store .cards button{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;min-height:48px;margin:0;padding:2px 10px;font-size:18px}
+#store .cards button div{margin:0}
+#store .cards svg{width:40px;height:40px;padding:2px}
+#store .showcase canvas{height:min(26dvh,220px)}
+#store [role=status]:not(:empty){padding:8px;border-radius:14px;background:#fff1b8;animation:receipt-in .65s ease-out}
+@keyframes receipt-in{from{opacity:.5;scale:.92}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){#store [role=status]{animation:none}}
+#sleepQuilt{position:absolute;z-index:4;right:4%;bottom:8%;min-height:48px;padding:4px 12px;border-radius:15px;background:#fff0cd;font-size:18px;font-weight:650}
+
+#shelf{padding:4px 3% 8px}
+#store .saying{display:none}
+#store .tabs{gap:6px;margin-block:2px 5px}
+#store .tabs button{min-height:48px;margin:0}
+#classScene,#workScene{height:clamp(88px,20dvh,178px);object-fit:contain}
+.classroom,#work .workPage{padding:5px 3% 8px}
+#jobs,#lessons{gap:4px;margin:5px 0}
+#jobs button,#lessons button{margin:0;min-height:48px}
+#workStatus,.classroom h2{margin:5px 0}
+
+footer #settings{min-height:48px;padding-inline:14px;font-size:16px}
+#panel #showFiles,#panel #save,#panel #load,#panel #close{min-height:48px;font-size:18px}
+#ledgerRows{white-space:pre-wrap;overflow-wrap:anywhere}
+.snackArt{display:inline-grid;place-items:center;font-size:36px;line-height:1.1}#berry.snackArt{font-size:54px}
+
+#store .shopFilter{justify-content:space-between;padding:4px 6px;font-size:18px}
+#store #shopCategory{min-height:48px;min-width:52%;font-size:18px}
+
+@media(max-height:650px){
+ #work .bar,#school .bar{padding:3px 3%}
+ #workScene,#classScene{height:92px;margin-bottom:3px}
+ #jobs button{grid-template-columns:25px minmax(0,1fr);column-gap:4px;padding:4px}
+ #jobs .jobIcon,#jobs .jobIcon svg{width:24px;height:24px}
+ #jobs b{line-height:1.2}
+ #jobs small{font-size:14px;line-height:1.25}
+}
+
+@media(min-height:651px){
+ #work:has(#jobs[hidden]) #workScene,#school:has(#lessons[hidden]) #classScene{height:clamp(170px,31dvh,285px)}
+}

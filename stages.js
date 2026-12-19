@@ -2,6 +2,7 @@ import {studySegment,newSchool} from './school.js?v=13';
 import {workSegment,newWork} from './work.js?v=13';
 import {wallet,gift,checkWallet} from './goods.js?v=13';
 export const H=3600000;
+export const nightIdle=10*60000;
 export const kinds=['stroke','poke','rock','quilt'];
 // Durations are stage-local. Only released destinations can change saved state.
 export const species={
@@ -88,12 +89,16 @@ export function settle(s,start,end,rules){
   if(!studying&&!working&&t<end-7*24*H)t=end-7*24*H;
   const bed=boundary(t,stage.sleep),morning=boundary(t,stage.wake);
   const napEnd=s.sleeping&&!s.nightRest?Math.max(t,s.since+rules.minNap,t+Math.round((100-s.energy)*H/rates.rest.energy)):Infinity;
-  const stop=Math.min(bed,morning,napEnd,end),rate=s.sleeping?rates.rest:rates.awake;
+  const task=studying?s.school.active:working?s.work.active:null;
+  const lastTask=Math.max(0,...Object.values(s.school?.done||{}).map(d=>d.at),...Object.values(s.work?.done||{}).map(d=>d.at));
+  const sleepAt=!s.sleeping&&!task&&night(t,stage)?Math.max(t,Math.max(s.woke,lastTask)+nightIdle):Infinity;
+  const taskEnd=task&&!s.sleeping?t+task.duration-task.elapsed:Infinity;
+  const stop=Math.min(bed,morning,napEnd,sleepAt,taskEnd,end),rate=s.sleeping?rates.rest:rates.awake;
   studySegment(s,t,stop);
   workSegment(s,t,stop);
   s.food=clamp(s.food-rate.food*(stop-t)/H);
   s.energy=clamp(s.energy+rate.energy*(stop-t)/H);
-  if(stop===bed){
+  if(stop===sleepAt||stop===bed&&!task){
    if(!s.sleeping)s.since=stop;
    s.nightRest=s.sleeping=true
   }else if((stop===morning||stop===napEnd)&&s.sleeping){

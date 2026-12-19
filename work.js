@@ -19,8 +19,9 @@ export function validWork(w,stamp){
 }
 export function hasSkill(s,required){return !required||(Array.isArray(required)&&required.length===0)||Object.keys(s.school?.done||{}).some(id=>s.school.done[id]&&courses[id]?.skill===required)}
 export function startWork(s,id){
- const c=jobs[id]; if(!c||s.stage!=='late'||s.sleeping||s.work.active||s.school?.active||!hasSkill(s,c.requires))return false;
- const now=s.last+s.sim;s.work.first??=now;s.work.active={id,start:now,elapsed:0,duration:c.duration,wage:c.wage,manual:false,settled:false};return true;
+ const c=jobs[id]; if(!c||s.stage!=='late'||s.work.active||s.school?.active||!hasSkill(s,c.requires))return false;
+ const now=s.last+s.sim;
+ if(s.sleeping){s.sleeping=s.nightRest=false;s.woke=now}s.work.first??=now;s.work.active={id,start:now,elapsed:0,duration:c.duration,wage:c.wage,manual:false,settled:false};return true;
 }
 export function workSegment(s,start,end){
  const a=s.work?.active;if(!a||a.manual||s.sleeping||s.stage!=='late'||end<=start)return;
@@ -28,3 +29,14 @@ export function workSegment(s,start,end){
  if(a.elapsed>=a.duration){a.elapsed=a.duration;s.work.done[a.id]={at:end,wage:a.wage};s.work.active=null;s.work.lastDone=a.id;s.shop.balance+=a.wage;s.shop.log.push({source:'work:'+a.id,amount:a.wage,time:end});}
 }
 export function latestWork(w){return w?.lastDone||Object.entries(w?.done||{}).sort((a,b)=>b[1].at-a[1].at)[0]?.[0]||null}
+
+export function toggleWorkPause(s){
+ const active=s.work.active;
+ if(!active)return false;
+ active.manual=!active.manual;
+ if(!active.manual&&s.sleeping){
+  s.sleeping=s.nightRest=false;
+  s.woke=s.last+s.sim;
+ }
+ return true
+}

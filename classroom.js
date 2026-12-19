@@ -1,4 +1,4 @@
-import {courses,latestResult,startStudy} from './school.js?v=13';
+import {courses,latestResult,startStudy,toggleStudyPause} from './school.js?v=13';
 const $=id=>document.getElementById(id);
 const scenes={
  reading:{color:'#cf7854',tilt:-3,nod:5,arm:4,beat:3700},
@@ -41,7 +41,8 @@ export function drawClass(c,id,time,actor,prop,finished){
  round(c,205,380,320,61,14,'#b67f5c');round(c,198,369,334,25,10,'#e6b689');
  const hand=joints?.rightArm?.point;
  const handX=hand?123+hand.x*.37:367,handY=hand?15+hand.y*.37+21:347;
- if(prop?.complete)c.drawImage(prop,handX-34,handY-29,69,69);
+ const propSize={reading:94,maths:96,painting:102,craft:96,music:104}[id]??96;
+ if(prop?.complete&&prop.naturalWidth)c.drawImage(prop,handX-propSize/2,handY-propSize*.58,propSize,propSize);
  if(id==='reading'&&time%3700>3050){c.save();c.translate(370,343);c.rotate(-.35);round(c,-8,-19,24,28,3,'#fff7dc');c.restore()}
  if(id==='painting'){c.strokeStyle='#e28c71';c.lineWidth=3;c.beginPath();c.moveTo(353,369);c.quadraticCurveTo(366,363,362+9*Math.sin(time/320),350);c.stroke()}
  if(id==='music'){c.fillStyle='#8672a4';c.font='23px sans-serif';c.fillText('♪',413,321-19*(time%900)/900)}
@@ -73,24 +74,26 @@ export function bindSchool({life,sync,mutate,preview}){
   }
   const id=a?.id||selected||last||'reading';
   preview(id,Boolean(!a&&done[id]),s.sleeping,Boolean(a?.manual));
-  $('lessonDetail').hidden=!selected;
+  list.hidden=!!(a||selected);
+  $('lessonDetail').hidden=!!a||!selected;
   if(selected){
    const c=courses[selected];
    $('lessonName').textContent=c.name;
    $('lessonDesc').textContent=c.description+' 约需 '+mins(c.duration)+'，免费。';
-   $('beginLesson').disabled=Boolean(a||done[selected]||s.sleeping);
-   $('beginLesson').textContent=done[selected]?'已经学会啦':a?'先完成当前课程':s.sleeping?'醒来后再开始':'开始学习';
+   $('beginLesson').disabled=Boolean(a||s.work.active||done[selected]);
+   $('beginLesson').textContent=done[selected]?'已经学会啦':s.work.active?'先结束当前工作':s.sleeping?'叫醒它去上课':'开始学习';
   }
  }
  for(const [id,c] of Object.entries(courses)){
   const button=document.createElement('button');button.dataset.lesson=id;
   button.innerHTML=schoolArt(id)+`<b>${c.name}</b><small></small>`;
-  button.onclick=()=>{selected=id;refresh();$('lessonDetail').scrollIntoView({block:'nearest'})};list.append(button);
+  button.onclick=()=>{selected=id;refresh()};list.append(button);
  }
+ $('lessonListBack').onclick=()=>{selected=null;refresh()};
  $('schoolHelp').onclick=()=>{showHelp=!showHelp;refresh()};
  $('dismissSchoolHint').onclick=()=>{showHelp=false;mutate(s=>{s.school.guide=true;return true});refresh()};
  $('beginLesson').onclick=()=>{if(mutate(s=>{if(!startStudy(s,selected))return false;s.school.guide=true;return true})){refresh();dlg.scrollTop=0}};
- $('pauseLesson').onclick=()=>{mutate(s=>{if(!s.school.active)return false;s.school.active.manual=!s.school.active.manual;return true});refresh()};
+ $('pauseLesson').onclick=()=>{mutate(toggleStudyPause);refresh()};
  return {refresh,open(help=false){
   sync();if(!['middle','late'].includes(life().stage))return;
   selected=null;showHelp=help||!life().school.guide;

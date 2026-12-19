@@ -55,7 +55,8 @@ function save(){meters();write();pocket()}
 let egg,autoBed=false,hiddenSince=0,dismiss;
 const isEgg=()=>life.stage==='egg';
 function summary(before,left){
- const text=recap(life,before,left);
+ const reward=completionMessage(before);
+ const text=reward||recap(life,before,left);
  if(!text)return;
  $('recap').textContent=text;$('recap').hidden=false;
  clearTimeout(dismiss);dismiss=setTimeout(()=>$('recap').hidden=true,5700)
@@ -161,11 +162,29 @@ function setupEgg(){
   if(!f.moving&&event==='pointerup')touchShell(0,1)
  })
 }
+function completionMessage(before){
+ const job=latestWork(life.work);
+ const work=life.work?.done[job];
+ if(work?.at>before)return jobs[job].name+'完成啦，收到 '+work.wage+' 金币';
+ const lesson=latestResult(life.school);
+ if(life.school?.done[lesson]?.at>before)return '我学会了'+courses[lesson].name+'！';
+ return '';
+}
 function sync(periodic=false){
  if(!pet)return;
  const asleep=life.sleeping;
+ const before=life.last+life.sim;
  advance(life);
  if(isEgg())badge();else pocket();followClock();schoolUI?.refresh();workUI?.refresh();
+ const done=completionMessage(before);
+ if(done){
+  if(!document.hidden){
+   notice(done);
+   if(!life.sleeping&&!pet.locked)pet.perform('joy',done);
+  }
+  save();hiddenSince=life.last;
+  return;
+ }
  if(periodic!==true||asleep!==life.sleeping||Math.abs(life.last-hiddenSince)>=15000){save();hiddenSince=life.last}
 }
 function notify(action,item){

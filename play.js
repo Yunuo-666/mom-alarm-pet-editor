@@ -1119,7 +1119,8 @@ function playback(){
  if(!document.hidden)frame=requestAnimationFrame(tick)
 }
 function feedback(action){
- const pt=poses[action==='feed'?'mouth':'head'].point;
+ const pt=poses?.[action==='feed'?'mouth':'head']?.point;
+ if(!pt)return;
  const x=x0+pt.x*scale,y=canvas.offsetTop+y0+pt.y*scale;
  spark.textContent=action==='pet'?'♥':'!';
  const left=Math.min(canvas.clientWidth-42,x+scale*342);
@@ -1164,7 +1165,7 @@ function down(e){
  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  const hit=!dragging&&yard.hit((x-x0)/scale,(y-y0)/scale);
  if(hit?.id==='wheel'&&toyTouch(e,x,y))return;
- if(garden.classList.contains('atSchool')||(!poses&&!sleep)||gesture||flight||pet.locked&&(!sleep||dragging))return;
+ if(garden.classList.contains('atSchool')||(!poses&&!sleep)||gesture||pet.state==='waking'||dragging&&(flight||pet.locked))return;
  if(!dragging&&toyTouch(e,x,y))return;
  if(!dragging&&ctx.getImageData(Math.floor(x*canvas.width/r.width),Math.floor(y*canvas.height/r.height),1,1).data[3]<130)return;
  const head=!dragging&&!sleep&&poses.leftEye.parent.inverse().transformPoint({x:(x-x0)/scale,y:(y-y0)/scale}).y<536;
@@ -1172,7 +1173,7 @@ function down(e){
  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,prev:e.clientX,dragging,head,sleep};
  e.currentTarget.setPointerCapture(e.pointerId);
  if(head||sleep)gesture.timer=setTimeout(()=>{
-  if(sleep)sootheSleep(true);else pet.start('petting');
+  if(sleep)sootheSleep(true);else if(pet.start('petting'))removeBerry();
   gesture.held=true
  },sleep?650:300)
 }
@@ -1252,7 +1253,7 @@ async function start(){
  }
  catch{blocked=true;life=fresh();$('backup').textContent='未保存 · 请备份'}
   setupEgg();save();reset();gardenControls();controls();
- buttons.forEach(btn=>btn.onclick=()=>{if(btn!==feed)interact(btn.dataset.action);else if(!gesture&&!flight)wakeFor(()=>showTray(true))});
+ buttons.forEach(btn=>btn.onclick=()=>{if(btn!==feed)interact(btn.dataset.action);else if(!gesture&&!garden.classList.contains('atSchool'))wakeFor(()=>{removeBerry();pet.down=0;showTray(true)})});
  for(const el of [canvas,...$('choices').children]){
   el.onpointerdown=down;el.onpointermove=move;
   el.onpointerup=el.onpointercancel=el.onlostpointercapture=end;

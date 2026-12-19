@@ -315,3 +315,4 @@ footer #settings{min-height:48px;padding-inline:14px;font-size:16px}
 @media(min-height:651px){
  #work:has(#jobs[hidden]) #workScene,#school:has(#lessons[hidden]) #classScene{height:clamp(170px,31dvh,285px)}
 }
+#school:has(#lessonDetail:not([hidden])) #schoolGuide,#school:has(#lessonDetail:not([hidden])) #schoolStatus{display:none}

@@ -679,8 +679,8 @@ function drawWear(ctx,rig,slots){
   ctx.restore()
  };
  const angle=rig.head?.angle||0;
- paint(slots.headwear,brow.x-30,brow.y-234,angle);
- paint(slots.neckwear,neck.x-30,neck.y+235,angle*.5)
+ paint(slots.headwear,brow.x-30,brow.y-(slots.headwear==='hat'?354:282),angle);
+ paint(slots.neckwear,neck.x-30,neck.y+129,angle*.5)
 }
 function drawRestFurniture(ctx,slots,cover=false,foreground=false){
  ctx.save();

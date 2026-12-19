@@ -283,7 +283,6 @@ dialog p{font-size:16px}
 #store [role=status]:not(:empty){padding:8px;border-radius:14px;background:#fff1b8;animation:receipt-in .65s ease-out}
 @keyframes receipt-in{from{opacity:.5;scale:.92}to{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){#store [role=status]{animation:none}}
-#sleepQuilt{position:absolute;z-index:4;right:4%;bottom:8%;min-height:48px;padding:4px 12px;border-radius:15px;background:#fff0cd;font-size:18px;font-weight:650}
 
 #shelf{padding:4px 3% 8px}
 #store .saying{display:none}
@@ -300,8 +299,6 @@ footer #settings{min-height:48px;padding-inline:14px;font-size:16px}
 #ledgerRows{white-space:pre-wrap;overflow-wrap:anywhere}
 .snackArt{display:inline-grid;place-items:center;font-size:36px;line-height:1.1}#berry.snackArt{font-size:54px}
 
-#store .shopFilter{justify-content:space-between;padding:4px 6px;font-size:18px}
-#store #shopCategory{min-height:48px;min-width:52%;font-size:18px}
 
 @media(max-height:650px){
  #work .bar,#school .bar{padding:3px 3%}
@@ -323,4 +320,82 @@ footer #settings{min-height:48px;padding-inline:14px;font-size:16px}
 @media(prefers-reduced-motion:no-preference){
  .purchaseSpark{animation:purchase-spark .65s ease-out}
  @keyframes purchase-spark{0%{opacity:0;transform:scale(.65)}45%{transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+}
+
+[hidden]{display:none!important}
+.screenReader{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header{gap:5px}
+#titleArea{min-width:0;flex:1;text-align:center}
+#firstName{display:inline-flex;align-items:center;justify-content:center;width:auto;max-width:100%;min-height:44px;height:auto;
+ padding:4px 10px;border:1px solid #d7a654;border-radius:16px;background:#ffe3a3;color:#623f20;
+ font-size:clamp(16px,4.4vw,21px);font-weight:750;line-height:1.2;box-shadow:0 2px 0 #d7aa6570}
+#trialBanner{min-height:44px;background:#f7e6bc;color:#613e26;padding:0 4%;display:flex;align-items:center;justify-content:space-between;font-size:17px}
+#trialBanner button{min-height:44px;padding:0 8px;background:none;text-decoration:underline}
+#studyStatus{position:static;flex:none;align-self:center;margin:2px 4% 0;width:auto;max-width:92%;min-height:44px;
+ border:1px solid #d6c18a;border-radius:16px;background:#fff8d9;font-size:17px;line-height:1.2;padding:4px 12px}
+.atSchool #pet{visibility:visible}
+.atSchool #bubble{visibility:hidden}
+#garden[data-state=sleeping] #pet{touch-action:none}
+#quiltGuide{position:absolute;z-index:3;pointer-events:none;top:auto;bottom:2%;left:50%;transform:translateX(-50%);
+ width:max-content;max-width:94%;margin:0;padding:5px 10px;background:#fff9e6ec;color:#455268;border-radius:12px;
+ text-align:center;font-size:16px;line-height:1.25}
+#berry.snackArt svg{width:100%;height:100%}
+
+.lifeNav #store,.lifeNav #school,#work,#panel,#nameDialog{overflow:clip}
+#store[open]{display:flex;flex-direction:column}
+#store .bar{position:static;flex:none;gap:6px;padding:5px 3%}
+#store .bar button{min-height:44px;padding:3px 8px}
+#cash{flex:none;white-space:nowrap}
+#shelf.shopList{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;flex:1;min-height:0}
+.shopCategories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#store .shopCategories button{padding:2px 0;border:1px solid #e3d9ba;border-radius:12px;min-height:44px;font-size:17px;white-space:nowrap}
+#store .shopCategories button[aria-pressed=true]{color:#fff;background:#3d7054;border-color:#3d7054;box-shadow:inset 0 -3px #23573c}
+#store .shopList .cards{display:grid;grid-template-columns:repeat(var(--columns,2),minmax(0,1fr));
+ grid-auto-rows:170px;align-content:start;gap:8px;margin:0}
+.shopCard{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-width:0;padding:4px 6px;background:#fffefa;border:1px solid #e9dcc0;border-radius:17px}
+#store .shopCard .cardPreview{display:grid;grid-template-columns:1fr;align-content:center;justify-items:center;gap:0;
+ min-width:0;line-height:1.12;text-align:center;padding:0 1px;background:none;box-shadow:none;border:0;margin:0;font-size:18px}
+#store .shopCard svg{width:68px;height:68px;margin:0;padding:0}
+#store .shopCard small{font-size:16px;line-height:1.25;color:#785134}
+#store .shopCard .cardAction{display:block;width:100%;padding:1px 3px;min-height:44px;margin:2px 0 0;
+ background:#e5eed6;border:1px solid #cfddba;border-radius:12px;box-shadow:none;text-align:center;font-size:17px}
+#store .shopCard .inUse{background:#3d7054;color:white;border-color:#3d7054}
+.shopPager{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:#5a694d}
+#store .shopPager button{min-height:44px;padding:2px 9px;font-size:16px}
+.emptyShelf{grid-column:1/-1;padding:20px 0;font-size:18px}
+#shelf.shopDetail{min-height:0;flex:1;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+#shelf.shopDetail p{margin:0;font-size:17px;line-height:1.3}
+#store .shopDetail #backList{align-self:flex-start;margin:0;min-height:44px}
+#store .shopDetail .showcase{flex:1;min-height:66px;max-height:250px}
+#store .shopDetail .showcase canvas{height:100%;width:100%;object-fit:contain}
+#store .shopDetail .major,#store .shopDetail .caption{margin:0;padding-block:4px}
+#store .shopDetail .caption svg{width:58px;height:58px}
+
+#trialTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:5px 0 9px}
+#trialTabs button,.trialActions button,#tools{min-height:44px;margin:0;font-size:17px;padding:3px 6px;border-radius:12px;background:#e8eed6}
+#trialTabs button[aria-pressed=true]{background:#3e7255;color:white}
+#trialSummary{font-size:17px;margin:0}
+.trialActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.trialActions label{display:grid;grid-template-columns:auto minmax(0,1fr) 34px;align-items:center;gap:5px;
+ grid-column:1/-1;min-height:44px;margin:0;font-size:18px;text-align:left}
+.trialActions .trialCoinInput{grid-column:auto;grid-template-columns:auto minmax(0,1fr)}
+.trialActions input{min-width:0;width:100%;font:inherit;min-height:44px;accent-color:#50744e}
+.trialActions output{text-align:center}
+#trialExit{grid-column:1/-1}
+#debug h3,#panel h3{margin:4px 0}
+#panel:has(#debug:not([hidden])){width:min(100%,480px);padding:8px 3%}
+#panel #note:empty{display:none}
+#panel #note{margin:4px 0 0}
+.memoryPaging{display:flex;justify-content:space-between;align-items:center}
+.memoryPaging button{min-height:44px;padding:2px 8px}
+#memory ul{margin:4px 0;padding-inline-start:23px}
+.memoryMeta{margin:4px 0}
+@media(max-height:480px){
+ #store .bar{padding-block:1px}
+ #shelf.shopList{gap:3px}
+ #store .shopList .cards{grid-auto-rows:156px}
+ #store .shopCard{padding-block:1px}
+ #store .shopCard svg{width:64px;height:64px}
+ #school:has(#lessons:not([hidden])) #classScene,#work:has(#jobs:not([hidden])) #workScene{display:none}
+ #school .classroom,#work .workPage{padding-block:3px}
 }

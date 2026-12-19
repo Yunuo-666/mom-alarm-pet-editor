@@ -1,8 +1,8 @@
 import {courses,newSchool,latestResult,learnedSkills} from './school.js?v=15';
-import {bindSchool,drawClass,schoolArt} from './classroom.js?v=15';
+import {bindSchool,drawClass,schoolArt} from './classroom.js?v=15.3';
 import {jobs,startWork,latestWork,newWork} from './work.js?v=15';
 import {drawJob,configureJobs} from './job-motion.js?v=15';
-import {bindWork} from './work-ui.js?v=15';
+import {bindWork} from './work-ui.js?v=15.3';
 import {updateName} from './names.js?v=13';
 import {goods,change} from './goods.js?v=15';
 import {Playground,loadToys} from './toys.js?v=13';
@@ -767,9 +767,12 @@ function openSchool(help=false){
  if(!['middle','late'].includes(life.stage))return;
  closePages();showTray(false);chooseNav(2);schoolUI.open(help===true)
 }
-function openWork(){if(life.stage!=='late')return;closePages();showTray(false);chooseNav(2);workUI.open()}
+function openWork(id){if(life.stage!=='late')return;closePages();showTray(false);chooseNav(2);workUI.open(id)}
 function gardenControls(){
- schoolUI=bindSchool({life:()=>life,sync,mutate:mutateSchool,preview:(id,done,asleep,paused)=>{classView={id,done,asleep,paused}}});
+ schoolUI=bindSchool({life:()=>life,sync,mutate:mutateSchool,openJob:openWork,linkedJob:skill=>{
+  const match=Object.entries(jobs).find(([,job])=>job.requires===skill);
+  return match?{id:match[0],name:match[1].name}:null;
+ },preview:(id,done,asleep,paused)=>{classView={id,done,asleep,paused}}});
  workUI=bindWork({life:()=>life,mutate:mutateSchool,close:closePages,notice});
  shopUI({state:()=>life.shop,name:()=>life.name,rename:()=>openName(!life.name),commit,serveSnack,preview,tip:notice,home:closePages,onNav:chooseNav,openSchool:()=>life.work?.active?openWork():openSchool(),openWork,
   beforeOpen:()=>{

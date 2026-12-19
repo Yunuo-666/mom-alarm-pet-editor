@@ -21,5 +21,5 @@ export function bindWork({life,mutate,close,notice}){
  document.getElementById('pauseWork').onclick=()=>{mutate(toggleWorkPause);refresh()};
  document.getElementById('jobListBack').onclick=()=>{selected=null;refresh()};
  document.getElementById('workHome').onclick=close;
- return {selection:()=>selected,open(){if(life().stage!=='late')return;selected=null;dialog.show();refresh()},refresh}
+ return {selection:()=>selected,open(id){if(life().stage!=='late')return;selected=typeof id==='string'&&Object.hasOwn(jobs,id)?id:null;dialog.show();refresh()},refresh}
 }

@@ -48,7 +48,7 @@ export function drawClass(c,id,time,actor,prop,finished){
  if(id==='music'){c.fillStyle='#8672a4';c.font='23px sans-serif';c.fillText('♪',413,321-19*(time%900)/900)}
  if(finished){c.fillStyle='#955737';c.font='bold 18px sans-serif';c.fillText('我学会啦！',365,475)}
 }
-export function bindSchool({life,sync,mutate,preview}){
+export function bindSchool({life,sync,mutate,preview,linkedJob,openJob}){
  const list=$('lessons'),dlg=$('school');
  let selected=null,showHelp=false;
  const mins=ms=>Math.ceil(ms/60000)+' 分钟';
@@ -77,6 +77,13 @@ export function bindSchool({life,sync,mutate,preview}){
   list.hidden=!!(a||selected);
   $('lessonDetail').hidden=!!a||!selected;
   if(selected){
+   const job=done[selected]&&s.stage==='late'?linkedJob(courses[selected].skill):null;
+   const jobButton=$('lessonJob');
+   jobButton.hidden=!job;
+   if(job){
+    jobButton.textContent='查看'+job.name;
+    jobButton.onclick=()=>openJob(job.id);
+   }
    const c=courses[selected];
    $('lessonName').textContent=c.name;
    $('lessonDesc').textContent=c.description+' 约需 '+mins(c.duration)+'，免费。';

@@ -1,4 +1,4 @@
-import {goods} from './goods.js?v=13';
+import {goods} from './goods.js?v=15';
 import {art,navArt} from './toy-art.js?v=13';
 const $=id=>document.getElementById(id);
 export function shopUI({state,name,rename,commit,serveSnack,preview,tip,beforeOpen,onNav,openSchool,openWork,home}){

@@ -1,4 +1,4 @@
-import {jobs} from './work.js?v=13';
+import {jobs} from './work.js?v=15';
 export const gift=500;
 const item=(name,cost,type,slot,action,tip)=>({name,cost,type,slot,action,tip,stage:'young'});
 const snack=(name,cost,food,symbol)=>({name,cost,food,symbol,kind:'snack',stage:'young'});

@@ -1,7 +1,7 @@
-import {newSchool,validSchool} from './school.js?v=13';
-import {newWork,validWork} from './work.js?v=13';
-import {wallet,change,checkWallet} from './goods.js?v=13';
-import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=13';
+import {newSchool,validSchool} from './school.js?v=15';
+import {newWork,validWork} from './work.js?v=15';
+import {wallet,change,checkWallet} from './goods.js?v=15';
+import {validWallet,stages,upgrade,validStage,settle,night} from './stages.js?v=15';
 import {foods,ids,tastes} from './menu.js?v=10';
 import {normalizeName} from './names.js?v=13';
 export const legacy='yunuo.garden.life.v05',previousKey='yunuo.garden.life.v06',oldKey='yunuo.garden.life.v07',v09='yunuo.garden.life.v09',v10='yunuo.garden.life.v10',v11='yunuo.garden.life.v11',v12='yunuo.garden.life.v12',key='yunuo.garden.life.v13';

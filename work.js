@@ -1,4 +1,4 @@
-import {courses} from './school.js?v=13';
+import {courses} from './school.js?v=15';
 const minute=60000;
 const job=(name,description,duration,wage,requires,skill)=>({name,description,duration:duration*minute,wage,requires,skill,stage:'late'});
 export const jobs={

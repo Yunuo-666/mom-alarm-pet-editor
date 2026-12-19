@@ -1,4 +1,4 @@
-import {courses,latestResult,startStudy,toggleStudyPause} from './school.js?v=13';
+import {courses,latestResult,startStudy,toggleStudyPause} from './school.js?v=15';
 const $=id=>document.getElementById(id);
 const scenes={
  reading:{color:'#cf7854',tilt:-3,nod:5,arm:4,beat:3700},

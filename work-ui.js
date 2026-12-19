@@ -1,5 +1,5 @@
-import {jobs,startWork,latestWork,hasSkill,toggleWorkPause} from './work.js?v=13';
-import {courses} from './school.js?v=13';
+import {jobs,startWork,latestWork,hasSkill,toggleWorkPause} from './work.js?v=15';
+import {courses} from './school.js?v=15';
 const courseNames=new Map(Object.values(courses).map(course=>[course.skill,course.name]));
 const icons={garden:'<svg viewBox="0 0 32 32"><path d="M16 27V9M16 15c-8 1-9-5-9-8 6 0 9 3 9 8Zm0 3c8 1 9-5 9-8-6 0-9 3-9 8Z" fill="#76a35c" stroke="#4f7844" stroke-width="2"/></svg>',library:'<svg viewBox="0 0 32 32"><path d="M6 6h19v21H6zM10 10h11M10 15h11M10 20h7" fill="none" stroke="#c17c58" stroke-width="2.5" stroke-linecap="round"/></svg>',shop:'<svg viewBox="0 0 32 32"><path d="M5 13h22v14H5zM4 13l3-7h18l3 7" fill="#f2b76d" stroke="#a86d4c" stroke-width="2"/><path d="M10 18h4m4 0h4" stroke="#a86d4c" stroke-width="2"/></svg>',painter:'<svg viewBox="0 0 32 32"><path d="m7 23 14-14 5 5L12 28H7z" fill="#e59b83" stroke="#a96758" stroke-width="2"/><path d="M20 8q5-4 7 1" fill="none" stroke="#7b9f66" stroke-width="2"/></svg>',craft:'<svg viewBox="0 0 32 32"><path d="M5 22h22v6H5zM8 21l5-10 5 10M18 21l5-6 3 6" fill="#b9d28d" stroke="#6e8c57" stroke-width="2"/></svg>',music:'<svg viewBox="0 0 32 32"><path d="M20 7v15M20 7l8-2v15" fill="none" stroke="#658bb0" stroke-width="2.5"/><circle cx="14" cy="23" r="5" fill="#e59b83" stroke="#a96758" stroke-width="2"/><circle cx="22" cy="20" r="5" fill="#e59b83" stroke="#a96758" stroke-width="2"/></svg>'};
 export function bindWork({life,mutate,close,notice}){

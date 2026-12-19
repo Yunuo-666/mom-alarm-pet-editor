@@ -1,6 +1,6 @@
-import {studySegment,newSchool} from './school.js?v=13';
-import {workSegment,newWork} from './work.js?v=13';
-import {wallet,gift,checkWallet} from './goods.js?v=13';
+import {studySegment,newSchool} from './school.js?v=15';
+import {workSegment,newWork} from './work.js?v=15';
+import {wallet,gift,checkWallet} from './goods.js?v=15';
 export const H=3600000;
 export const nightIdle=10*60000;
 export const kinds=['stroke','poke','rock','quilt'];

@@ -613,13 +613,14 @@ function toyTouch(e,x,y){
   if(blocked&&!testingEgg)life.wheel=previous;
   return true;
  }
- if(garden.classList.contains('atSchool')||pet.locked||pet.tray)return false;
  if(id==='pillow'&&life.sleeping){
   if(pillowBusy)return true;
-  const now=performance.now();if(now-pillowWindow>30000)pillowTaps=0;pillowWindow=now;pillowTaps++;pillowAway=true;pillowStart=now;pillowBusy=true;pet.perform('upset',pillowTaps>=3?'我的枕头……':'唔……');notice(pillowTaps>=3?'它醒来啦':'它在找自己的枕头');
+  const now=performance.now();if(now-pillowWindow>30000)pillowTaps=0;pillowWindow=now;pillowTaps++;pillowAway=true;pillowStart=now;pillowBusy=true;pet.twitch=pet.time;notice(pillowTaps>=3?'它醒来啦':'它在找自己的枕头');
   const actor=pet;
   setTimeout(()=>{if(pet!==actor)return;pillowAway=false;pillowBusy=false;if(pillowTaps>=3){actor.wake(true);pillowTaps=0}},pillowTaps>=3?2400:1800);return true;
- }else if(id==='bubble'){
+ }
+ if(garden.classList.contains('atSchool')||pet.locked||pet.tray)return false;
+ if(id==='bubble'){
   yard.popped.add(hit.index);
   // Bubble feedback stays with the object.
   if(!life.shop.played){life.shop.played={id:'bubbles',time:life.last+life.sim};write()}

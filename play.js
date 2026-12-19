@@ -1174,7 +1174,10 @@ function down(e){
  if(garden.classList.contains('atSchool')||(!poses&&!sleep)||gesture||pet.state==='waking'||dragging&&(flight||pet.locked))return;
  if(!dragging&&toyTouch(e,x,y))return;
  if(!dragging&&ctx.getImageData(Math.floor(x*canvas.width/r.width),Math.floor(y*canvas.height/r.height),1,1).data[3]<130)return;
- const head=!dragging&&!sleep&&poses.leftEye.parent.inverse().transformPoint({x:(x-x0)/scale,y:(y-y0)/scale}).y<536;
+ const petPoint={x:(x-x0)/scale,y:(y-y0)/scale};
+ // The sleeping sprite has its head on the upper-left side.
+ const head=!dragging&&(sleep?petPoint.x<660&&petPoint.y<830:
+  poses.leftEye.parent.inverse().transformPoint(petPoint).y<536);
  if(dragging)select(e.currentTarget.dataset.food||"berry",e.currentTarget);
  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,prev:e.clientX,dragging,head,sleep};
  e.currentTarget.setPointerCapture(e.pointerId);
@@ -1191,6 +1194,10 @@ function move(e){
  const dx=e.clientX-g.x,dy=e.clientY-g.y;
  if(!g.moved&&Math.hypot(dx,dy)<8)return;
  g.moved=true;clearTimeout(g.timer);
+ if(g.sleep){
+  if(g.head&&!g.held){sootheSleep(true);g.held=true}
+  return;
+ }
  if(g.dragging){
   if(pet.state!=='tracking')pet.start('tracking');
   const r=garden.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top-18,m=mouth();
@@ -1218,7 +1225,7 @@ function end(e){
   else{pet.release();flight={from:g.point,back:true,at:pet.time}}
  }else if(pet.state==='petting')pet.release();
  else if(ok&&!g.moved&&!g.held){
-  if(g.sleep)pet.wake();else if(g.dragging&&activeIcon===feed)showTray(true);
+  if(g.sleep){if(g.head)sootheSleep();else pet.wake()}else if(g.dragging&&activeIcon===feed)showTray(true);
   else interact(g.dragging?'feed':g.head?'pet':'poke')
  }
  ui()

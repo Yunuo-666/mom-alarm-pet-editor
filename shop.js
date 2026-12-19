@@ -48,7 +48,7 @@ export function shopUI({state,name,rename,commit,serveSnack,preview,tip,beforeOp
  }
  function receipt(id){
   const item=goods[id];
-  return '获得 '+item.name+' × 1 · −'+item.cost+' 金币 · 还剩 '+state().balance+' 金币';
+  return '<span class="purchaseSpark" aria-hidden="true">✦</span>获得 '+item.name+' × 1 · −'+item.cost+' 金币 · 还剩 '+state().balance+' 金币';
  }
  function cardDetail(purchased=false){
   preview(null);

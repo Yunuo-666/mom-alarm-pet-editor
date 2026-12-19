@@ -6,7 +6,7 @@ import {bindWork} from './work-ui.js?v=15.3';
 import {updateName} from './names.js?v=13';
 import {goods,change} from './goods.js?v=15';
 import {Playground,loadToys} from './toys.js?v=13';
-import {shopUI} from './shop.js?v=15';
+import {shopUI} from './shop.js?v=15.7';
 import {art} from './toy-art.js?v=13';
 import {babyPose,stagePose,configureStages} from './growing.js?v=13';
 import {maturity,finishStage,gift,progress,stages,H,birth,tend,recap,boundary} from './stages.js?v=15';
@@ -542,7 +542,7 @@ function openName(first=false){
   if(result!=='saved'){error.textContent=({invalid:'请输入 1～12 个可见字符',same:'新名字与当前名字相同',empty:'没有可用的改名卡'})[result];return}
   life=copy;write();
   if(blocked&&!testingEgg){life=before;error.textContent='未保存，请刷新后重试';return}
-  pet.life=life;dlg.close();$('store').close();pocket();notice('以后我就叫'+life.name+'啦！');
+  pet.life=life;dlg.close();$('store').close();pocket();notice('以后我就叫'+life.name+'啦！',true);
  };
  if(!dlg.open)dlg.showModal();
 }
@@ -584,7 +584,13 @@ function pocket(){
   $('coins').dataset.balance=life.shop.balance;$('coins').innerHTML=art.coin+life.shop.balance
  }
 }
-function notice(text){
+function notice(text,celebrate=false){
+ const banner=$('recap');
+ banner.classList.remove('celebrate');
+ if(celebrate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  void banner.offsetWidth;
+  banner.classList.add('celebrate');
+ }
  clearTimeout(dismiss);$('recap').textContent=text;$('recap').hidden=false;
  dismiss=setTimeout(()=>$('recap').hidden=true,3900)
 }

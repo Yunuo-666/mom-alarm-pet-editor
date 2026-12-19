@@ -316,3 +316,11 @@ footer #settings{min-height:48px;padding-inline:14px;font-size:16px}
  #work:has(#jobs[hidden]) #workScene,#school:has(#lessons[hidden]) #classScene{height:clamp(170px,31dvh,285px)}
 }
 #school:has(#lessonDetail:not([hidden])) #schoolGuide,#school:has(#lessonDetail:not([hidden])) #schoolStatus{display:none}
+
+.purchaseSpark{display:inline-block;margin-inline-end:.35em;color:#875515}
+#recap.celebrate{animation:toast-in .18s ease-out,rename-shine .75s ease-out}
+@keyframes rename-shine{from{box-shadow:0 0 0 0 #f0bb54a8}to{box-shadow:0 0 0 12px #f0bb5400}}
+@media(prefers-reduced-motion:no-preference){
+ .purchaseSpark{animation:purchase-spark .65s ease-out}
+ @keyframes purchase-spark{0%{opacity:0;transform:scale(.65)}45%{transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+}

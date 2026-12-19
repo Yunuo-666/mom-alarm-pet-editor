@@ -469,6 +469,10 @@ function diary(){
  if(first)events.push([first.time,'第一次购物 · '+goods[first.source].name]);
  if(s.school.first!==null)events.push([s.school.first,'第一次上课']);
  if(wage)events.push([wage.time,'第一次赚钱 · '+wage.amount+' 金币']);
+ const giftRow=s.shop?.log.find(row=>row.source==='gift');
+ if(giftRow)events.push([giftRow.time,'长成幼年早期']);
+ if(s.school.grown!=null)events.push([s.school.grown,'长成幼年中期']);
+ if(s.work.grown!=null)events.push([s.work.grown,'长成幼年后期']);
  const completed=Object.values(s.school.done);
  if(completed.length===Object.keys(courses).length){
   events.push([Math.max(...completed.map(record=>record.at)),'五门课都学会了']);
@@ -495,7 +499,9 @@ function diary(){
  summary.append(list);
  const notes=[];
  if(favorite)notes.push('最常吃 '+foods[favorite].name);
- if(s.shop?.played)notes.push('第一个一起玩的玩具 '+goods[s.shop.played.id].name);
+ const toy=Object.entries(s.shop?.playCounts||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];
+ if(toy)notes.push('最常玩 '+goods[toy].name);
+ else if(s.shop?.played)notes.push('第一次一起玩 '+goods[s.shop.played.id].name);
  if(notes.length){
   const text=document.createElement('p');text.textContent=notes.join(' · ');summary.append(text)
  }
@@ -590,12 +596,19 @@ function serveSnack(id){
   approach(null)
  })
 }
+function rememberPlay(id){
+ const wallet=life.shop;
+ wallet.played??={id,time:life.last+life.sim};
+ const counts=wallet.playCounts??={};
+ counts[id]=(counts[id]??0)+1;
+ write()
+}
 function playItem(id,byHand=true,x){
  if(!life.shop||pet.locked||pet.tray||life.sleeping||id==='pillow')return;
  const it=goods[id];if(!it||life.shop.slots[it.slot]!==id)return;
  if(byHand){
   yard.start(id,pet.time,x,true);
-  if(!life.shop.played){life.shop.played={id,time:life.last+life.sim};write()}
+  rememberPlay(id)
   return;
  }
  stopGuide();yard.start(id,pet.time,x);
@@ -623,7 +636,7 @@ function toyTouch(e,x,y){
  if(id==='bubble'){
   yard.popped.add(hit.index);
   // Bubble feedback stays with the object.
-  if(!life.shop.played){life.shop.played={id:'bubbles',time:life.last+life.sim};write()}
+  rememberPlay('bubbles')
  }else if(id==='ball'){
   dragToy=e.pointerId;canvas.setPointerCapture(dragToy);yard.drag=hit.x
  }else playItem(id);
@@ -1029,7 +1042,11 @@ function draw(dt){
  if(slots&&!pet.locked&&!pet.tray){
   if(pet.time>nextVisit&&pet.state==='idle'&&!$('panel').open){
    const opts=Object.values(slots).filter(id=>goods[id].action&&id!=='pillow'&&id!=='wheel');
-   if(opts.length)playItem(opts[Math.floor(Math.random()*opts.length)],false);
+   if(opts.length){
+    const loved=opts.reduce((best,id)=>(life.shop.playCounts?.[id]||0)>(life.shop.playCounts?.[best]||0)?id:best,opts[0]);
+    const chosen=life.shop.playCounts?.[loved]&&Math.random()<.55?loved:opts[Math.floor(Math.random()*opts.length)];
+    playItem(chosen,false)
+   }
    nextVisit=pet.time+28000+Math.random()*23000
   }
   pose=yard.pose(pose,pet.time)

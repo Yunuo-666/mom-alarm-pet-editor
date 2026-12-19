@@ -80,6 +80,9 @@ export function checkWallet(w,end){
   const eating=row.source.startsWith('eat:');
   if(!change(copy,eating?row.source.slice(4):row.source,eating?'eat':'buy',row.time)||copy.log.at(-1).amount!==row.amount)return false
  }
+ const counts=w.playCounts;
+ if(counts!==undefined&&(!counts||typeof counts!=='object'||Array.isArray(counts)||
+    Object.entries(counts).some(([id,count])=>!Object.hasOwn(copy.owned,id)||!goods[id]?.action||!Number.isSafeInteger(count)||count<1)))return false;
  const purchases=Object.keys(copy.owned).length;
  const snacks=w.snacks??{};
  if(typeof snacks!=='object'||Array.isArray(snacks)||Object.keys(snacks).length!==Object.keys(copy.snacks??{}).length||Object.entries(snacks).some(([id,count])=>!Number.isSafeInteger(count)||copy.snacks?.[id]!==count))return false;

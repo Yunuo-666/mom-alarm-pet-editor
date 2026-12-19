@@ -1,4 +1,4 @@
-import {stages,H} from './stages.js?v=15';
+import {stages,H} from './stages.js?v=16.1';
 export const shell=new Image();shell.src='egg.png';
 const size=stages.egg.duration;
 const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};

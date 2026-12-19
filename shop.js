@@ -1,5 +1,5 @@
-import {goods} from './goods.js?v=15';
-import {art,navArt} from './toy-art.js?v=16';
+import {goods} from './goods.js?v=16.1';
+import {art,navArt} from './toy-art.js?v=16.1';
 const $=id=>document.getElementById(id);
 export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,onNav,openSchool,home}){
  const dlg=$('store'),page=$('shelf');
@@ -17,10 +17,13 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
  $('coins').onclick=open;
  $('homeward').onclick=home;
  dlg.onclose=()=>preview(null);
- const active=id=>state().slots[goods[id].slot]===id;
- const count=id=>goods[id].kind==='snack'?(state().snacks?.[id]??0):id==='rename'?(state().cards??0):Number(Object.hasOwn(state().owned,id));
+ const active=id=>goods[id].free?!state().slots.blanket:state().slots[goods[id].slot]===id;
+ const count=id=>goods[id].free?1:goods[id].kind==='snack'?(state().snacks?.[id]??0):id==='rename'?(state().cards??0):Number(Object.hasOwn(state().owned,id));
  const owned=id=>count(id)>0;
- const bought=id=>owned(id)||state().log.some(row=>row.source===id);
+ const bought=id=>!goods[id].free&&(owned(id)||state().log.some(row=>row.source===id));
+ const price=id=>goods[id].free?'免费':goods[id].cost+' 金币';
+ const shortfall=id=>Math.max(0,goods[id].cost-state().balance);
+ const missing=id=>'还差 '+shortfall(id)+' 金币';
  const group=(id,item)=>id==='rename'?'改名卡':item.kind==='snack'?'点心':item.type;
  const groups=['全部','玩具','装饰','家具','点心','装扮','改名卡','已购买'];
  function open(){
@@ -34,6 +37,7 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
   $('cash').innerHTML=art.coin+state().balance+' 金币';
  }
  function label(id){
+  if(goods[id].free)return active(id)?'预览':'换回默认';
   if(!owned(id))return '购买';
   if(id==='rename')return '使用';
   if(goods[id].kind==='snack')return '喂食';
@@ -41,6 +45,14 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
   return active(id)?'收起':'放置';
  }
  function operate(id){
+  if(goods[id].free){
+   const selectedQuilt=state().slots.blanket;
+   if(!selectedQuilt)return detail(id);
+   if(commit(selectedQuilt,'away')){
+    list();$('shelfNotice').textContent='已换回默认被子';
+   }else tip('未保存，请重试');
+   return;
+  }
   if(!owned(id))return detail(id);
   if(id==='rename')return rename();
   if(goods[id].kind==='snack')return serveSnack(id);
@@ -77,7 +89,7 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
    const unit=it.kind==='snack'?'份':id==='rename'?'张':'件';
    card.className='shopCard';
    card.innerHTML=`<button class="cardPreview" data-item="${id}" aria-label="预览${it.name}">${art[it.art]}<b>${it.name}</b></button>
-     <small>${it.cost} 金币 · ${count(id)} ${unit}</small><button class="cardAction${active(id)?' inUse':''}">${active(id)?'使用中 · ':''}${label(id)}</button>`;
+     <small>${price(id)} · ${count(id)} ${unit}</small><button class="cardAction${active(id)?' inUse':''}">${active(id)?'使用中 · ':''}${label(id)}</button>`;
    card.querySelector('.cardPreview').onclick=()=>detail(id);
    card.querySelector('.cardAction').onclick=()=>operate(id);
    cards.append(card)
@@ -107,7 +119,7 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
   const button=$('confirmCard');
   button.hidden=purchased;
   button.disabled=state().balance<card.cost;
-  if(button.disabled&&!purchased)button.insertAdjacentHTML('beforebegin','<p>金币还不够。</p>');
+  if(button.disabled&&!purchased)button.insertAdjacentHTML('beforebegin','<p role="status">'+missing('rename')+'</p>');
   button.onclick=()=>{
    if(button.disabled)return;
    button.disabled=true;
@@ -131,7 +143,7 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
    if(count)$('serveSnack').onclick=()=>serveSnack(id);
    const button=$('buySnack');
    button.disabled=state().balance<item.cost;
-   if(button.disabled&&!message)page.querySelector('[role=status]').textContent='金币还不够。';
+   if(button.disabled&&!message)page.querySelector('[role=status]').textContent=missing(id);
    button.onclick=()=>{
     if(button.disabled)return;
     button.disabled=true;
@@ -142,17 +154,18 @@ export function shopUI({state,rename,commit,serveSnack,preview,tip,beforeOpen,on
   const it=goods[id],has=owned(id),on=active(id),poor=!has&&it.cost>state().balance;
   const other=state().slots[it.slot];
   const wear=it.type==='装扮';
-  const label=has?(wear?(on?'取下来':'戴上'):on?'收起来':it.slot==='bed'?'放进睡窝':other?'换下'+goods[other].name:'拿出来'):'确认购买 · '+it.cost+' 金币';
+  const label=it.free?(on?'默认款使用中':'换回默认被子'):has?(wear?(on?'取下来':'戴上'):on?'收起来':it.slot==='bed'?'放进睡窝':other?'换下'+goods[other].name:'拿出来'):'确认购买 · '+it.cost+' 金币';
   page.innerHTML=`<button id="backList">‹ 返回商品</button>
    <div class="showcase ${it.slot}"><canvas width="720" height="540"></canvas></div>
-   <div class="caption">${art[it.art]}<div><b>${it.name}</b><small>${it.cost} 金币 · ${has?'拥有 1 件':'效果预览'}${on?' · 使用中':''}</small></div></div>
-   <p>${it.tip}</p><div role="status">${message||(poor?'金币还不够，先看看别的吧。':'')}</div>
-   <button class="major" id="confirmItem" ${poor?'disabled':''}>${label}</button>`;
+   <div class="caption">${art[it.art]}<div><b>${it.name}</b><small>${price(id)} · ${has?'拥有 1 件':'效果预览'}${on?' · 使用中':''}</small></div></div>
+   <p>${it.tip}</p><div role="status">${message||(poor?missing(id):'')}</div>
+   <button class="major" id="confirmItem" ${poor||it.free&&on?'disabled':''}>${label}</button>`;
   preview(id,page.querySelector('canvas'));
   $('backList').onclick=list;
   const btn=$('confirmItem');
   btn.onclick=()=>{
    if(selected!==id||btn.disabled)return;
+   if(it.free){operate(id);return}
    btn.disabled=true;
    if(!commit(id,!has?'buy':on?'away':'put')){page.querySelector('[role=status]').textContent='没有保存成功，请刷新后重试';return}
    if(!has){

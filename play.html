@@ -4,18 +4,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#e1f2ea"><link rel="icon" href="data:,">
 <title>小恐龙的花园 · 与诺的闹钟</title>
-<link rel="stylesheet" href="play.css?v=16"><script type="importmap">{"imports":{"./head.js?v=2":"./garden-mesh.js?v=6"}}</script><script type="module" src="play.js?v=16"></script>
+<link rel="stylesheet" href="play.css?v=16.1"><script type="importmap">{"imports":{"./head.js?v=2":"./garden-mesh.js?v=6"}}</script><script type="module" src="play.js?v=16.1"></script>
 </head>
 <body>
 <template id="fruit"><svg viewBox="0 0 72 64" aria-hidden="true"><path fill="#f57666" stroke="#bc5041" stroke-width="2.5" d="M37 58C23 59 5 33 13 21Q21 7 39 14Q52 9 60 24Q65 40 43 57Z"/><path fill="#88b855" stroke="#548542" stroke-linejoin="round" stroke-width="2" d="M34 13Q28 2 21 9L29 16L18 21Q27 24 35 19L39 28L43 18L55 19L46 12L49 5Q43 3 38 12Z"/><g fill="#ffe0a5"><ellipse cx="23" cy="30" rx="2" ry="3"/><ellipse cx="34" cy="36" rx="2" ry="3"/><ellipse cx="49" cy="29" rx="2" ry="3"/><ellipse cx="42" cy="45" rx="2" ry="3"/></g></svg></template><main>
 <header><a href="./" aria-label="返回拼装首页"><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></a>
 <div id="titleArea"><h1 id="petTitle">小恐龙的花园</h1><button id="firstName" hidden>给它取个名字</button></div><button hidden id="coins"></button><button id="help">提示</button></header>
 <div id="trialBanner" hidden><strong>临时试玩</strong><button id="returnPet">退出试玩</button></div>
-<button id="recap" hidden></button>
-<section id="growthOffer" hidden aria-live="polite"><button id="growNow"></button><button id="growLater">稍后</button></section>
+<div id="eventRail"><p id="recap" role="status" hidden></p></div>
+<div id="gardenHome">
 <dialog id="growthDialog"><strong id="growthMessage"></strong><canvas id="growthScene" width="440" height="390" aria-label="小恐龙成长演出"></canvas><button id="growthConfirm" disabled>继续</button></dialog>
 <div id="incubate"><span id="remain"></span><meter id="growth" min="0" max="1"></meter><small id="saved"></small></div>
 <div class="meters"><div><span id="foodLabel">饱腹</span><meter id="food" aria-label="饱腹" min="0" max="100"></meter></div><div><span id="moodValueLabel">心情</span><meter id="moodValue" aria-label="心情" min="0" max="100"></meter></div><div><span id="energyLabel">精神</span><meter id="energy" aria-label="精神" min="0" max="100"></meter></div></div>
+<section id="growthArea"><button id="growthProgress"><span id="growthStage"></span><span id="growthRemaining"></span><span id="growthAge" hidden></span><span class="growthBar" aria-hidden="true"><i id="naturalBar"></i><i id="bonusBar"></i></span></button>
+<div id="growthOffer" hidden><button id="growNow"></button><button id="growLater">稍后</button></div></section>
 <button id="studyStatus" hidden></button>
 <section id="garden" aria-label="小恐龙的花园">
 <svg class="sky" viewBox="0 0 430 470" preserveAspectRatio="none" aria-hidden="true">
@@ -61,6 +63,7 @@
 <path d="M33 27Q30 12 24 12M33 27Q36 12 42 12M33 22V40" stroke="#895b43" stroke-width="3" stroke-linecap="round" fill="none"/>
 <g fill="#fff6bc"><circle cx="15" cy="19" r="6"/><circle cx="51" cy="19" r="6"/></g></svg>
 <div id="bubble" role="status"><span id="mood">等我一下…</span></div>
+<span id="growthSpark" role="status" hidden></span>
 <canvas id="pet" aria-label="轻触头顶摸摸，轻触脸颊或肚子戳一戳"></canvas>
 <p id="quiltGuide" hidden role="status"></p><button id="pocket" hidden></button><div id="pin" hidden></div>
 <svg id="hand" hidden viewBox="0 0 80 80"><use href="#caress"/></svg><div id="spark" aria-hidden="true"></div>
@@ -104,6 +107,9 @@
 <div id="tray" hidden><div><b>选一样，轻点或拖到嘴边</b><button id="fold">收起 ×</button></div><div id="choices"></div></div>
 <footer><span id="ver">V0.16</span>　<button id="diary">陪伴记录</button>　<button id="settings">设置</button><button id="backup" hidden>生活存档</button></footer>
 </section>
+</div>
+<section id="memoryPage" class="lifePage" hidden><div class="lifeHeading"><h2>成长纪念册</h2></div><div id="memory"></div></section>
+<section id="growthPage" class="lifePage" hidden><div class="lifeHeading"><button id="backGrowth">‹ 花园</button><h2>成长路线</h2></div><p id="growthDetail"></p><ol id="growthRoute"></ol><button id="growthRouteConfirm" hidden>一起长大</button></section>
 </main>
 <nav id="dock" aria-label="生活导航" hidden></nav>
 <dialog id="work" aria-labelledby="workTitle"><div class="bar"><button id="workHome">‹ 花园</button><strong id="workTitle">去打工</strong><button id="workToSchool">去上课</button><button id="workHelp">看提示</button></div><div class="workPage"><canvas id="workScene" width="720" height="420" aria-label="小恐龙的工作场景"></canvas><p id="workStatus">想做点什么呢？</p><div id="workProgress" hidden><progress id="workMeter"></progress><p id="workTime"></p></div><button id="pauseWork" class="lessonPrimary" hidden>暂停工作</button><div id="jobs"></div><article id="jobDetail" hidden><button id="jobListBack">‹ 换一份工作</button><h3 id="jobName"></h3><p id="jobDesc"></p><button id="beginWork" class="lessonPrimary">开始工作</button></article></div></dialog>
@@ -118,21 +124,26 @@
 <article id="lessonDetail" hidden><button id="lessonListBack">‹ 换一门课</button><h3 id="lessonName"></h3><p id="lessonDesc"></p><button class="lessonPrimary" id="beginLesson">开始学习</button><button class="lessonPrimary" id="lessonJob" hidden></button></article>
 </div></dialog>
 <dialog id="store"><div class="bar"><button id="homeward">‹ 花园</button><strong id="shopTitle"></strong><span id="cash"></span></div><div id="shelf"></div></dialog>
-<dialog id="nameDialog"><form id="nameForm"><h3 id="nameTitle">给小恐龙取名</h3><label>新名字 <input id="petName" autocomplete="off" maxlength="96"></label><p id="nameError" role="status"></p><button type="button" id="nameCancel">取消</button><button id="nameConfirm">确认</button></form></dialog>
+<dialog id="nameDialog" class="softDialog" aria-labelledby="nameTitle"><form id="nameForm"><h3 id="nameTitle">给小恐龙取名</h3><p id="nameCost"></p><label for="petName">名字</label><input id="petName" type="text" autocomplete="off" maxlength="96" enterkeyhint="done"><p id="nameError" role="status"></p><div class="dialogActions"><button type="button" id="nameCancel">取消</button><button class="primary" id="nameConfirm" type="submit">确认</button></div></form></dialog>
+<dialog id="confirmDialog" class="softDialog" aria-labelledby="confirmTitle"><form method="dialog"><h3 id="confirmTitle">请确认</h3><p id="confirmText"></p><div class="dialogActions"><button value="cancel" autofocus>取消</button><button class="primary" value="confirm">确认</button></div></form></dialog>
 <dialog id="panel"><button id="close">收起</button>
-<section id="book" hidden><h3>纪念册</h3><div id="memory"></div></section>
 <section id="preferences" hidden><h3>设置</h3><button id="showFiles">生活存档</button><button id="tools" hidden>试玩工具</button><p>需要换浏览器时，可导出备份，再在新浏览器导入。</p></section><section id="files" hidden><h3>生活存档</h3>仅保存在当前浏览器。清理网站数据前请备份。<p id="identity"></p><button id="save">导出 JSON</button><button id="load">导入 JSON</button><input type="file" id="file" hidden accept=".json"></section>
 <section id="debug" hidden>
 <h3>试玩工具</h3>
 <p id="trialSummary"></p>
 <nav id="trialTabs" aria-label="试玩工具分类">
-<button data-trial-tab="time">时间成长</button><button data-trial-tab="values">数值金币</button><button data-trial-tab="tasks">学习打工</button><button data-trial-tab="goods">商品存档</button>
+<button data-trial-tab="time">时间成长</button><button data-trial-tab="boost">成长加速</button><button data-trial-tab="values">数值金币</button><button data-trial-tab="tasks">学习打工</button><button data-trial-tab="goods">商品存档</button>
 </nav>
 <div class="trialActions" data-trial-page="time">
 <button data-trial-skip="30">快进半小时</button><button data-trial-skip="1440">快进一天</button>
 <button id="trialHatch">孵化到可破壳</button><button id="trialEgg">返回待孵化</button>
 <button id="trialYounger">回退一阶段</button><button id="trialOlder">前进一阶段</button>
 <button id="trialSleep">切换睡眠</button>
+</div>
+<div class="trialActions" data-trial-page="boost" hidden>
+<label class="trialCoinInput">自然小时<input id="trialAge" type="number" min="0" max="120" step=".5" inputmode="decimal"></label><button id="trialSetAge">设置进度</button>
+<label class="trialCoinInput">加速小时<input id="trialBonus" type="number" min="0" max="48" step=".5" inputmode="decimal"></label><button id="trialSetBonus">设置加速</button>
+<button id="trialClearCooldown">清除加速冷却</button>
 </div>
 <div class="trialActions" data-trial-page="values" hidden>
 <label>饱腹<input id="trialFood" type="range" min="0" max="100"><output></output></label>

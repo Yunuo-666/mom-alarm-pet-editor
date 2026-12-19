@@ -1,4 +1,5 @@
 import {jobs} from './work.js?v=15';
+import {defaultQuilt,quiltKeys,quiltPrice,quiltStyles} from './quilt-style.js?v=16.1';
 export const gift=500;
 const item=(name,cost,type,slot,action,tip)=>({name,cost,type,slot,action,tip,stage:'young'});
 const snack=(name,cost,food,symbol)=>({name,cost,food,symbol,kind:'snack',stage:'young'});
@@ -6,7 +7,8 @@ export const goods={
  bow:{...item('蝴蝶结',100,'装扮','headwear',null,'戴在头顶，随小恐龙一起歪头。'),symbol:'🎀'},
  hat:{...item('小帽子',150,'装扮','headwear',null,'戴在头顶，可以替换原来的头饰。'),symbol:'👒'},
  scarf:{...item('围巾',180,'装扮','neckwear',null,'围在脖子上，可以和头饰一起佩戴。'),symbol:'🧣'},
- blanket:{...item('新被子',200,'家具','blanket',null,'换上软绿的新被子，睡觉时可以盖上。'),symbol:'🧵'},
+ [defaultQuilt]:{...item(quiltStyles[defaultQuilt].name,0,'家具','blanket',null,'默认免费。收起付费被子后会使用这张棉被。'),free:true},
+ ...Object.fromEntries(quiltKeys.map(id=>[id,item(quiltStyles[id].name,quiltPrice,'家具','blanket',null,'放进睡窝，盖上时可看到这款花纹。')])),
  lamp:{...item('小夜灯',250,'家具','lamp',null,'把休息室照得暖暖的。'),symbol:'💡'},
  sleepNest:{...item('新睡窝',450,'家具','nest',null,'换上软垫和厚边的新睡窝。'),symbol:'🛏️'},
  cake:snack('草莓蛋糕',15,'berry','🍰'),
@@ -31,7 +33,7 @@ export function wallet(time){
  credit(w,'gift',gift,time);return w
 }
 export function change(w,id,op,t){
- if(!Object.hasOwn(goods,id))return false;
+ if(!Object.hasOwn(goods,id)||goods[id].free)return false;
  const {slot,cost}=goods[id];
  if(goods[id].kind==='snack'){
   const count=w.snacks?.[id]??0;

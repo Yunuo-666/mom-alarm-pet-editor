@@ -399,3 +399,99 @@ header{gap:5px}
  #school:has(#lessons:not([hidden])) #classScene,#work:has(#jobs:not([hidden])) #workScene{display:none}
  #school .classroom,#work .workPage{padding-block:3px}
 }
+
+#gardenHome{display:contents}
+main.journal>header{display:none}
+#trialBanner{min-height:0;padding-block:0}
+#trialBanner button{min-height:40px;min-width:86px}
+#eventRail{height:26px;flex:none;display:grid;place-items:center;padding:0 4%}
+#recap{position:static;transform:none;width:auto;max-width:100%;margin:0;padding:0 9px;border-radius:9px;
+ font-size:16px;line-height:23px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ color:#4d5936;background:#f8ecc3;box-shadow:none}
+#recap:after{content:none}
+#recap:not([hidden]){animation:rail-in .18s ease-out}
+#recap.celebrate:not([hidden]){animation:rail-in .18s ease-out,rename-shine .75s ease-out}
+@keyframes rail-in{from{opacity:0}to{opacity:1}}
+#growthArea{display:flex;gap:5px;align-items:center;flex:none;padding:2px 4%}
+#growthProgress{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:3px 8px;
+ text-align:left;white-space:nowrap;min-width:0;min-height:44px;padding:4px 8px;background:#f1f4db;border:1px solid #cbd7ac;
+ border-radius:13px;color:#38513b;font-size:16px;line-height:1.25}
+#growthRemaining{text-align:right}
+.growthBar{grid-column:1/-1;display:flex;height:6px;border-radius:8px;overflow:hidden;background:#dce4c7}
+.growthBar i:first-child{background:#648b5b}.growthBar i:last-child{background:#d9a350}
+#growthOffer{flex:none;margin:0;gap:3px;padding:0}
+#growthOffer button{padding:3px 8px;line-height:1.18;font-size:16px;min-height:44px;max-width:10em}
+#growLater{min-width:44px}
+main:has(#growthOffer:not([hidden])) #growthProgress{grid-template-columns:1fr;text-align:center}
+main:has(#growthOffer:not([hidden])) #growthRemaining{display:none}
+.young #garden,#garden{min-height:0}
+#pet{height:calc(100% - 34px);bottom:1%}
+.egg #pet{height:84%}
+#bubble{top:0;transform:translateX(-50%);padding:3px 11px;font-size:16px;line-height:1.32}
+#bubble:after{width:10px;height:10px;bottom:-4px}
+#growthSpark{position:absolute;right:3%;top:39px;z-index:3;pointer-events:none;
+ color:#78511f;background:#fff5d7e8;border-radius:11px;padding:3px 8px;font-size:16px;font-weight:700}
+#growthSpark:before{content:"✦ ";color:#b4772f}
+.lifePage{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;overflow:clip;
+ padding:max(8px,env(safe-area-inset-top)) 5% 7px;background:linear-gradient(150deg,#fffdf2,#f8ebd6)}
+.lifeHeading{display:flex;align-items:center;gap:9px;min-height:44px}
+.lifeHeading h2{font-size:24px;margin:0}
+.lifeHeading button,.memoryPaging button{min-height:44px;border-radius:12px;padding:2px 9px;background:#e8efd7}
+#growthDetail{margin:2px 0 5px;font-size:17px}
+#growthRoute{list-style:none;display:grid;gap:4px;margin:0;padding:0}
+#growthRoute li{display:grid;grid-template-columns:minmax(83px,auto) minmax(0,1fr);gap:7px;align-items:center;
+ min-height:42px;padding:4px 8px;border-radius:11px;background:#f2ead8;color:#5a5e4c;font-size:16px;line-height:1.23}
+#growthRoute li.routeDone{background:#e7efd8;color:#476147}
+#growthRoute li.routeHere{background:#ffeac0;color:#583a21;box-shadow:inset 0 0 0 1px #d6a765}
+#growthRoute b{display:flex;align-items:center;gap:5px}
+#growthRoute b:before{content:"";width:11px;height:11px;flex:none;border-radius:50%;background:#bdb398}
+#growthRoute .routeDone b:before{background:#739364}
+#growthRoute .routeHere b:before{background:#ca8b4d}
+#growthRouteConfirm{margin:5px 0 0;min-height:44px;border-radius:13px;background:#ffe6aa;color:#5f431e;font-weight:700}
+#memory{display:flex;flex-direction:column;gap:5px;min-height:0;line-height:1.35}
+.memoryCover{display:block;border-radius:16px;background:#e8eed0;color:#3f5d41;padding:8px 11px;font-size:18px}
+.monthCard{padding:6px 10px;margin:0;border:1px solid #e4bc78;border-radius:13px;background:#fff0c2;font-size:17px}
+.monthCard:before{content:"✦ ";color:#9c681f}
+#memory ul{list-style:none;padding:0;margin:3px 0;display:grid;gap:3px;border-left:2px solid #c5cfa7}
+#memory li{padding:4px 8px 4px 12px;position:relative;margin-left:5px;font-size:16px}
+#memory li:before{content:"";position:absolute;top:11px;left:-11px;width:9px;height:9px;background:#7f9c69;border-radius:50%}
+.memoryPaging{gap:5px}
+.memoryMeta{font-size:16px;line-height:1.3}
+.softDialog,#panel,#growthDialog{width:min(94%,454px);border:1px solid #d8c299;border-radius:21px;background:#fff9eb;color:#3f513b;
+ padding:12px 15px;box-shadow:0 12px 35px #4b442733;overflow:clip}
+.softDialog::backdrop,#growthDialog::backdrop{background:#34443274}
+.softDialog h3{margin:0 0 4px;font-size:23px}
+.softDialog p{margin:0 0 5px;font-size:17px}
+#nameForm label{font-size:16px;margin:2px 0}
+#petName,#panel input[type=number]{width:100%;min-width:0;min-height:48px;padding:4px 10px;border:1px solid #aaa67c;border-radius:12px;
+ background:#fffef7;color:#344b37;font:inherit;font-size:19px;line-height:1.2;outline-offset:2px}
+#petName:focus-visible,#panel input[type=number]:focus-visible{outline:2px solid #77935e}
+#nameError:empty{display:none}#nameError{color:#9a3d2e}
+.dialogActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.dialogActions button{margin:0;min-height:48px;border-radius:13px;font-size:18px;background:#ebedd6}
+.dialogActions .primary,#growthConfirm,#store .major{background:#3e7255;color:white;font-weight:700}
+#nameDialog{position:fixed;top:var(--name-top,12px);bottom:auto;margin:0 auto;max-height:var(--name-room,calc(100dvh - 24px))}
+#growthDialog strong{display:block;font-size:20px}
+#growthConfirm{min-height:44px}
+#trialTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel input[type=range]{accent-color:#547848}
+@media(max-height:525px){
+ #eventRail{height:23px}
+ #growthRoute li{min-height:36px}
+ #growthDetail{margin:0;font-size:16px}
+ #gardenHome #bubble{padding-block:2px}
+}
+@media(max-width:350px){
+ #growthOffer button{max-width:6.7em}
+ #growthProgress{gap:1px 5px;padding-inline:5px}
+}
+
+#growthAge{grid-column:1/-1;color:#516743;font-size:16px;line-height:1.15}
+#growthStage,#growthRemaining{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#growthDetail{overflow-wrap:anywhere}
+#nameDialog.narrowKeyboard{padding:5px 10px}
+#nameDialog.narrowKeyboard h3{font-size:20px;line-height:1.15;margin-bottom:2px}
+#nameDialog.narrowKeyboard p{line-height:1.15;margin-bottom:2px}
+#nameDialog.narrowKeyboard input{min-height:44px}
+#nameDialog.narrowKeyboard .dialogActions{margin-top:3px}
+#nameDialog.narrowKeyboard .dialogActions button{min-height:44px}

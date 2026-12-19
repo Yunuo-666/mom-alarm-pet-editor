@@ -1,4 +1,4 @@
-import {art} from './toy-art.js?v=13';
+import {art} from './toy-art.js?v=16.1';
 import {drawRig} from './rig.js?v=6';
 import {wheelBlades,wheelStand,wheelCap,wheelMotion,wheelToggle} from './wheel.js?v=13';
 const sprites={};
@@ -14,6 +14,9 @@ export async function loadToys(){
 }
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x));
+function grounding(c,x,y,w,h){
+ c.save();c.fillStyle='#65573729';c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill();c.restore();
+}
 export class Playground{
  constructor(){this.start('',0)}
  wheelSync(state,now){
@@ -31,11 +34,12 @@ export class Playground{
  paintWheel(c,state,now){
   this.wheelSync(state,now);
   const {angle}=wheelMotion(state,this.wheelFrame,now);
-  c.save();c.translate(213,785);
+  grounding(c,232,1027,71,12);
+  c.save();c.translate(232,802);c.scale(1.04,1);
   c.drawImage(sprites.wheelStand,-125,-125,250,350);
   c.save();c.rotate(angle);c.drawImage(sprites.wheelBlades,-125,-125,250,350);c.restore();
   c.drawImage(sprites.wheelCap,-125,-125,250,350);c.restore();
-  this.hits.push({id:'wheel',x:213,y:785,r:116});
+  this.hits.push({id:'wheel',x:232,y:826,r:117});
  }
  start(id,t,x=870,independent=false){
   this.independent=independent;
@@ -68,7 +72,7 @@ export class Playground{
    if(slots.bed){
     const reach=pillowReach===null?1:ease(pillowReach);
     const x=256-160*(1-reach),y=1018+24*(1-reach);
-    sprite('pillow',x,y,330,-.15);
+    grounding(c,x,y+85,123,15);sprite('pillow',x,y,330,-.15);
     if(sleepArm&&pillowReach>0){
      const handReach=Math.sin(Math.PI*pillowReach);
      drawRig(c,{layers:[{...sleepArm,x:x+104+32*handReach,y:y-66,
@@ -78,12 +82,15 @@ export class Playground{
    }
    return;
   }
-  if(slots.right)sprite('flower',1080,931,234,this.id==='flower'&&age<1800?.19*Math.sin(age/108)*(1-age/1800):.035*Math.sin(t/880));
+  if(slots.right){
+   grounding(c,1060,1042,82,12);
+   sprite('flower',1060,925,300,this.id==='flower'&&age<1800?.15*Math.sin(age/108)*(1-age/1800):.027*Math.sin(t/880));
+  }
   const toy=slots.toy;
   if(!toy)return;
   const active=this.id===toy&&age>=0&&age<4200;
   if(toy==='bubbles'){
-   sprite(toy,812,980,188);
+   grounding(c,873,1048,65,11);sprite(toy,873,956,217);
    if(active)for(let i=0;i<6;i++){
     const q=(age-i*270)/2580;
     if(q<0||q>1||this.popped.has(i))continue;
@@ -93,10 +100,11 @@ export class Playground{
    return
   }
   const ball=toy==='ball',hold=active&&!this.independent?ease(age/910)*(1-ease((age-(ball?2150:2820))/1040)):0;
-  const origin=active?this.from+(837-this.from)*ease((age-1150)/650):837;
+  const origin=active?this.from+(889-this.from)*ease((age-1150)/650):889;
   const roll=ball&&active&&this.independent?160*ease(age/1300):0;
   const x=this.drag??(origin+(532-origin)*hold+roll),y=954-164*hold-(ball&&active?Math.sin(Math.PI*clamp((age-2130)/910))*72:0);
-  sprite(toy,x,y,ball?238:288,ball?(x-837)/103:.12*Math.sin(t/510));
+  if(hold<.1)grounding(c,x,1050,ball?83:95,14);
+  sprite(toy,x,y-(ball?8:32),ball?240:338,ball?(x-889)/103:.095*Math.sin(t/510));
   if(hold>.4&&poses)for(const id of ['leftArm','rightArm']){
    const {parent,layer}=poses[id];c.save();c.transform(parent.a,parent.b,parent.c,parent.d,parent.e,parent.f);
    drawRig(c,{layers:[layer]},images);c.restore()

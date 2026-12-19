@@ -1,4 +1,5 @@
 import {wheelIcon as pinwheel} from './wheel.js?v=13';
+import {quiltMotifs,quiltStyles} from './quilt-style.js?v=16.1';
 const svg=body=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linecap="round" stroke-linejoin="round" stroke="#8e5b3f" stroke-width="2.6">${body}</svg>`;
 const oval=(x,y,a,b,c,stroke='#915733')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="${stroke}"/>`;
 const orbit=(n,path)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${360*i/n} 60 60)">${path}</g>`).join('');
@@ -6,9 +7,8 @@ const face=oval(47,58,2,3,'#59352b','#59352b')+oval(73,58,2,3,'#59352b','#59352b
  oval(39,65,5,3,'#fa9881','none')+oval(81,65,5,3,'#fa9881','none');
 export const art={
  bow:svg('<path fill="#ef9db0" d="M56 53Q24 19 14 34Q5 60 17 81Q29 88 57 65Q84 89 104 77Q116 58 106 34Q96 19 63 53Z"/><path fill="#dc7a98" d="M54 63L39 102L58 94L65 72L82 102L93 91L68 63Z"/><rect x="51" y="47" width="19" height="24" rx="8" fill="#ffc5ce"/>'),
- hat:svg('<ellipse cx="60" cy="83" rx="51" ry="18" fill="#f0b86e"/><path fill="#ffd89b" d="M25 76L33 33Q60 17 88 33L97 76Q67 91 25 76Z"/><path fill="#8ec3a5" d="M28 67Q60 78 94 67L97 76Q62 91 25 76Z"/>'),
- scarf:svg('<path fill="#d58886" d="M55 55Q82 52 95 68L84 108L69 103L63 107L61 82L40 96L29 81Z"/><path fill="#f5b2a0" d="M19 38Q26 24 51 30Q71 37 96 30L103 52Q98 69 59 68Q31 70 16 59Z"/><path d="M76 80l-2 18m12-15-3 17M29 49q22 9 60-4" fill="none" stroke="#ffdfb9"/>'),
- blanket:svg('<path d="M13 79Q17 44 29 31Q50 21 76 30Q98 31 108 70L110 96Q79 109 49 102Q22 108 10 94Z" fill="#9ccacd" stroke="#577d8e"/><path d="M98 52Q78 27 30 33Q64 43 105 68" fill="#fff0d1" stroke="#708f9b"/><path d="M32 79l3-10 3 10 10 3-10 3-3 10-3-10-10-3zm45-4 2-7 2 7 7 2-7 2-2 7-2-7-7-2z" fill="#fff1c5" stroke="none"/>'),
+ hat:svg('<path d="M9 81Q13 68 37 70L87 66Q105 66 113 78Q118 91 100 98Q66 108 20 97Q10 94 9 81Z" fill="#cf915a"/><path d="M21 81Q31 76 31 52Q34 29 49 26Q73 19 87 35L96 76Q76 93 21 81Z" fill="#ffdc9f"/><path d="M28 69Q60 83 93 64L96 76Q67 95 23 81Z" fill="#86ae8e"/><path d="M10 81Q25 92 66 90Q96 88 111 77Q122 87 101 94Q63 105 20 94Q11 91 10 81Z" fill="#ecc184"/><path d="M38 43q6-12 19-11" stroke="#fff0c4" stroke-width="4" fill="none"/>'),
+ scarf:svg('<path d="M13 40Q15 23 55 24Q99 21 107 38L103 49Q64 61 17 52Z" fill="#bc7180"/><path d="M72 51Q86 45 96 60Q88 79 99 103L79 111Q67 97 67 81L51 105L35 94Q48 76 54 59Z" fill="#d58488"/><path d="M25 40Q49 50 95 36L104 45Q102 67 62 70Q26 69 15 56L13 44Z" fill="#f1ad9e"/><path d="M28 50q25 15 64-4m-17 53 5 8m4-13 6 10m-45-8 6 5" fill="none" stroke="#ffe1ba"/><ellipse cx="65" cy="60" rx="14" ry="8" fill="#ec9d93"/>'),
  lamp:svg('<ellipse cx="60" cy="98" rx="28" ry="9" fill="#b57b56"/><rect x="56" y="53" width="8" height="43" rx="4" fill="#ba885b"/><path d="M36 26Q61 15 83 26L99 63Q58 76 21 63Z" fill="#ffe49b"/><path d="M61 32L65 42L75 46L65 49L61 61L58 49L47 46L58 42Z" fill="#fff8d8" stroke="none"/>'),
  sleepNest:svg('<ellipse cx="60" cy="69" rx="51" ry="34" fill="#bd8c7f"/><ellipse cx="60" cy="62" rx="43" ry="25" fill="#f4dab1"/><path d="M31 66Q37 44 61 48Q85 44 91 66Q62 83 31 66Z" fill="#ffe9c9" stroke="#cc9d7c"/>'),
  cake:svg('<path d="M25 49L94 40L83 94Q55 106 26 91Z" fill="#e89c77"/><path d="M25 62Q56 72 91 54L87 72Q54 87 26 76Z" fill="#fff0d1"/><path d="M25 49Q39 29 72 28Q95 29 94 40Q69 63 25 49Z" fill="#ffd3cf"/><path d="M57 29Q50 17 60 15Q79 11 73 25L66 35Z" fill="#e97873"/><path d="M58 17l6-5 6 5" fill="none" stroke="#719054"/>'),
@@ -48,4 +48,10 @@ export const art={
  ${oval(60,60,54,54,'url(#b)','#77adcc')}<path d="M22 49Q24 31 44 24M83 90l8 -9" stroke="white" stroke-width="10" fill="none"/>`),
  coin:svg('<circle cx="60" cy="60" r="51" fill="#f8b133" stroke-width="6"/><circle cx="60" cy="57" r="40" fill="#ffdf64" stroke="#ffeaa4" stroke-width="7"/><path fill="#eda122" stroke="#dc8f1c" d="M60 22L70 44L95 47L76 65L81 90L60 77L39 90L44 65L25 47L50 44Z"/>')
 };
+for(const [id,{colors:[light,cloth,shade,seam,ink],pattern}] of Object.entries(quiltStyles)){
+ art[id]=svg(`<path d="M14 39Q15 29 35 27Q69 21 94 27Q105 30 107 42L112 87Q107 99 93 99L25 100Q11 96 9 86Z" fill="${cloth}" stroke="${seam}"/>
+ <path d="M16 40Q54 23 99 35M16 89Q46 96 103 90" stroke="${light}" stroke-width="5" fill="none"/>
+ <path d="M24 90q8-24 20-39m40-14q-1 29 14 49" stroke="${shade}" opacity=".34" fill="none"/>
+ <g fill="${ink}" stroke="none" fill-rule="evenodd"><path transform="translate(39 55) scale(.55)" d="${quiltMotifs[pattern]}"/><path transform="translate(72 70) scale(.64)" d="${quiltMotifs[pattern]}"/><path transform="translate(92 52) scale(.43)" d="${quiltMotifs[pattern]}"/><path transform="translate(49 84) scale(.39)" d="${quiltMotifs[pattern]}"/></g>`);
+}
 export const navArt=['M3 12L12 4L21 12V21H3ZM10 21V14H14V21','M3 10L5 4H19L21 10Q18 15 15 10Q12 15 9 10Q6 15 3 10M5 13V21H19V13M10 21V16H14V21','M9 6V3H15V6M5 21V10Q5 5 12 5T19 10V21ZM8 20V14H16V20M8 10H16','M4 4H19V21H4ZM2 8H6M2 15H6M10 9H16M10 13H14'].map(d=>`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="#ffeeaf"><path d="${d}"/></svg>`);

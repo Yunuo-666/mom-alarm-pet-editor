@@ -1,7 +1,35 @@
 import {studySegment,newSchool} from './school.js?v=15';
 import {workSegment,newWork} from './work.js?v=15';
-import {wallet,gift,checkWallet} from './goods.js?v=15';
+import {wallet,gift,checkWallet} from './goods.js?v=16.1';
 export const H=3600000;
+const day=24*H;
+export const growthRules={duration:120*H,minAge:72*H,credit:H/2,cooldown:2*H,dailyCap:16*H,stageCap:48*H,window:day};
+const careKinds=['pet','play','feed','nap'];
+const stageOrder=['newborn','young','middle','late'];
+const growthCare=()=>({bonus:0,creditAge:0,recent:[]});
+export function realDays(s){return s.born==null?null:Math.floor(Math.max(0,s.last-s.born)/day)}
+export function migrateGrowth(s,stamp){
+ if(!s.growthCare){
+  if(s.born!=null&&stageOrder.includes(s.stage)){
+   s.age=Math.max(0,s.last-s.born-stageOrder.indexOf(s.stage)*growthRules.duration);
+  }
+  s.growthCare=growthCare();
+ }
+ const g=s.growthCare,r=growthRules;
+ return stamp(g.bonus)&&g.bonus<=r.stageCap&&g.bonus%r.credit===0&&stamp(g.creditAge)&&g.creditAge<=s.age&&
+  Array.isArray(g.recent)&&g.recent.length<=r.dailyCap/r.credit&&g.recent.every((row,i,list)=>
+   row&&careKinds.includes(row.kind)&&stamp(row.at)&&row.at<=s.last&&(!i||list[i-1].at<=row.at));
+}
+export function awardGrowth(s,kind,now){
+ const r=growthRules,g=s.growthCare;
+ if(!g||!careKinds.includes(kind)||now<s.last||s.stage==='egg'||s.stage==='late'||progress(s).ready)return 0;
+ if(g.bonus>=r.stageCap)return 0;
+ const recent=g.recent.filter(row=>s.last-row.at<r.window);
+ if(recent.length*r.credit>=r.dailyCap||recent.some(row=>row.kind===kind&&s.last-row.at<r.cooldown))return 0;
+ g.recent=[...recent,{at:s.last,kind}];
+ g.bonus+=r.credit;g.creditAge=s.age;
+ return r.credit;
+}
 export const nightIdle=10*60000;
 export const kinds=['stroke','poke','rock','quilt'];
 // Durations are stage-local. Only released destinations can change saved state.
@@ -9,24 +37,29 @@ export const species={
  dinosaur:{
   egg:{id:'egg',name:'孵化期',duration:48*H,touchCredits:2,credit:1.5*H,cap:6*H,cooldown:2*H,
    actions:kinds,next:'newborn',event:'hatch',enabled:true,sleep:null,wake:null},
-  newborn:{id:'newborn',name:'新生期',duration:7*24*H,actions:['pet','poke','feed','nap','wake'],
+  newborn:{id:'newborn',name:'新生期',duration:growthRules.duration,actions:['pet','poke','feed','nap','wake'],
    sleep:20,wake:7,next:'young',event:'grow',enabled:true},
-  young:{id:'young',name:'幼年早期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop'],sleep:20,wake:7,next:'middle',event:'school'},
-  middle:{id:'middle',name:'幼年中期',enabled:true,duration:7*24*H,actions:['pet','poke','feed','nap','wake','shop','study'],sleep:20,wake:7,next:'late',event:'work'},
+  young:{id:'young',name:'幼年早期',enabled:true,duration:growthRules.duration,actions:['pet','poke','feed','nap','wake','shop'],sleep:20,wake:7,next:'middle',event:'school'},
+  middle:{id:'middle',name:'幼年中期',enabled:true,duration:growthRules.duration,actions:['pet','poke','feed','nap','wake','shop','study'],sleep:20,wake:7,next:'late',event:'work'},
   late:{id:'late',name:'幼年后期',enabled:true,duration:null,actions:['pet','poke','feed','nap','wake','shop','study','work'],sleep:20,wake:7,next:null,event:null}
  }
 };
 export const stages=species.dinosaur;
 export function progress(s,config=stages){
  const current=config[s.stage],next=config[current.next];
- const remaining=current.id==='egg'?s.egg.remaining:current.duration===null?null:Math.max(0,current.duration-s.age);
- return {current,next,remaining,ready:remaining===0&&!!next?.enabled}
+ const bonus=s.growthCare?.bonus??0;
+ const naturalRequired=current.id==='egg'||current.duration===null?current.duration:
+  Math.max(growthRules.minAge,current.duration-bonus,s.growthCare?.creditAge??0);
+ const remaining=current.id==='egg'?s.egg.remaining:naturalRequired===null?null:Math.max(0,naturalRequired-s.age);
+ return {current,next,remaining,naturalRequired,bonus,ready:remaining===0&&!!next?.enabled}
 }
 // An animation must finish in the foreground before the caller commits its event.
 export function finishStage(s,event,config=stages){
- const {current,next,ready}=progress(s,config);
+ const {current,next,ready,naturalRequired}=progress(s,config);
  if(!ready||event!==current.event)return false;
- s.stage=next.id;s.age=Math.max(0,s.age-current.duration);
+ s.stage=next.id;s.age=Math.max(0,s.age-naturalRequired);
+ const recent=s.growthCare?.recent??[];
+ s.growthCare={...growthCare(),recent};
  if(event!=='hatch')(s.growth??={})[event]=s.last+s.sim;
  if(event==='school'){s.school??=newSchool();s.school.grown=s.last+s.sim}
  if(event==='work'){s.work??=newWork();s.work.grown=s.last+s.sim}
@@ -36,7 +69,7 @@ export function finishStage(s,event,config=stages){
 export const rates={awake:{food:20,energy:-5},rest:{food:4,energy:15}};
 export function upgrade(s,isNew=false){
  const remaining=isNew?stages.egg.duration:0;
- return {...s,version:7,school:newSchool(),work:newWork(),small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,
+ return {...s,version:7,school:newSchool(),work:newWork(),small:isNew,shop:null,stage:isNew?'egg':'newborn',born:null,age:0,nightRest:false,growthCare:growthCare(),
   egg:{learned:false,credits:0,remaining,cover:false,bonus:0,visits:[0,0,0,0],until:[0,0,0,0]}}
 }
 export function validStage(s,stamp){
@@ -124,7 +157,7 @@ const price=50; // V0.9 windmill migration only
 export const infancy=72*H;
 export function maturity(s){
  if(s.stage!=='newborn'||!s.small)return 1;
- const x=Math.min(1,s.age/infancy);
+ const x=Math.min(1,(s.born==null?s.age:Math.max(s.age,s.last-s.born))/infancy);
  return x*x*(3-2*x)
 }
 export function validWallet(s,stamp){

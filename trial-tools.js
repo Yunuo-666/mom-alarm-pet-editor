@@ -1,8 +1,9 @@
-import {advance,care,fresh,rules} from './care.js?v=15';
-import {birth,finishStage,stages} from './stages.js?v=15';
+import {advance,care,fresh,rules} from './care.js?v=16.1';
+import {birth,finishStage,stages,growthRules,H} from './stages.js?v=16.1';
 import {courses,newSchool,startStudy} from './school.js?v=15';
 import {newWork,startWork} from './work.js?v=15';
-import {change,goods} from './goods.js?v=15';
+import {change,goods} from './goods.js?v=16.1';
+import {confirmAction} from './soft-dialog.js?v=16.1';
 
 const $=id=>document.getElementById(id);
 const order=['egg','newborn','young','middle','late'];
@@ -22,6 +23,7 @@ function changeStage(life,target){
  if(order.indexOf(target)<order.indexOf(life.stage)){
   const i=order.indexOf(target);
   life.stage=target;life.age=0;
+  life.growthCare={bonus:0,creditAge:0,recent:[]};
   if(i<2){life.shop=null;delete life.growth?.grow}
   if(i<3){life.school=newSchool();delete life.growth?.school}
   if(i<4){life.work=newWork();delete life.growth?.work}
@@ -46,6 +48,9 @@ export function bindTrialTools({life,enabled,active,mutate,restore,notice}){
    $(id).nextElementSibling.value=$(id).value;
   }
   $('trialCoins').value=s.shop?.balance??500;
+  $('trialAge').value=+(s.age/H).toFixed(2);
+  $('trialBonus').value=s.growthCare.bonus/H;
+  $('trialSetAge').disabled=$('trialSetBonus').disabled=!stages[s.stage].next||s.stage==='egg';
   $('trialYounger').disabled=s.stage==='egg';
   $('trialOlder').disabled=s.stage==='late';
   $('trialHatch').disabled=s.stage!=='egg';
@@ -67,15 +72,30 @@ export function bindTrialTools({life,enabled,active,mutate,restore,notice}){
  for(const b of document.querySelectorAll('[data-trial-skip]'))b.onclick=()=>
   perform(s=>{advance(s,s.last,+b.dataset.trialSkip*minute)},true);
  $('trialHatch').onclick=()=>perform(s=>{s.egg.remaining=0},true);
- $('trialEgg').onclick=()=>{
-  if(confirm('让临时宠物回到待孵化阶段？'))perform(s=>changeStage(s,'egg'),true)
+ $('trialEgg').onclick=async()=>{
+  if(await confirmAction('让临时宠物回到待孵化阶段？'))perform(s=>changeStage(s,'egg'),true)
  };
- $('trialYounger').onclick=()=>{
-  if(confirm('回退临时成长阶段？较后阶段的临时进度会清除。'))
+ $('trialYounger').onclick=async()=>{
+  if(await confirmAction('回退临时成长阶段？较后阶段的临时进度会清除。'))
    perform(s=>changeStage(s,order[order.indexOf(s.stage)-1]),true)
  };
  $('trialOlder').onclick=()=>perform(s=>changeStage(s,order[order.indexOf(s.stage)+1]),true);
  $('trialSleep').onclick=()=>perform(s=>{care(s,s.sleeping?'wake':'nap')},true);
+ $('trialSetAge').onclick=()=>{
+  const value=$('trialAge').valueAsNumber*H;
+  if(!Number.isFinite(value)||value<0||value>growthRules.duration){notice('请输入 0 至 120 小时。');return}
+  perform(s=>{s.age=Math.round(value);s.growthCare.creditAge=Math.min(s.growthCare.creditAge,s.age)});
+ };
+ $('trialSetBonus').onclick=()=>{
+  const value=$('trialBonus').valueAsNumber*H;
+  if(!Number.isFinite(value)||value<0||value>growthRules.stageCap||value%growthRules.credit!==0){
+   notice('请输入 0 至 48 小时，以半小时为一档。');return
+  }
+  perform(s=>{s.growthCare.bonus=value;s.growthCare.creditAge=0});
+ };
+ $('trialClearCooldown').onclick=()=>{
+  perform(s=>{s.growthCare.recent=[]});notice('临时副本的冷却及当日加速计数已清除。');
+ };
  for(const [key,id] of values){
   $(id).oninput=()=>$(id).nextElementSibling.value=$(id).value;
   $(id).onchange=()=>{const value=+$(id).value;perform(s=>{s[key]=value})};
@@ -115,7 +135,7 @@ export function bindTrialTools({life,enabled,active,mutate,restore,notice}){
    if(!s.shop)s=changeStage(s,'young');
    const balance=s.shop.balance;
    for(const [id,item] of Object.entries(goods)){
-    if(item.kind==='snack'?s.shop.snacks?.[id]>0:id==='rename'?s.shop.cards>0:Object.hasOwn(s.shop.owned,id))continue;
+    if(item.free||(item.kind==='snack'?s.shop.snacks?.[id]>0:id==='rename'?s.shop.cards>0:Object.hasOwn(s.shop.owned,id)))continue;
     s.shop.balance+=item.cost;
     change(s.shop,id,'buy',s.last+s.sim);
    }
@@ -124,8 +144,8 @@ export function bindTrialTools({life,enabled,active,mutate,restore,notice}){
   },true);
   $('coins').click();
  };
- $('trialReset').onclick=()=>{
-  if(active()&&confirm('清除本次临时修改，并重新从正常宠物的副本开始？')){
+ $('trialReset').onclick=async()=>{
+  if(active()&&await confirmAction('清除本次临时修改，并重新从正常宠物的副本开始？')){
    perform(()=>restore());notice('临时副本已重置。');
   }
  };

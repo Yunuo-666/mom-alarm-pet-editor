@@ -1,59 +1,58 @@
-// The hem and the folds share the same deformation as the hit area.
-export const quiltTravel=250;
-const palettes={
- blue:['#d4e8ee','#9ec9dd','#6f9db7','#a0bdd0','#587c91'],
- green:['#e1f0d4','#a7cfae','#729f89','#a6c5ad','#587d71']
-};
-const star=new Path2D('M0-15Q4-3 14 0Q4 3 0 15Q-4 3-14 0Q-4-3 0-15Z');
-export function drawQuilt(c,open,fit=1,lift=0,green=false){
- const shape=new Path2D(),edge=new Path2D(),folds=new Path2D();
- const [light,body,shade,thread,outline]=palettes[green?'green':'blue'];
- const point=(x,y)=>{
-  const across=(x-500)/670;
-  const depth=Math.max(0,Math.min(1,(1052-y)/398));
-  // The lower edge stays on the pad as the upper edge slides and gathers into folds.
-  return [710+(x-710)*fit+open*across*22,
-   1050+(y-1050)*fit+open*(34+depth*338)+Math.sin(across*Math.PI*3)*open*depth*23-lift*depth];
+import {defaultQuilt,quiltMotifs,quiltStyles} from './quilt-style.js?v=16.1';
+
+export const quiltTravel=220;
+const motifs=Object.fromEntries(Object.entries(quiltMotifs).map(([key,path])=>[key,new Path2D(path)]));
+const print=[[.24,.31,.67],[.49,.21,.68],[.74,.29,.63],[.35,.57,.74],[.62,.52,.65],[.82,.67,.72],[.18,.76,.52],[.52,.82,.62]];
+
+// u follows the bound top edge and v runs down the blanket to the foot of the pad.
+export function drawQuilt(c,open,fit=1,lift=0,id=defaultQuilt){
+ const {colors:[light,cloth,shade,seam,pattern],pattern:motif}=quiltStyles[id]??quiltStyles[defaultQuilt];
+ const point=(u,v)=>{
+  const fall=1-v;
+  const neck=810+92*(1-u)**3+37*u*u-12*Math.sin(u*Math.PI)-lift*.75;
+  const foot=1055+15*Math.sin(Math.PI*u);
+  const x=720+u*443+v*(-42+u*92);
+  const covered=neck+(foot-neck)*v;
+  const folded=987+v*91+10*Math.sin(u*2.7*Math.PI+v*3);
+  return [895+(x-895)*fit+open*(u-.42)*31,
+   1064+((covered*(1-open)+folded*open)-1064)*fit+open*fall*Math.sin(u*Math.PI)*6];
  };
- const move=(path,x,y)=>path.moveTo(...point(x,y));
- const curve=(path,x1,y1,x2,y2,x,y)=>path.bezierCurveTo(...point(x1,y1),...point(x2,y2),...point(x,y));
- const hem=path=>{
-  move(path,440,1000);
-  curve(path,515,952,648,969,699,911);
-  curve(path,747,860,749,723,821,670);
-  curve(path,905,601,1020,657,1106,728);
-  curve(path,1168,780,1186,874,1196,951);
- };
- hem(shape);
- curve(shape,1226,994,1184,1056,1137,1064);
- curve(shape,1068,1094,1017,1067,961,1075);
- curve(shape,856,1094,832,1069,766,1081);
- curve(shape,644,1090,612,1068,550,1076);
- curve(shape,484,1085,414,1053,440,1000);shape.closePath();
- c.save();c.lineJoin='round';c.lineCap='round';
- const gradient=c.createLinearGradient(795,680+open*270,860,1086);
- gradient.addColorStop(0,light);gradient.addColorStop(.46,body);gradient.addColorStop(1,shade);
- c.fillStyle=gradient;c.fill(shape);
+ const shape=new Path2D(),binding=new Path2D(),roll=new Path2D(),folds=new Path2D();
+ const move=(path,u,v)=>path.moveTo(...point(u,v));
+ const curve=(path,a,b,d,e,f,g)=>path.bezierCurveTo(...point(a,b),...point(d,e),...point(f,g));
+ move(shape,.04,.17);curve(shape,.04,.04,.08,.01,.16,.015);
+ curve(shape,.35,-.018,.66,-.014,.88,.021);curve(shape,.975,.023,.985,.12,.993,.22);
+ curve(shape,1.008,.43,1.019,.70,.994,.85);curve(shape,.981,.95,.953,1,.893,1.006);
+ curve(shape,.65,1.026,.38,1.032,.109,.993);curve(shape,.023,.978,.004,.89,.009,.77);
+ curve(shape,.019,.53,.018,.32,.04,.17);shape.closePath();
+ move(binding,.056,.22);curve(binding,.040,.095,.11,.055,.17,.056);
+ curve(binding,.39,.029,.65,.034,.88,.068);curve(binding,.949,.077,.96,.162,.963,.24);
+ curve(binding,.977,.53,.987,.8,.934,.921);curve(binding,.86,1.014,.265,.968,.12,.948);
+ curve(binding,.035,.921,.035,.8,.037,.69);curve(binding,.04,.53,.043,.31,.056,.22);
+ binding.closePath();
+ move(roll,.05,.33);curve(roll,.28,.22,.49,.37,.64,.32);curve(roll,.8,.25,.91,.26,.976,.38);
+ move(folds,.17,.17);curve(folds,.115,.35,.15,.59,.113,.81);
+ move(folds,.47,.25);curve(folds,.55,.48,.39,.7,.424,.94);
+ move(folds,.79,.19);curve(folds,.85,.42,.88,.56,.86,.82);
+ c.save();c.lineCap='round';c.lineJoin='round';
+ c.save();c.translate(0,12);c.fillStyle='#54403538';c.shadowColor='#4f382f6b';c.shadowBlur=17;c.fill(shape);c.restore();
+ const gradient=c.createLinearGradient(830,810+open*168,930,1092);
+ gradient.addColorStop(0,light);gradient.addColorStop(.39,cloth);gradient.addColorStop(1,shade);
+ c.fillStyle=gradient;c.fill(shape);c.strokeStyle=seam;c.lineWidth=4;c.stroke(shape);
  c.save();c.clip(shape);
- c.strokeStyle='#fff0d0';c.lineWidth=33;c.stroke(shape);
- c.strokeStyle=thread;c.lineWidth=2.5;c.setLineDash([4,7]);
- c.stroke(shape);c.setLineDash([]);
- hem(edge);
- c.strokeStyle='#fff5dd';c.lineWidth=32;c.stroke(edge);
- c.strokeStyle='#e8cdaa';c.lineWidth=3;c.stroke(edge);
- move(folds,832,715);curve(folds,811,794,850,928,786,1026);
- move(folds,951,727);curve(folds,1090,839,996,921,1033,1031);
- move(folds,1127,832);curve(folds,1110,903,1174,920,1159,1007);
- move(folds,670,976);curve(folds,635,994,600,1000,540,1007);
- c.strokeStyle=outline;c.globalAlpha=.23;c.lineWidth=16;c.stroke(folds);
- c.translate(-5,-3);c.strokeStyle='#fffde8';c.globalAlpha=.44;c.lineWidth=7;c.stroke(folds);
- c.restore();
- c.save();c.clip(shape);
- for(const [x,y,r] of [[827,805,.84],[929,760,.62],[900,900,1.13],[1064,852,.75],[1001,969,.63],[706,1017,.66],[1130,1005,.51]]){
-  c.save();c.translate(...point(x,y));c.rotate(.19+x*.001+open*.6);c.scale(r*fit,r*fit*(1-.67*open));
-  c.fillStyle='#fff3cf';c.fill(star);c.restore();
+ c.strokeStyle=light;c.lineWidth=13;c.globalAlpha=.6;c.stroke(binding);
+ c.strokeStyle=seam;c.lineWidth=2;c.globalAlpha=.55;c.setLineDash([5,6]);c.stroke(binding);c.setLineDash([]);
+ c.globalAlpha=.22;c.lineWidth=18;c.stroke(folds);
+ c.save();c.translate(-4,-2);c.globalAlpha=.27;c.strokeStyle=light;c.lineWidth=7;c.stroke(folds);c.restore();
+ c.globalAlpha=.76;
+ for(const [u,v,r] of print){
+  c.save();c.translate(...point(u,v));c.rotate((u-.5)*.37+open*.24);c.scale(r*fit,r*fit*(1-.47*open));
+  c.fillStyle=pattern;c.fill(motifs[motif],'evenodd');c.restore();
  }
- c.restore();
- c.lineWidth=6;c.strokeStyle=outline;c.stroke(shape);c.restore();
+ if(open>.04){
+  c.globalAlpha=open*.54;c.strokeStyle=shade;c.lineWidth=13;c.stroke(roll);
+  c.translate(0,-6);c.globalAlpha=open*.72;c.strokeStyle=light;c.lineWidth=8;c.stroke(roll);
+ }
+ c.restore();c.restore();
  return shape;
 }

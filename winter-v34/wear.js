@@ -14,13 +14,37 @@ for(let row=-120;row<240;row+=18){
 }
 
 // The front band and hanging end use separate local frames.
-function wrapNeck(c,rig,x,y,scale,angle){
+// Keep the original feathered paw on the pet. Only its cloth mask is opaque.
+const pawMasks=new WeakMap()
+function pawMask(sprite){
+ if(pawMasks.has(sprite))return pawMasks.get(sprite)
+ const mask=document.createElement('canvas')
+ mask.width=sprite.naturalWidth
+ mask.height=sprite.naturalHeight
+ const ink=mask.getContext('2d')
+ ink.drawImage(sprite,0,0)
+ const pixels=ink.getImageData(0,0,mask.width,mask.height)
+ for(let i=3;i<pixels.data.length;i+=4){
+  pixels.data[i]=Math.min(255,pixels.data[i]*12)
+ }
+ ink.putImageData(pixels,0,0)
+ pawMasks.set(sprite,mask)
+ return mask
+}
+
+// Only the fabric is composited here, in the band's local coordinates.
+const fabric=document.createElement('canvas')
+fabric.width=800
+fabric.height=360
+function wrapNeck(target,rig,x,y,scale,angle){
+ const c=fabric.getContext('2d')
+ c.clearRect(0,0,fabric.width,fabric.height)
+ const neck=new DOMMatrix().translate(x,y).rotate(angle*.42*180/Math.PI).scale(scale)
+ const toLocal=neck.inverse()
  const shoulder=rig.rightArm?.point
  const turn=shoulder?Math.max(-.14,Math.min(.14,(shoulder.x-x)/scale*.002-.38)):0
  c.save()
- c.translate(x,y)
- c.rotate(angle*.42)
- c.scale(scale,scale)
+ c.translate(400,120)
  function cloth(path,color,knit=false){
   const shape=new Path2D(path)
   c.fillStyle=color
@@ -46,7 +70,19 @@ function wrapNeck(c,rig,x,y,scale,angle){
  cloth('M-304 -16 C-183 59 206 67 346 -37 L337 -18 C198 82 -182 75 -297 1Z','#ffe1a4')
  cloth('M44 1 Q84 -12 126 -7 Q143 29 115 73 L60 81 Q30 53 44 1Z','#bd4636',true)
  c.restore()
- rig.paintPaws?.(c)
+ c.save()
+ c.globalCompositeOperation='destination-out'
+ for(const paw of [rig.leftArm,rig.rightArm]){
+  if(!paw?.sprite||!paw.layer.visible||!paw.layer.opacity)continue
+  const local=toLocal.multiply(paw.transform)
+  c.setTransform(local.a,local.b,local.c,local.d,local.e+400,local.f+120)
+  c.drawImage(pawMask(paw.sprite),0,0)
+ }
+ c.restore()
+ target.save()
+ target.transform(neck.a,neck.b,neck.c,neck.d,neck.e,neck.f)
+ target.drawImage(fabric,-400,-120)
+ target.restore()
 }
 
 const fits={

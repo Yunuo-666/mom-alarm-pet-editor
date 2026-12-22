@@ -15,10 +15,10 @@ import {shopUI} from './shop.js?v=16.1';
 import {art} from './toy-art.js?v=16.1';
 import {pauseActivity} from './activity.js';
 import {drawQuilt,quiltTravel} from './quilt.js?v=16.1';
-import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34b';
+import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34c';
 import {bindTrialTools} from './trial-tools.js?v=16.1';
 import {bindTrialPanel} from './trial-panel.js';
-import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34b';
+import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34c';
 import {maturity,finishStage,gift,progress,stages,H,monthDuration,birth,tend,realDays,awardGrowth,boostStatus,growthCooldownUntil,shortTime} from './stages.js?v=16.1';
 import {hatchFrame,shell,shellText} from './shell.js?v=16.1';
 import {foods,ids,lightAt} from './menu.js?v=11';
@@ -27,7 +27,7 @@ import {rules,advance,care,parse,parseTrial} from './care.js?v=16.1';
 import {readAndroid,saveAndroid,migrateNative} from './android-save.js';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './garden-mesh.js?v=6';
-import {render} from './timeline2.js?v=2';
+import {render} from './timeline2.js?v=2&art=34c';
 import {eligibleEvents} from './life-events.js';
 import {Pet,trialClipPose,napFold,wakeFold} from './behavior.js?v=16.1';
 import {bindTrialAnimation} from './trial-animation.js';
@@ -2090,8 +2090,8 @@ $('trip').onclick=()=>travel.away?(travel.returning?arrive():travel.walk?recall(
 $('inbox').onclick=mail
 $('collection').onclick=$('album').onclick=albumView
 $('fitDemo').onclick=()=>page('针织围巾','<p>选好阶段后，轻摸头顶或轻点身体。</p>',
- ['late','young'].flatMap(stage=>['待机','互动'].map((label,i)=>[stages[stage].name+' · '+label,()=>{
- closeSheet();toggleAdult(false);shiftTrialStage(life,stage);Object.assign(life.shop.slots,{neckwear:'scarf',headwear:'hat'})
+ ['late','young','adult'].flatMap(stage=>['待机','互动'].map((label,i)=>[(stage==='adult'?'成年样板':stages[stage].name)+' · '+label,()=>{
+ closeSheet();toggleAdult(stage==='adult');shiftTrialStage(life,adultView?'late':stage);Object.assign(life.shop.slots,{neckwear:'scarf',headwear:'hat'})
  restDemo(false);if(i)pet.perform('joy','好暖和呀')
  }])))
 window.openSample=()=>{

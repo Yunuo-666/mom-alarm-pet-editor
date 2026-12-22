@@ -5,6 +5,50 @@ const images=Object.fromEntries(['hat','bow','scarf'].map(id=>{
  image.src='data:image/svg+xml,'+encodeURIComponent(window.knit?.[id]||art[id]);
  return [id,image];
 }));
+const stitches=new Path2D()
+for(let row=-120;row<240;row+=18){
+ for(let col=-360;col<390;col+=21){
+  const top=row-col*col*.00048
+  stitches.moveTo(col,top);stitches.lineTo(col+7,top+9);stitches.lineTo(col+14,top)
+ }
+}
+
+// The front band and hanging end use separate local frames.
+function wrapNeck(c,rig,x,y,scale,angle){
+ const shoulder=rig.rightArm?.point
+ const turn=shoulder?Math.max(-.14,Math.min(.14,(shoulder.x-x)/scale*.002-.38)):0
+ c.save()
+ c.translate(x,y)
+ c.rotate(angle*.42)
+ c.scale(scale,scale)
+ function cloth(path,color,knit=false){
+  const shape=new Path2D(path)
+  c.fillStyle=color
+  c.fill(shape)
+  if(knit){
+   c.save()
+   c.clip(shape)
+   c.strokeStyle='#ffdfbd80';c.lineWidth=4;c.stroke(stitches)
+   c.restore()
+  }
+  c.strokeStyle='#843b36';c.lineWidth=6;c.lineJoin='round';c.stroke(shape)
+ }
+ // Dark reverse side, visible just outside the shoulder.
+ cloth('M262 -26 Q353 -119 363 -61 Q378 -21 326 30 L275 45Z','#973832')
+ cloth('M-315 -56 Q-353 -29 -299 25 L-220 29Z','#9b3933')
+ c.save()
+ c.translate(78,18)
+ c.rotate(turn)
+ cloth('M-44 -8 Q-50 78 -143 154 L-62 192 Q13 136 39 0Z','#c84938',true)
+ cloth('M-120 132 L-43 169 -54 182 -133 145Z','#ffdd9b')
+ c.restore()
+ cloth('M-314 -52 C-229 5 108 23 284 -44 Q332 -60 360 -77 Q365 -10 313 19 C181 94 -177 100 -288 22 Q-322 -4 -314 -52Z','#d25740',true)
+ cloth('M-304 -16 C-183 59 206 67 346 -37 L337 -18 C198 82 -182 75 -297 1Z','#ffe1a4')
+ cloth('M44 1 Q84 -12 126 -7 Q143 29 115 73 L60 81 Q30 53 44 1Z','#bd4636',true)
+ c.restore()
+ rig.paintPaws?.(c)
+}
+
 const fits={
  hat:{size:372,depth:77,width:144,angle:-.13},
  bow:{size:230,depth:33,width:53,angle:-.18},
@@ -34,7 +78,7 @@ export function drawWear(c,rig,slots,fit=1){
   const neckX=m.point.x+Math.max(40*scale,Math.min(94*scale,(shoulder-m.point.x)*.8))
   const drop=left&&right?((left.y+right.y)/2-m.point.y)*.54:96*scale
   const neckY=m.point.y+Math.max(128*scale,Math.min(143*scale,drop+35*scale))
-  layer(c,'scarf',neckX,neckY,angle*.54-.12,scale*1.42,.72)
+  wrapNeck(c,rig,neckX,neckY,scale,angle)
  }
 }
 export function drawSleepWear(c,slots,lift=0,fit=1){

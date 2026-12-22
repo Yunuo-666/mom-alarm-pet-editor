@@ -135,6 +135,12 @@ export function render(ctx,c,ms,images,draft={},grid=false){
   }
   ctx.restore()
  }
+ poses.paintPaws=target=>{
+  target.save()
+  target.transform(root.a,root.b,root.c,root.d,root.e,root.f)
+  drawRig(target,{layers:[poses.leftArm.layer,poses.rightArm.layer]},images)
+  target.restore()
+ }
  if(grid)meshLines(ctx,geometry,root.multiply(body));
  return poses
 }

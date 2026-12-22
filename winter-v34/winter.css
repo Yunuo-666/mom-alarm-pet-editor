@@ -72,3 +72,9 @@ main.journal #winter{display:none}
 #bell svg{width:100%;display:block}
 #bathGoods i{display:flex}
 @media(max-height:720px){#postbar button,#winter button{padding:2px 7px;min-height:40px}}
+#postbar{gap:4px}
+#postbar button{padding-inline:clamp(4px,1.8vw,12px)}
+#adultDemo{background:#306957!important;color:white!important}
+#adultLabel,.adultArt #growthArea{display:none!important}
+.adultArt #adultLabel{display:block!important;text-align:center;padding:5px;background:#fff5d8;color:#704928;font-weight:700;border-radius:16px;margin:4px 4%}
+@media(max-width:340px){#postbar button{font-size:15px;padding-inline:4px}}

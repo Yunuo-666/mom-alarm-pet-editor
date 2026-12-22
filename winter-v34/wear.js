@@ -33,7 +33,7 @@ export function drawWear(c,rig,slots,fit=1){
   const shoulder=left&&right?(left.x+right.x)/2:m.point.x+80*scale
   const neckX=m.point.x+Math.max(40*scale,Math.min(94*scale,(shoulder-m.point.x)*.8))
   const drop=left&&right?((left.y+right.y)/2-m.point.y)*.54:96*scale
-  const neckY=m.point.y+Math.max(105*scale,Math.min(121*scale,drop+12*scale))
+  const neckY=m.point.y+Math.max(128*scale,Math.min(143*scale,drop+35*scale))
   layer(c,'scarf',neckX,neckY,angle*.54-.12,scale*1.42,.72)
  }
 }

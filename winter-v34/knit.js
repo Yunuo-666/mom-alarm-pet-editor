@@ -12,8 +12,8 @@ window.knit={
  <rect x="17" y="221" width="369" height="92" rx="37" fill="#f08757"/>
  <path d="M47 264H359" stroke="#b44b39" stroke-dasharray="5 17" stroke-width="60"/>
  <path d="M278 240h63v54h-63z" fill="#fff2cb"/><path d="M310 248l-19 30h38z" fill="#367466" stroke="none"/>`),
- scarf:yarn(`<path id="tail" d="M240 196Q244 253 203 321L259 344Q295 265 293 186Z"/><use href="#tail" fill="url(#v)"/>
- <path d="M216 301L269 323" stroke="#ffe3b0" stroke-width="14"/>
- <path id="wrap" d="M17 148Q8 107 61 125Q192 202 345 118Q390 99 382 148Q388 204 328 222Q177 287 44 205Q15 185 17 148Z"/><use href="#wrap" fill="url(#v)"/>
- <path d="M30 173Q180 279 369 164" fill="none" stroke="#ffe6b2" stroke-width="12"/>`)
+ scarf:yarn(`<path id="tail" d="M221 196Q224 246 186 295L231 308Q268 254 270 186Z"/><use href="#tail" fill="url(#v)"/>
+ <path d="M198 278L240 291" stroke="#ffe3b0" stroke-width="14"/>
+ <path id="wrap" d="M35 187Q28 147 72 159Q192 198 313 174Q357 166 351 202Q350 222 307 234Q182 276 69 226Q35 213 35 187Z"/><use href="#wrap" fill="url(#v)"/>
+ <path d="M47 195Q181 263 339 205" fill="none" stroke="#ffe6b2" stroke-width="12"/>`)
 }

@@ -4,19 +4,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#e1f2ea"><link rel="icon" href="data:,">
 <title>花园 · 与诺的闹钟</title>
-<link rel="stylesheet" href="play.css?v=16.1"><link rel="stylesheet" href="trial-panel.css"><script src="knit.js"></script><script src="android-compat.js"></script><script type="module" src="play.js?v=16.1"></script>
-<link rel="stylesheet" href="winter.css"></head>
+<link rel="stylesheet" href="play.css?v=16.1"><link rel="stylesheet" href="trial-panel.css"><script src="knit.js?art=34b"></script><script src="android-compat.js"></script><script type="module" src="play.js?v=16.1&art=34b"></script>
+<link rel="stylesheet" href="winter.css?art=34b"></head>
 <body>
 <template id="fruit"><svg viewBox="0 0 72 64" aria-hidden="true"><path fill="#f57666" stroke="#bc5041" stroke-width="2.5" d="M37 58C23 59 5 33 13 21Q21 7 39 14Q52 9 60 24Q65 40 43 57Z"/><path fill="#88b855" stroke="#548542" stroke-linejoin="round" stroke-width="2" d="M34 13Q28 2 21 9L29 16L18 21Q27 24 35 19L39 28L43 18L55 19L46 12L49 5Q43 3 38 12Z"/><g fill="#ffe0a5"><ellipse cx="23" cy="30" rx="2" ry="3"/><ellipse cx="34" cy="36" rx="2" ry="3"/><ellipse cx="49" cy="29" rx="2" ry="3"/><ellipse cx="42" cy="45" rx="2" ry="3"/></g></svg></template><main class="egg">
 <header>
 <div id="titleArea"><h1 id="petTitle"><span id="petTitleName">神秘的蛋</span><span id="petTitleSuffix" hidden>的花园</span></h1><button id="firstName" aria-label="给它取个名字" hidden>取名字</button></div>
 <button id="returnPet" hidden><span>退出试玩</span></button><button hidden id="coins"></button><button id="settings" aria-label="看提示">看提示</button></header>
-<div id="winter"><button id="hourBtn">白天</button><button id="bed">暖窝</button><button id="wash">洗澡</button><button id="winterShop">冬物</button><button id="trip">旅行</button></div><dialog id="sheet"></dialog><div id="postbar"><button id="inbox">邮箱</button><button id="collection">旅行收藏</button><button id="fitDemo">围巾试戴</button></div><div id="eventRail"><p id="recap" role="status" hidden></p></div>
+<div id="winter"><button id="hourBtn">白天</button><button id="bed">暖窝</button><button id="wash">洗澡</button><button id="winterShop">冬物</button><button id="trip">旅行</button></div><dialog id="sheet"></dialog><div id="postbar"><button id="inbox">邮箱</button><button id="collection">旅行收藏</button><button id="fitDemo">围巾试戴</button><button id="adultDemo">成年预览</button></div><div id="eventRail"><p id="recap" role="status" hidden></p></div>
 <div id="gardenHome">
 <dialog id="birthCelebrate" class="softDialog" aria-labelledby="birthTitle"><h3 id="birthTitle">我出生啦！</h3><p>新生期</p><p>🐾 可以给它取名字、摸摸它、陪它玩、喂食和哄睡。</p><p>📖 到纪念册看看第一次见面。</p><button id="birthContinue">回花园</button></dialog><dialog id="growthDialog"><strong id="growthMessage"></strong><p id="growthUnlock"></p><canvas id="growthScene" width="440" height="390" aria-label="成长演出"></canvas><button id="growthConfirm">继续</button></dialog>
 <div id="incubate"><div id="incubateTime"><span id="remain"></span><strong id="hatchTime" hidden></strong></div><meter id="growth" min="0" max="1" aria-label="孵化进度"></meter><small id="saved" hidden>已提前 <strong id="savedTime"></strong></small></div>
 <div class="meters"><div><span id="foodLabel">饱腹</span><meter id="food" aria-label="饱腹" min="0" max="100"></meter></div><div><span id="moodValueLabel">心情</span><meter id="moodValue" aria-label="心情" min="0" max="100"></meter></div><div><span id="energyLabel">精神</span><meter id="energy" aria-label="精神" min="0" max="100"></meter></div><div><span id="cleanLabel">清洁</span><meter id="clean" aria-label="清洁" min="0" max="100"></meter><button id="bathOpen">洗澡</button></div></div>
-<section id="growthArea"><div id="growthProgress"><strong id="growthStage"></strong><span id="growthRemaining"><span id="growthLabel"></span><strong id="growthTime" hidden></strong></span><span class="growthBar" aria-hidden="true"><i id="naturalBar"></i><i id="bonusBar"></i></span></div>
+<div id="adultLabel">成年 · 美术样板</div><section id="growthArea"><div id="growthProgress"><strong id="growthStage"></strong><span id="growthRemaining"><span id="growthLabel"></span><strong id="growthTime" hidden></strong></span><span class="growthBar" aria-hidden="true"><i id="naturalBar"></i><i id="bonusBar"></i></span></div>
 <div id="growthOffer" hidden><button id="growNow"></button><button id="growLater" hidden>稍后</button></div></section>
 <div id="gardenActivity" hidden><button id="studyStatus"></button><button id="pauseActivity"></button></div>
 <section id="garden" aria-label="神秘的蛋">

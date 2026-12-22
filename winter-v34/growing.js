@@ -20,7 +20,8 @@ export function babyPose(pose,m){
 let shapes={newborn:[0,0,0],young:[.045,.06,.04],middle:[.10,.10,.065],late:[.145,.15,.09]};
 export function configureStages(config){shapes=Object.fromEntries(Object.entries(config).map(([id,s])=>[id,[s.arms,s.feet,s.body]]))}
 export function stagePose(pose, stage, next=stage, fraction=0){
- const a=shapes[stage]||shapes.newborn,b=shapes[next]||a;
+ const a=stage==='adultArt'?[.29,.24,.17]:shapes[stage]||shapes.newborn;
+ const b=shapes[next]||a;
  const [arms,feet,body]=a.map((v,i)=>v+(b[i]-v)*fraction);
  if(!arms)return pose;
  const out={...pose};

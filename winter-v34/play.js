@@ -15,10 +15,10 @@ import {shopUI} from './shop.js?v=16.1';
 import {art} from './toy-art.js?v=16.1';
 import {pauseActivity} from './activity.js';
 import {drawQuilt,quiltTravel} from './quilt.js?v=16.1';
-import {drawWear,drawSleepWear} from './wear.js?v=16.1';
+import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34b';
 import {bindTrialTools} from './trial-tools.js?v=16.1';
 import {bindTrialPanel} from './trial-panel.js';
-import {babyPose,stagePose,configureStages} from './growing.js?v=13';
+import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34b';
 import {maturity,finishStage,gift,progress,stages,H,monthDuration,birth,tend,realDays,awardGrowth,boostStatus,growthCooldownUntil,shortTime} from './stages.js?v=16.1';
 import {hatchFrame,shell,shellText} from './shell.js?v=16.1';
 import {foods,ids,lightAt} from './menu.js?v=11';
@@ -1358,7 +1358,7 @@ function draw(dt){
  const floor=eggStage?height*.88:Math.max(10,height-12-(trialAnimation?.playing()?0:pet.down)*18);
  // Keep the artwork on a common ground line. Reserve room for hats, toys
  // and full-body poses inside the canvas independently of the message row.
- const size=life.stage==='newborn'?.78+.06*m:stageSize[life.stage];
+ const size=adultView?1.055:life.stage==='newborn'?.78+.06*m:stageSize[life.stage];
  scale=eggStage?Math.min(width/1000,height/1165):Math.min(width/1450,(floor-6)/1100)*size;
  x0=width/2-654*scale;y0=floor-1058*scale;
  if(eggStage)y0=floor-1030*scale;
@@ -1380,7 +1380,15 @@ function draw(dt){
  const lampTarget=Number(life.lampOn!==false);
  lampBlend=reducedMotion.matches?lampTarget:
   lampBlend+(lampTarget-lampBlend)*(1-Math.exp(-dt/130));
- let pose=stagePose(babyPose(pet.advance(dt),m),life.stage);
+ let pose=stagePose(babyPose(pet.advance(dt),m),adultView?'adultArt':life.stage);
+ if(adultView){
+  const beat=Math.sin(pet.time/850);
+  pose.tail.rotation+=beat*6;
+  pose.head.tilt+=beat*1.6;
+  for(const side of ['leftEye','rightEye']){
+   pose[side].scaleX=pose[side].scaleY=.9;
+  }
+ }
  quiltPath=null;
  const target=quiltGesture?.value??(pet.state==='sleeping'&&covered()?0:1);
  quiltOpen=quiltGesture||reducedMotion.matches?target:
@@ -1872,6 +1880,14 @@ $('hourBtn').onclick=()=>{
  life.scene=({day:'dusk',dusk:'night',night:'day'})[life.scene]
  $('hourBtn').textContent=({day:'白天',dusk:'黄昏',night:'夜晚'})[life.scene];light()
 }
+let adultView=false
+function toggleAdult(enabled){
+ adultView=enabled
+ main.classList.toggle('adultArt',enabled)
+ $('adultDemo').textContent=enabled?'切回幼年':'成年预览'
+ if(enabled&&life.sleeping)restDemo(false)
+}
+$('adultDemo').onclick=()=>toggleAdult(!adultView)
 const sheet=$('sheet')
 function page(title,body,actions){
  sheet.innerHTML='<h2>'+title+'</h2>'+body
@@ -2075,11 +2091,13 @@ $('inbox').onclick=mail
 $('collection').onclick=$('album').onclick=albumView
 $('fitDemo').onclick=()=>page('针织围巾','<p>选好阶段后，轻摸头顶或轻点身体。</p>',
  ['late','young'].flatMap(stage=>['待机','互动'].map((label,i)=>[stages[stage].name+' · '+label,()=>{
- closeSheet();shiftTrialStage(life,stage);Object.assign(life.shop.slots,{neckwear:'scarf',headwear:'hat'})
+ closeSheet();toggleAdult(false);shiftTrialStage(life,stage);Object.assign(life.shop.slots,{neckwear:'scarf',headwear:'hat'})
  restDemo(false);if(i)pet.perform('joy','好暖和呀')
  }])))
 window.openSample=()=>{
  updateDot()
+ if(location.hash==='#adult')toggleAdult(true)
+ if(location.hash==='#cards')drafts()
  if(location.hash==='#bath')$('wash').click()
  if(location.hash==='#travel')destinations()
  if(location.hash==='#scarf')$('fitDemo').click()
@@ -2103,16 +2121,25 @@ function souvenir(i){
 function showPlace(i,back){
  const [name,item,color,land]=places[i]
  const card=i===0?mountain:`<svg viewBox="0 0 360 260"><rect width="360" height="260" fill="#d6ebea"/><circle cx="265" cy="54" r="37" fill="#fff0ba"/><path d="M0 170Q70 70 176 135T360 110V260H0Z" fill="${color}" opacity=".45"/><path d="M0 205Q160 164 360 202V260H0Z" fill="${color}"/><g transform="translate(156 32) scale(1.94)">${land}</g></svg>`
- page(name,'<div class="photo">'+card+portrait+'</div><div class="bag">'+souvenir(i)+item+'</div>',
+ page(name+(i?' · 初稿':''),'<div class="photo">'+card+portrait+'</div><div class="bag">'+souvenir(i)+item+'</div>',
  [['返回',back],...(i?[['摆进暖窝',()=>place(i)]]:[[travel.claimed?'去背包':'查看来信',travel.claimed?backpack:letter]])])
  animateTrip('joy',true)
 }
 function sketches(){
  page('海外构图小样',['日本','美国','英国','法国'].map((name,i)=>`<div class="gift">${name} · 地点待定<svg viewBox="0 0 300 140"><rect width="300" height="140" fill="#d4e6e1"/><circle cx="${55+i*58}" cy="38" r="24" fill="#fff4ce"/><path d="M0 110L${60+i*45} 38L300 115V140H0Z" fill="#8baca8"/><ellipse cx="${i%2?230:60}" cy="94" rx="39" ry="42" fill="#fff8dc"/><text x="${i%2?206:36}" y="100">小诺位</text></svg></div>`).join(''),[['返回收藏',albumView]])
 }
+function drafts(){
+ page('明信片预览','<p>国内景点 · 八张美术初稿</p>',[
+  ...places.slice(1).map(([name,item],i)=>[name+' · '+item,()=>showPlace(i+1,drafts)]),
+  ['返回旅行收藏',albumView],['回花园',closeSheet]])
+ places.slice(1).forEach((_,i)=>sheet.querySelectorAll('button')[i].insertAdjacentHTML('afterbegin',souvenir(i+1)))
+}
 function albumView(){
- page('旅行收藏','<p>已到访 · 示例相册</p>',[...places.map(([name,item],i)=>[name+' · '+item,()=>showPlace(i,albumView)]),['海外构图小样',sketches],['我的背包',backpack],['回花园',closeSheet]])
- places.forEach((_,i)=>sheet.querySelectorAll('button')[i].insertAdjacentHTML('afterbegin',souvenir(i)))
+ page('旅行收藏','<p>已到访 · 示例相册</p>',[
+  ['明信片预览 · 试玩专用',drafts],
+  ['青城山 · 竹编铃铛',()=>showPlace(0,albumView)],
+  ['海外构图小样',sketches],['我的背包',backpack],['回花园',closeSheet]])
+ sheet.querySelectorAll('button')[1].insertAdjacentHTML('afterbegin',icon)
 }
 }
 

@@ -1,0 +1,265 @@
+/* Scoped to the temporary trial dialog and floating dock. */
+#panel.trialPanel[open]{
+  position:fixed;
+  top:auto;right:0;left:0;
+  bottom:calc(var(--dock-h, 50px) + 7px);
+  display:flex;
+  flex-direction:column;
+  width:calc(100% - 16px)!important;
+  max-width:480px;
+  max-height:51vh;
+  max-height:min(calc(var(--app-height, 100vh) * .51), 440px);
+  margin:0 auto;
+  padding:8px!important;
+  overflow:hidden!important;
+  z-index:11;
+  border:1px solid #b6c79e;
+  border-radius:18px;
+  background:#fff9eb;
+  box-shadow:0 14px 34px #29493935;
+}
+body:not(.lifeNav) #panel.trialPanel[open]{
+  bottom:9px;
+  bottom:max(9px, env(safe-area-inset-bottom));
+}
+#panel.trialPanel[data-trial-mode=compact]{max-height:31vh;max-height:min(calc(var(--app-height, 100vh) * .31), 250px)}
+#debug{
+  display:flex;
+  min-height:0;
+  flex:1;
+  flex-direction:column;
+}
+#panel .trialHeading{
+  display:grid;
+  flex:none;
+  grid-template-columns:minmax(0,1fr) max-content max-content;
+  grid-template-rows:auto auto;
+  column-gap:5px;
+  align-items:center;
+  background:transparent;
+  padding:0;
+  min-height:0;
+}
+#panel .trialHeading h3{
+  margin:0 0 0 3px;
+  font-size:17px;
+  font-weight:740;
+  grid-area:1 / 1;
+}
+#trialSummary{
+  grid-area:2 / 1 / 2 / 4;
+  min-width:0;
+  color:#536347;
+  font-size:13px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  margin:2px 3px;
+}
+#trialMode,#panel #close{
+  grid-row:1;
+  min-height:40px;
+  margin:0;
+  padding:3px 9px;
+  background:#e9eed8;
+  color:#36513d;
+  font-size:14px;
+  border:1px solid #c2cfab;
+  border-radius:11px;
+}
+#trialMode{grid-column:2}
+#panel #close{grid-column:3}
+#panel #trialTabs{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px;
+  flex:none;
+  margin:5px 0 7px;
+}
+#panel #trialTabs button{
+  min-height:39px;
+  font-size:clamp(11px,3.55vw,15px);
+  line-height:1.12;
+  padding:3px 2px;
+}
+#trialQuickNav{display:none}
+#panel[data-trial-mode=compact] #trialTabs,
+#panel[data-trial-mode=compact] #trialSummary{display:none}
+#panel[data-trial-mode=compact] #trialQuickNav{
+  flex:none;
+  margin:4px 0;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#516348;
+  font-size:13px;
+}
+#trialQuickNav select{
+  min-width:0;
+  flex:1;
+  width:auto;
+  min-height:36px;
+  padding:2px 8px;
+  background:#fbf4e0;
+  border:1px solid #b9c7a3;
+  border-radius:9px;
+  color:#344f3c;
+  font:inherit;
+}
+#trialScroller{
+  min-height:0;
+  flex:1 1 auto;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:3px 3px 6px 1px;
+  border-top:1px solid #e1e6cf;
+}
+.trialCategory .trialExtension:not(:empty){display:grid;gap:7px;margin-block:7px}
+.trialGrowthMore{padding:4px 0}
+.trialGrowthMore summary{
+  color:#375744;
+  cursor:pointer;
+  display:list-item;
+  padding:8px 4px;
+  font-size:15px;
+}
+#trialScroller :is(select,input,button){max-width:100%}
+#trialScroller :is(button,select,input[type=number],input[type=datetime-local]){min-height:40px}
+#trialScroller :is(select,input[type=number],input[type=datetime-local]){min-width:0}
+#panel #note:not(:empty){
+  margin:4px 0 0;
+  padding:4px 6px;
+  border-radius:8px;
+  background:#eaf0dc;
+  color:#375744;
+  font-size:13px;
+}
+#trialDock[hidden],#trialDockActions[hidden],#trialDockFeedback[hidden]{display:none!important}
+#trialDock{
+  position:fixed;
+  right:max(7px,env(safe-area-inset-right));
+  bottom:calc(max(7px, env(safe-area-inset-bottom)) + 69px);
+  max-width:calc(100% - 14px);
+  z-index:9;
+  text-align:right;
+  pointer-events:none;
+}
+.lifeNav #trialDock{bottom:calc(var(--dock-h) + 69px)}
+#trialDock .trialDockRow{
+  display:flex;
+  gap:4px;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+#trialDockActions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  justify-content:flex-end;
+  align-items:center;
+  pointer-events:auto;
+}
+#trialDock button{
+  min-height:39px;
+  margin:0;
+  padding:3px 8px;
+  color:#2d4c38;
+  background:#fcf5e3;
+  border:1px solid #aabd99;
+  border-radius:11px;
+  font-size:13px;
+  line-height:1.1;
+  box-shadow:0 2px 8px #25442f24;
+  pointer-events:auto;
+}
+#trialDockFeedback{
+  display:table;
+  max-width:min(82vw, 350px);
+  padding:4px 8px;
+  margin:0 0 4px auto;
+  border-radius:9px;
+  border:1px solid #c9d5b4;
+  background:#fdf7e8;
+  color:#32513d;
+  font-size:13px;
+  line-height:1.25;
+}
+body[data-trial-playing] main.trial,
+body[data-trial-playing] #dock,
+body[data-trial-observing] main.trial,
+body[data-trial-observing] #dock{pointer-events:none}
+body[data-trial-observing] main.trial :is(.meters,.controls,#gardenMessages,#incubate,#growthArea,#gardenActivity,#eventRail,#saveWarning,#pocket,#pin),
+body[data-trial-observing] #dock{visibility:hidden}
+body:has(#bathScene:not([hidden])):not([data-trial-playing]) #trialDock{visibility:hidden}
+@media(max-height:500px){
+  #panel.trialPanel[open]{max-height:68vh;max-height:min(calc(var(--app-height, 100vh) * .68),440px)}
+  #panel.trialPanel[data-trial-mode=compact]{max-height:45vh;max-height:min(calc(var(--app-height, 100vh) * .45),250px)}
+  #trialDock,.lifeNav #trialDock{bottom:calc(var(--dock-h,50px) + 52px)}
+}
+
+/* The extension modules add their own controls to these containers. */
+#trialScroller .trialExtension fieldset{
+  min-width:0;
+  margin:0;
+  padding:5px;
+  border:1px solid #e0e6cf;
+  border-radius:9px;
+}
+#trialScroller .trialExtension :is(button,select){
+  color:#375744;
+  border:1px solid #c3d1aa;
+  border-radius:10px;
+  background:#e9eed9;
+  padding:3px 6px;
+  font-size:14px;
+}
+#trialAnimationExtra :is(.trialAnimRow,.trialAnimBar),#trialDockActions .trialAnimBar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px;
+}
+#trialAnimationExtra .trialAnimPick{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%, 128px),1fr));
+  gap:5px;
+}
+#trialAnimationExtra .trialAnimPick select{width:100%}
+#trialDockActions :is(.trialAnimBar,.trialAnimRow) output{
+  overflow:hidden;
+  max-width:30vw;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+#trialScroller .trialToolRow{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px;
+}
+#trialScroller .trialToolRow label{min-width:0}
+#trialScroller .trialToolStatus{
+  min-width:0;
+  margin:3px 0;
+  color:#536347;
+  font-size:13px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#trialScroller .trialFileText{
+  display:block;
+  width:100%;
+  min-height:65px;
+  max-height:150px;
+  resize:vertical;
+  padding:4px;
+  font:inherit;
+  font-size:13px;
+  background:#fcf6e7;
+  border:1px solid #bdc9a9;
+  border-radius:8px;
+}
+

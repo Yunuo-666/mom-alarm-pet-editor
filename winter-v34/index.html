@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#e1f2ea"><link rel="icon" href="data:,">
+<title>花园 · 与诺的闹钟</title>
+<link rel="stylesheet" href="play.css?v=16.1"><link rel="stylesheet" href="trial-panel.css"><script src="knit.js"></script><script src="android-compat.js"></script><script type="module" src="play.js?v=16.1"></script>
+<link rel="stylesheet" href="winter.css"></head>
+<body>
+<template id="fruit"><svg viewBox="0 0 72 64" aria-hidden="true"><path fill="#f57666" stroke="#bc5041" stroke-width="2.5" d="M37 58C23 59 5 33 13 21Q21 7 39 14Q52 9 60 24Q65 40 43 57Z"/><path fill="#88b855" stroke="#548542" stroke-linejoin="round" stroke-width="2" d="M34 13Q28 2 21 9L29 16L18 21Q27 24 35 19L39 28L43 18L55 19L46 12L49 5Q43 3 38 12Z"/><g fill="#ffe0a5"><ellipse cx="23" cy="30" rx="2" ry="3"/><ellipse cx="34" cy="36" rx="2" ry="3"/><ellipse cx="49" cy="29" rx="2" ry="3"/><ellipse cx="42" cy="45" rx="2" ry="3"/></g></svg></template><main class="egg">
+<header>
+<div id="titleArea"><h1 id="petTitle"><span id="petTitleName">神秘的蛋</span><span id="petTitleSuffix" hidden>的花园</span></h1><button id="firstName" aria-label="给它取个名字" hidden>取名字</button></div>
+<button id="returnPet" hidden><span>退出试玩</span></button><button hidden id="coins"></button><button id="settings" aria-label="看提示">看提示</button></header>
+<div id="winter"><button id="hourBtn">白天</button><button id="bed">暖窝</button><button id="wash">洗澡</button><button id="winterShop">冬物</button><button id="trip">旅行</button></div><dialog id="sheet"></dialog><div id="eventRail"><p id="recap" role="status" hidden></p></div>
+<div id="gardenHome">
+<dialog id="birthCelebrate" class="softDialog" aria-labelledby="birthTitle"><h3 id="birthTitle">我出生啦！</h3><p>新生期</p><p>🐾 可以给它取名字、摸摸它、陪它玩、喂食和哄睡。</p><p>📖 到纪念册看看第一次见面。</p><button id="birthContinue">回花园</button></dialog><dialog id="growthDialog"><strong id="growthMessage"></strong><p id="growthUnlock"></p><canvas id="growthScene" width="440" height="390" aria-label="成长演出"></canvas><button id="growthConfirm">继续</button></dialog>
+<div id="incubate"><div id="incubateTime"><span id="remain"></span><strong id="hatchTime" hidden></strong></div><meter id="growth" min="0" max="1" aria-label="孵化进度"></meter><small id="saved" hidden>已提前 <strong id="savedTime"></strong></small></div>
+<div class="meters"><div><span id="foodLabel">饱腹</span><meter id="food" aria-label="饱腹" min="0" max="100"></meter></div><div><span id="moodValueLabel">心情</span><meter id="moodValue" aria-label="心情" min="0" max="100"></meter></div><div><span id="energyLabel">精神</span><meter id="energy" aria-label="精神" min="0" max="100"></meter></div><div><span id="cleanLabel">清洁</span><meter id="clean" aria-label="清洁" min="0" max="100"></meter><button id="bathOpen">洗澡</button></div></div>
+<section id="growthArea"><div id="growthProgress"><strong id="growthStage"></strong><span id="growthRemaining"><span id="growthLabel"></span><strong id="growthTime" hidden></strong></span><span class="growthBar" aria-hidden="true"><i id="naturalBar"></i><i id="bonusBar"></i></span></div>
+<div id="growthOffer" hidden><button id="growNow"></button><button id="growLater" hidden>稍后</button></div></section>
+<div id="gardenActivity" hidden><button id="studyStatus"></button><button id="pauseActivity"></button></div>
+<section id="garden" aria-label="神秘的蛋">
+<div id="ridge"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 470" preserveAspectRatio="none" width="100%" height="100%">
+<defs>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".67" stop-color="#f4faf7" stop-opacity=".82"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<g id="fir"><path fill="#608e89" d="M0 0l-10 25 5-2-11 22 10-3-17 25q22 8 46 0L6 42l10 3L5 23l5 2Z"/><path fill="#daeddf" d="M0 0l-10 25 10-6 10 6ZM-5 24l-11 21 17-9 15 9-6-12-11-4Z"/></g>
+</defs>
+<circle cx="326" cy="68" r="35" fill="#fff4cc"/><circle cx="326" cy="68" r="47" fill="#fff9cd" opacity=".24"/>
+<path fill="#94afc6" d="M0 180L56 96Q70 82 92 112L154 174 233 87Q245 71 264 98L367 203 430 118V400H0Z"/>
+<path fill="#e6f1f4" d="M32 132L56 96Q70 82 92 112L109 131 80 117 73 129 59 112ZM191 133L233 87Q245 71 264 98L300 145 254 115 245 126 229 111Z"/>
+<path fill="#7195a9" d="M0 154Q55 127 148 214Q172 236 275 164T430 188V400H0Z"/>
+<path fill="url(#mist)" d="M0 100H430V340H0Z"/>
+<g opacity=".66"><use href="#fir" x="55" y="215"/><use href="#fir" x="91" y="235"/><use href="#fir" x="364" y="220"/></g>
+<path fill="#8cb3a7" d="M0 248Q134 330 430 238V470H0Z"/>
+<use href="#fir" transform="translate(9 151) scale(2.2)"/><use href="#fir" transform="translate(408 188) scale(1.8)"/>
+<path fill="url(#mist)" d="M0 204H430V340H0Z"/>
+</svg>
+</div><svg class="sky" viewBox="0 0 430 470" preserveAspectRatio="none" aria-hidden="true">
+<g fill="#fffef6" opacity=".88"><path d="M-10 66Q5 30 33 50Q54 20 81 63Q105 63 106 84H-10Z"/><path d="M313 122Q315 101 340 104C345 66 389 60 406 97Q437 92 446 122Z"/></g>
+<path d="M0 324Q65 245 169 327T430 297V470H0Z" fill="#c8e3b2"/>
+<path d="M0 336Q80 394 248 327T430 304V470H0Z" fill="#b7d99f"/>
+<path d="M0 366Q220 305 430 365V470H0Z" fill="#dfedb4"/>
+<path d="M0 414Q135 455 276 423T430 405V470H0Z" fill="#cedfa0"/>
+<g fill="none" stroke="#96bb75" stroke-width="3" stroke-linecap="round"><path d="M27 383l-6-7m8 5 3-10m2 10 6-4M389 400l-7-5m9 4 1-9m4 8 6-5M360 352l-5-6m9 6 5-9M93 422l-4-5m9 5 3-7"/></g>
+</svg>
+<svg class="plants" viewBox="0 0 430 160" aria-hidden="true">
+<defs>
+<g id="flower" fill="#fffdf1"><circle cy="-6" r="5"/><circle cx="-6" cy="-1" r="5"/><circle cx="6" cy="-1" r="5"/><circle cx="4" cy="6" r="5"/><circle cx="-4" cy="6" r="5"/><circle r="4" fill="#edb345"/></g>
+<g id="bush"><path d="M-15 125C-23 24 24 35 19 100C39 22 73 82 40 112C105 71 102 137 55 145H0Z" fill="#94bf79"/><path d="M-20 145Q-8 39 16 118Q59 77 43 132Q94 104 91 163H-20Z" fill="#77a86c"/></g></defs>
+<use href="#bush"/><use href="#bush" transform="translate(430,5) scale(-1 1)"/>
+<g stroke="#7dab61" stroke-width="3" fill="none"><path d="M61 121Q60 95 54 86M381 120Q378 96 391 78"/></g>
+<use href="#flower" transform="translate(54 87) rotate(-18)"/><use href="#flower" transform="translate(391 78) rotate(15) scale(1.1)"/><use href="#flower" transform="translate(350 115) scale(.65)"/><use href="#flower" transform="translate(92 139) scale(.6)"/>
+</svg>
+<svg id="restRoom" viewBox="0 0 430 470" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<radialGradient id="fruitRed" cx="30%" cy="25%" r="80%"><stop stop-color="#ffab81"/><stop offset="1" stop-color="#ec5148"/></radialGradient>
+<linearGradient id="fruitGold" x2=".35" y2="1"><stop stop-color="#fff599"/><stop offset="1" stop-color="#ffc138"/></linearGradient>
+<linearGradient id="rootOrange" x2=".9" y2=".4"><stop stop-color="#ffcf64"/><stop offset="1" stop-color="#ff873d"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#b3a0c7"/><stop offset=".72" stop-color="#ffe2b7"/><stop offset=".73" stop-color="#edb487"/><stop offset="1" stop-color="#ffdbac"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#fff6bf"/><stop offset="1" stop-color="#fff6bf" stop-opacity="0"/></radialGradient>
+<pattern id="stripes" width="36" height="30" patternUnits="userSpaceOnUse"><rect width="13" height="30" fill="#fff8ed" opacity=".09"/></pattern>
+<path id="star" d="M0 -10L3 -3L10 0L3 3L0 10L-3 3L-10 0L-3 -3Z" fill="#fff5b6"/>
+</defs>
+<path fill="url(#wall)" d="M0 0H430V470H0Z"/><path fill="url(#stripes)" d="M0 0H430V332H0Z"/>
+<path d="M0 334H430" stroke="#fff2ce" stroke-width="12"/>
+<rect x="277" y="61" width="112" height="130" rx="47" fill="#686eaa" stroke="#fff2d9" stroke-width="10"/>
+<path fill="#ffedb4" d="M327 84A27 27 0 1 0 354 122Q320 124 327 84"/>
+<use href="#star" x="365" y="98"/><use href="#star" x="352" y="155"/>
+<circle cx="67" cy="117" r="117" fill="url(#glow)"/>
+<path fill="none" stroke="#94635f" stroke-width="3" d="M67 0V98M25 0V56M131 0V78"/>
+<use href="#star" transform="translate(25 56) scale(1.1)"/><use href="#star" transform="translate(131 78) scale(1.3)"/>
+<path d="M67 68L77 92L104 96L84 115L88 142L67 129L44 142L48 115L29 96L56 92Z" fill="#ffe98d" stroke="#e6a55e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M55 108q4 5 8 0m9 0q4 5 8 0" stroke="#ac7251" fill="none" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<div id="warm"></div><img id="nest" src="nest.svg" alt="">
+<svg id="butterfly" viewBox="0 0 66 56" aria-hidden="true">
+<g stroke="#bc7954" stroke-width="2.4" fill="#ffbd89"><path d="M32 30C-5 -24 -6 35 15 32C5 55 32 51 32 30M34 30C71 -24 72 35 51 32C61 55 34 51 34 30"/></g>
+<path d="M33 27Q30 12 24 12M33 27Q36 12 42 12M33 22V40" stroke="#895b43" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g fill="#fff6bc"><circle cx="15" cy="19" r="6"/><circle cx="51" cy="19" r="6"/></g></svg>
+<div id="gardenMessages">
+<button id="doctorOpen" hidden>去看医生</button><div id="bubble" role="status"><span id="mood">等我一下…</span></div>
+<p id="quiltGuide" hidden role="status"></p><span id="growthSpark" role="status" hidden></span>
+</div>
+<canvas id="pet" aria-label="轻触神秘的蛋"></canvas>
+
+<dialog id="carePreviewDialog"></dialog><div id="bathScene" hidden>
+ <div id="bathViewport"></div>
+ <div id="bathTools"><button id="bathCancel">退出洗澡</button></div>
+</div>
+<button id="pocket" hidden></button><div id="pin" hidden></div>
+<svg id="hand" hidden viewBox="0 0 80 80"><use href="#caress"/></svg><div id="spark" aria-hidden="true"></div>
+</section>
+<section class="controls">
+<p id="hint" hidden></p><p id="boostSummary" hidden><strong id="boostSummaryTitle"></strong><small>还可以继续陪它玩哦</small></p>
+<div class="buttons">
+<button data-action="pet" disabled>
+<svg viewBox="0 0 80 80" aria-hidden="true">
+<defs><linearGradient id="palm" x2=".2" y2="1"><stop stop-color="#ffefd2"/><stop offset="1" stop-color="#ffc186"/></linearGradient>
+<g id="caress"><path d="M68 28C59 26 55 15 46 14L31 12Q23 12 26 19L15 19C8 19 8 27 14 28C6 28 7 36 14 36L19 36Q15 43 24 44L39 44L32 49C26 55 33 60 39 56L53 50Q60 47 64 41L72 40" fill="url(#palm)" stroke="#ac6749" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 19L39 21M14 28L35 29M19 36L34 36M39 44Q45 40 49 41" fill="none" stroke="#cb8159" stroke-width="2.3" stroke-linecap="round"/></g></defs>
+<path fill="#dce989" stroke="#94a241" stroke-width="3" d="M7 65Q7 43 31 41Q60 38 65 65Q61 76 38 76T7 65"/>
+<path d="M18 61q4 7 9 0M40 61q4 7 9 0" stroke="#625625" stroke-width="3" fill="none" stroke-linecap="round"/>
+<use href="#caress" transform="translate(1 -4) rotate(-9 40 32)"/>
+<path fill="#ff7979" d="M9 17C-5 6 7 1 10 7C17 0 24 8 9 17"/></svg>
+<span>摸摸它<small>头顶来回滑也行</small></span></button>
+<button data-action="play" disabled>
+<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="17" cy="24" r="10" fill="#ffce92"/><path d="M16 6V2M4 13L1 9M6 35L2 39" stroke="#df8b44" stroke-width="4" stroke-linecap="round"/>
+<g transform="rotate(-36 40 43)" stroke-linecap="round" stroke-linejoin="round"><path d="M29 69Q21 62 17 47C14 37 21 33 27 43L30 46V15C30 5 42 5 42 15V36C43 27 53 29 53 36V39C55 31 63 35 63 41V44C67 39 73 44 71 51Q69 61 61 69L60 73H30Z" fill="url(#palm)" stroke="#ac6749" stroke-width="2.7"/><path d="M30 46Q38 49 38 57M42 35V43M53 38V46M63 43V49" stroke="#cb8159" stroke-width="2.4" fill="none"/></g></svg>
+<span>陪它玩<small>轻点身体也能互动</small></span></button>
+<button data-action="feed" disabled>
+<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M10 46C8 4 67 4 69 46" fill="none" stroke="#ac703e" stroke-width="6"/>
+<g transform="translate(-4 18) scale(.6)"><path fill="#f57666" stroke="#bc5041" stroke-width="2.5" d="M37 58C23 59 5 33 13 21Q21 7 39 14Q52 9 60 24Q65 40 43 57Z"/><path fill="#88b855" stroke="#548542" stroke-linejoin="round" stroke-width="2" d="M34 13Q28 2 21 9L29 16L18 21Q27 24 35 19L39 28L43 18L55 19L46 12L49 5Q43 3 38 12Z"/><g fill="#ffe0a5"><ellipse cx="23" cy="30" rx="2" ry="3"/><ellipse cx="34" cy="36" rx="2" ry="3"/><ellipse cx="49" cy="29" rx="2" ry="3"/><ellipse cx="42" cy="45" rx="2" ry="3"/></g></g>
+<g transform="rotate(10 45 27)" stroke-width="2"><rect x="32" y="14" width="20" height="37" rx="6" fill="#fffcf2" stroke="#6799aa"/><path d="M39 14Q41 2 45 14" fill="#ffe6bf" stroke="#be8048"/><rect x="30" y="13" width="24" height="7" rx="3" fill="#88cedb" stroke="#598799"/><path d="M42 36Q30 25 42 27Q54 25 42 36" fill="#f68776"/></g>
+<path d="M52 50Q44 24 57 25Q78 26 57 51" fill="#ffad41" stroke="#ce762e" stroke-width="2"/>
+<path d="M55 27Q42 9 59 20Q65 5 65 21Q82 19 62 28Z" fill="#9ac958" stroke="#698f39" stroke-width="2"/>
+<g stroke="#ae693d" stroke-width="2.6"><path d="M8 43H72L66 65Q65 70 57 70H23Q14 70 13 64Z" fill="#ffcb73"/><rect x="5" y="39" width="70" height="9" rx="4" fill="#ffdd9a"/><path d="M24 54l2 10m14-10v10m16-10-2 10" stroke-linecap="round"/></g></svg>
+<span>喂食<small>点开选好吃的</small></span></button>
+<button id="nap" disabled>
+<svg viewBox="0 0 72 72" aria-hidden="true"><g id="moon"><path fill="#ffda79" stroke="#bd843f" stroke-width="2.5" d="M41 7A29 29 0 1 0 65 48A30 30 0 0 1 41 7Z"/><path d="M19 39q6 8 11 0" fill="none" stroke="#855836" stroke-width="3" stroke-linecap="round"/><path fill="#9383ca" d="M51 8L54 17L63 20L54 23L51 32L48 23L39 20L48 17Z"/></g>
+<g id="sun"><path fill="none" stroke="#efa043" stroke-width="5" stroke-linecap="round" d="M36 3v6m0 54v6M3 36h6m54 0h6M13 13l5 5m36 36 5 5M13 59l5-5m36-36 5-5"/><circle cx="36" cy="36" r="21" fill="#ffdb74"/><path d="M29 37q7 10 14 0" stroke="#925a31" stroke-width="3" fill="none"/></g></svg>
+<span id="napLabel">去睡觉<small>让它休息一下</small></span></button>
+</div>
+<div id="nursery" class="buttons">
+<button data-tend="0"><svg viewBox="0 0 80 80"><use href="#caress" y="9"/></svg><span>摸摸蛋<small>左右摸一摸</small></span></button>
+
+<button data-tend="2"><svg viewBox="0 0 80 80"><g stroke="#74964f" fill="#fff8de" stroke-width="3" transform="rotate(-15 38 40)"><path d="M16 47C14 24 29 9 39 9S63 26 62 47Q61 67 39 67T16 47"/><g fill="#bcd97f" stroke="none"><circle cx="33" cy="28" r="7"/><circle cx="49" cy="46" r="9"/></g></g><path d="M11 22Q4 31 6 42M66 21Q76 31 73 45M16 68Q42 80 64 65" stroke="#c98e56" stroke-width="4" fill="none" stroke-linecap="round"/></svg><span>摇摇蛋<small>轻轻晃一晃</small></span></button>
+<button data-tend="3"><svg viewBox="0 0 80 80"><g transform="rotate(-12 40 40)" stroke="#bf785a" stroke-width="3"><rect x="10" y="17" width="60" height="48" rx="11" fill="#ffb595"/><rect x="10" y="15" width="60" height="17" rx="6" fill="#ffebbf"/><path d="M40 55Q18 40 40 42Q62 40 40 55Z" fill="#fff0d0" stroke="none"/></g></svg><span id="quiltText">盖被子<small>暖暖小窝</small></span></button></div>
+<button id="meet">准备好破壳啦！</button>
+<div id="tray" hidden><div><b>轻点食物，或拖到嘴边</b><button id="closeTray" aria-label="收起喂食面板">收起</button></div><div id="choices"></div></div>
+<footer><span id="saveWarning" hidden role="alert">未能保存 · 请返回后重试</span><button id="diary" hidden>纪念册</button></footer>
+</section>
+</div>
+<section id="memoryPage" class="lifePage" hidden><div class="lifeHeading"><h2>成长纪念册</h2></div><div id="memory"></div></section>
+<section id="growthPage" class="lifePage" hidden><div class="lifeHeading"><button id="backGrowth">‹ 花园</button><h2>成长路线</h2></div><p id="growthDetail"></p><ol id="growthRoute"></ol><button id="growthRouteConfirm" hidden>一起长大</button></section>
+</main>
+<nav id="dock" aria-label="生活导航" hidden></nav>
+<dialog id="work" aria-labelledby="workTitle"><div class="bar"><button id="workHome" hidden>‹ 花园</button><strong id="workTitle">去打工</strong><button id="workToSchool">去上课</button><button id="workHelp">看提示</button></div><div class="workPage"><canvas id="workScene" width="720" height="420" aria-label="小恐龙的工作场景"></canvas><p id="workStatus">想做点什么呢？</p><p id="workHint" hidden>完成后领取工资，可以随时暂停或换一份工作。</p><div id="workProgress" hidden><progress id="workMeter"></progress><p id="workTime"></p></div><button id="pauseWork" class="lessonPrimary" hidden>暂停工作</button><div id="jobs"></div><article id="jobDetail" hidden><button id="jobListBack">‹ 换一份工作</button><h3 id="jobName"></h3><p id="jobDesc"></p><button id="beginWork" class="lessonPrimary">开始工作</button></article></div></dialog>
+<dialog id="school" aria-labelledby="schoolTitle">
+<div class="bar"><button id="schoolHome" hidden>‹ 花园</button><strong id="schoolTitle">去上课</strong><button id="schoolToWork">去打工</button><button id="schoolHelp">看提示</button></div>
+<div class="classroom"><canvas id="classScene" width="720" height="510" aria-label="小恐龙的学习场景"></canvas>
+<h2 id="schoolStatus"></h2>
+<div id="lessonProgress" hidden><progress id="lessonMeter"></progress><p id="lessonTime"></p></div>
+<button id="pauseLesson" class="lessonPrimary" hidden>暂停学习</button>
+<div id="schoolGuide"><p id="schoolHint" hidden></p><button id="dismissSchoolHint">知道啦</button></div>
+<div id="lessons"></div>
+<article id="lessonDetail" hidden><button id="lessonListBack">‹ 换一门课</button><h3 id="lessonName"></h3><p id="lessonDesc"></p><button class="lessonPrimary" id="beginLesson">开始学习</button><button class="lessonPrimary" id="lessonJob" hidden></button></article>
+</div></dialog>
+<dialog id="store"><div class="bar"><button id="homeward">‹ 花园</button><strong id="shopTitle"></strong><span id="cash"></span></div><div id="shelf"></div></dialog>
+<dialog id="bathShop" class="softDialog" aria-labelledby="bathTitle"><h3 id="bathTitle">选择洗澡用品</h3><p id="bathBalance"></p><div id="bathGoods"></div><div class="dialogActions"><button id="bathBack">返回花园</button><button id="bathManual">手动洗澡</button><button id="bathQuick" class="primary">快速洗澡</button></div></dialog>
+<dialog id="doctorDialog" class="softDialog" aria-labelledby="doctorTitle"><div id="doctorBear" aria-hidden="true"></div><h3 id="doctorTitle">熊医生</h3><strong id="diagnosis"></strong><p id="symptoms"></p><p id="doctorAdvice"></p><p id="recoveryTime" role="status"></p><div class="dialogActions"><button id="doctorBack">回花园</button><button id="freeCare">免费居家护理</button><button id="payCare" class="primary"></button></div></dialog>
+<dialog id="nameDialog" class="softDialog" aria-labelledby="nameTitle"><form id="nameForm"><h3 id="nameTitle">给小恐龙取名</h3><p id="nameCost"></p><label for="petName">名字</label><input id="petName" type="text" autocomplete="off" maxlength="96" enterkeyhint="done"><p id="nameError" role="status"></p><div class="dialogActions"><button type="button" id="nameCancel">取消</button><button class="primary" id="nameConfirm" type="submit">确认</button></div></form></dialog>
+<dialog id="confirmDialog" class="softDialog" aria-labelledby="confirmTitle"><form method="dialog"><h3 id="confirmTitle">请确认</h3><p id="confirmText"></p><div class="dialogActions"><button value="cancel" autofocus>取消</button><button class="primary" value="confirm">确认</button></div></form></dialog>
+<dialog id="panel" class="trialPanel" aria-labelledby="trialTitle">
+<span id="help" hidden></span><section id="files" hidden><h3>生活存档</h3>存档留在本机。卸载应用或清除应用数据会移除存档。<p id="identity"></p><button id="save" hidden>导出 JSON</button><button id="load" hidden>导入 JSON</button><input type="file" id="file" hidden accept=".json"></section>
+<section id="debug" hidden>
+<header class="trialHeading">
+<h3 id="trialTitle">试玩工具</h3>
+<p id="trialSummary"></p>
+<button type="button" id="trialMode" aria-pressed="false" aria-label="切换到紧凑面板">紧凑</button>
+<button type="button" id="close" aria-label="收起试玩工具">收起</button>
+</header>
+<nav id="trialTabs" aria-label="试玩工具分类"><button type="button" data-trial-tab="time" aria-controls="trialPage-time" aria-pressed="true">成长时间</button><button type="button" data-trial-tab="values" aria-controls="trialPage-values" aria-pressed="false">状态金币</button><button type="button" data-trial-tab="care" aria-controls="trialPage-care" aria-pressed="false">清洁医疗</button><button type="button" data-trial-tab="events" aria-controls="trialPage-events" aria-pressed="false">生活事件</button><button type="button" data-trial-tab="tasks" aria-controls="trialPage-tasks" aria-pressed="false">学习打工</button><button type="button" data-trial-tab="goods" aria-controls="trialPage-goods" aria-pressed="false">商品存档</button><button type="button" data-trial-tab="animation" aria-controls="trialPage-animation" aria-pressed="false">动画预览</button></nav>
+<label id="trialQuickNav">分类<select id="trialCategorySelect"><option value="time">成长时间</option><option value="values">状态金币</option><option value="care">清洁医疗</option><option value="events">生活事件</option><option value="tasks">学习打工</option><option value="goods">商品存档</option><option value="animation">动画预览</option></select></label>
+<div id="trialScroller" tabindex="0" aria-label="分类操作">
+<section id="trialPage-time" class="trialCategory" data-trial-page="time" aria-label="成长时间">
+<div class="trialActions"><button data-trial-skip="30">快进半小时</button><button data-trial-skip="1440">快进一天</button>
+<button id="trialMonth" hidden>快进到满月</button>
+<label class="trialCoinInput">剩余小时<input id="trialRemaining" type="number" min="0" max="72" step="0.5"></label><button id="trialSetRemaining">设置剩余时间</button><button id="trialHatch">孵化到可破壳</button><button id="trialEgg">返回待孵化</button>
+<button id="trialYounger">回退一阶段</button><button id="trialOlder">前进一阶段</button>
+<button id="trialSleep">切换睡眠</button></div>
+<details class="trialGrowthMore"><summary>成长进度与加速</summary><div class="trialActions"><label class="trialCoinInput">自然小时<input id="trialAge" type="number" min="0" max="72" step=".5" inputmode="decimal"></label><button id="trialSetAge">设置进度</button>
+<label class="trialCoinInput">加速小时<input id="trialBonus" type="number" min="0" max="24" step=".5" inputmode="decimal"></label><button id="trialSetBonus">设置加速</button>
+<button id="trialClearCooldown">清除加速冷却</button></div></details>
+<div id="trialTimeExtra" class="trialExtension" data-trial-tools-extra="time"></div>
+</section>
+<section id="trialPage-values" class="trialCategory" data-trial-page="values" aria-label="状态金币" hidden>
+<div class="trialActions"><label>饱腹<input id="trialFood" type="range" min="0" max="100"><output></output></label>
+<label>心情<input id="trialMood" type="range" min="0" max="100"><output></output></label>
+<label>精神<input id="trialEnergy" type="range" min="0" max="100"><output></output></label>
+<label class="trialCoinInput">金币<input id="trialCoins" type="number" min="0" max="999999" inputmode="numeric"></label><button id="trialSetCoins">设置金币</button></div>
+<div id="trialValuesExtra" class="trialExtension" data-trial-tools-extra="values"></div>
+</section>
+<section id="trialPage-care" class="trialCategory" data-trial-page="care" aria-label="清洁医疗" hidden>
+<div id="trialCareExtra" class="trialExtension" data-trial-tools-extra="care"></div>
+</section>
+<section id="trialPage-events" class="trialCategory" data-trial-page="events" aria-label="生活事件" hidden>
+<div id="trialEventsExtra" class="trialExtension" data-trial-tools-extra="events"></div>
+</section>
+<section id="trialPage-tasks" class="trialCategory" data-trial-page="tasks" aria-label="学习打工" hidden>
+<div class="trialActions"><button id="trialStudyProgress">学习快进 10 分钟</button><button id="trialStudyFinish">完成当前课程</button>
+<button id="trialWorkProgress">打工快进 10 分钟</button><button id="trialWorkFinish">完成当前工作</button></div>
+<div id="trialTasksExtra" class="trialExtension" data-trial-tools-extra="tasks"></div>
+</section>
+<section id="trialPage-goods" class="trialCategory" data-trial-page="goods" aria-label="商品存档" hidden>
+<div class="trialActions"><button id="trialGoods">体验全部商品</button><button id="trialReset">重置临时试玩</button><button id="trialExit">退出并恢复正常存档</button></div>
+<div id="trialGoodsExtra" class="trialExtension" data-trial-tools-extra="goods"></div>
+</section>
+<section id="trialPage-animation" class="trialCategory" data-trial-page="animation" aria-label="动画预览" hidden>
+<div id="trialAnimationExtra" class="trialExtension" data-trial-tools-extra="animation"></div>
+<button hidden id="carePreviewOpen">护理动画与状态组合</button>
+</section>
+</div>
+</section>
+<p id="note" role="status"></p></dialog>
+<aside id="trialDock" hidden aria-label="试玩快捷工具">
+<p id="trialDockFeedback" role="status" hidden></p>
+<div class="trialDockRow"><div id="trialDockActions" hidden aria-label="动画播放控制"></div><button type="button" id="trialReopen" aria-controls="panel" aria-expanded="false">试玩工具</button></div>
+</aside>
+</body></html>
+

@@ -1,0 +1,62 @@
+main[data-light=day]{background:linear-gradient(#c0ddee,#f7f4dd 60%)}
+#ridge,#warm{position:absolute;inset:0;pointer-events:none}
+#garden .sky>g:first-child{opacity:.52}
+#garden .sky>g:last-child{stroke:#f8fffb;filter:drop-shadow(0 3px #83aa75)}
+#garden .plants{filter:drop-shadow(0 -3px #efffff)}
+main[data-light=dusk] #ridge{filter:sepia(.3);opacity:.75}
+main[data-light=night] #ridge{filter:brightness(.63) saturate(.84)}
+#garden #restRoom{display:none}
+.rest #warm{background:radial-gradient(ellipse at 62% 70%,#ffe293cb,transparent 67%)}
+.rest.dim #warm{opacity:.26}
+#winter{display:flex;margin:3px 3%;gap:4px;flex:none}
+main.journal #winter{display:none}
+#winter button,#sheet button,#bathShop button{font-size:16px;font-weight:650;min-height:44px;border-radius:16px;background:#fffdf1;color:#325d50;padding:5px}
+#winter button{flex:1;box-shadow:0 2px 0 #567f8033}
+#winter #winterShop,#sheet .go,#bathShop .primary,#bathGoods button{background:#317560;color:white}
+#sheet,#bathShop{width:min(94vw,430px);max-width:96vw;border:0;border-radius:26px;padding:16px;color:#274e42;background:#fffaf0;max-height:92dvh;overflow:auto}
+#sheet::backdrop{background:#142d3970}
+#sheet h2,#bathShop h3{font-size:21px;margin:4px 0 12px}
+#sheet button{background:#e2eddf;width:100%;margin:4px 0}
+#bathGoods .bathOffer{padding:8px;background:white;border-radius:14px;border:2px solid transparent}
+#bathGoods .bathOffer:has(:checked){border-color:#418368;background:#edf7eb}
+#bathGoods label{gap:5px;text-align:left;min-height:54px}
+#bathGoods i{font:24px system-ui}
+#bathGoods input{appearance:none;width:22px;height:22px;margin:0;border-radius:50%;border:2px solid #589278;background:white}
+#bathGoods input:checked{background:#347859;box-shadow:inset 0 0 0 4px white}
+#bathGoods b,#bathGoods small{display:block;font-size:16px}
+#bathGoods small{font-size:14px}
+#bathGoods button{white-space:pre-line;min-width:68px;font-size:15px}
+#bathShop .dialogActions{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;background:#fffaf0}
+#bathShop #bathBack{grid-column:1/-1;grid-row:2}
+#bathShop #bathManual{background:#dceede}
+@media(max-width:360px){#bathShop{padding:9px}#bathGoods .bathOffer{padding:4px}#bathGoods i{font-size:19px}}
+#potato{position:absolute;bottom:8%;left:4%;width:23%;pointer-events:none;z-index:3}
+#potato g:last-child path{animation:steam 2.2s infinite ease-out}
+@keyframes steam{0%{opacity:0;transform:translateY(10px)}40%{opacity:.95}100%{opacity:0;transform:translate(6px,-18px)}}
+.voice{padding:26px;border-radius:22px;background:radial-gradient(ellipse at bottom,#fff 1%,transparent 25%) bottom/13px 46px repeat-x,linear-gradient(#fffdf8 70%,#d1e9ef 92%,white);box-shadow:0 6px 16px #364f6820}
+.voice b{font-size:42px}.voice strong{color:#406b7b}
+.photo{position:relative;border-radius:16px;overflow:hidden;background:#2d625e}
+.photo svg{display:block;width:100%}
+#visitor{position:absolute;width:62%;left:-1%;bottom:0}
+.call #visitor{width:95%;left:3%;bottom:-14%}
+.gift{padding:15px;background:#f5ead4;border-radius:14px;margin-bottom:16px}
+#awayNote{display:none}
+.away #awayNote{display:grid;gap:10px;text-align:center;position:absolute;top:34%;z-index:5;left:50%;transform:translateX(-50%);padding:16px;background:#fff9e8ef;border-radius:20px;white-space:nowrap}
+#readCard{background:#347859;color:white;border-radius:14px;padding:12px}
+.away :is(#pet,#gardenMessages,#nest,#potato,#bell,.controls,#warm){visibility:hidden!important}
+.away #winter button:not(#trip),.away #dock,.away #bathOpen{pointer-events:none;opacity:.45}
+#bell{position:absolute;top:0;left:6%;width:16%;color:#69452e;background:#fff5dacc;font-size:14px;text-align:center;border-radius:0 0 16px 16px;padding-bottom:6px;pointer-events:none}
+#garden:not(.rest) #bell{display:none}
+#sheet{font-size:17px;text-align:center}
+#sheet .scene{position:relative;border-radius:22px;background:radial-gradient(#fff8cc,#d6eadd);overflow:hidden}
+.scene #visitor{position:static;width:76%;display:block;margin:auto}
+.scene img{position:absolute;width:16%;bottom:10%;right:15%;transform:rotate(-12deg)}
+.bag{display:grid;justify-items:center;background:#fff1ce;border-radius:20px;padding:12px}
+.bag img{height:108px}
+#bell img{display:block;width:100%}
+.away #awayNote{top:8%;padding:12px;gap:5px;max-height:88%;overflow:auto}
+#awayNote button{background:#d6ebd8;border-radius:16px;min-height:44px;padding:5px 16px}
+#awayNote button:first-of-type{background:#317560;color:white}
+#awayNote span{font-variant-numeric:tabular-nums}
+.away .controls{display:none!important}
+#bathOpen{display:none!important}

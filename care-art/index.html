@@ -1,0 +1,31 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="../"><link rel=icon href="data:,"><title>与诺的闹钟 · 花园护理室</title>
+<script type=importmap>{"imports":{"./head.js?v=2":"./garden-mesh.js?v=6"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4e6;color:#38584a;font:15px system-ui}main{max-width:540px;margin:auto;background:#fffdf4;min-height:100dvh}section{height:min(54dvh,535px);background:linear-gradient(#b2e6ee,#fffce0 77%);position:relative;overflow:hidden}svg,canvas{position:absolute;inset:0;width:100%;height:100%}.plants{top:auto;height:32%}canvas{touch-action:none}header,nav,div{display:flex;gap:6px;align-items:center}header{position:relative;justify-content:space-between;padding:10px 15px;pointer-events:none}button,select{font:inherit;background:#f1f4e4;color:inherit;border:none;border-radius:14px;padding:9px 10px;min-height:40px;cursor:pointer}header button{pointer-events:auto;background:#ffffffe0}output{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);background:#fffef2ed;border-radius:22px;padding:6px 14px;white-space:nowrap;font-weight:600;pointer-events:none}
+article{padding:12px 14px 32px}nav,div{margin-bottom:9px}nav select,div>*{flex:1;min-width:0}#go,#manual{background:#31765e;color:white}#fast{background:#ffe3a7}input{accent-color:#337859}label{white-space:nowrap}small{color:#6d8071}.full section{height:100dvh}.full :is(article,output,b){display:none}.full header{justify-content:end}button:active{transform:scale(.96)}@media(max-width:375px){body{font-size:13px}article{padding:9px}button,select{padding:7px}}
+</style><main><section>
+<svg class="sky" viewBox="0 0 430 470" preserveAspectRatio="none" aria-hidden="true">
+<g fill="#fffef6" opacity=".88"><path d="M-10 66Q5 30 33 50Q54 20 81 63Q105 63 106 84H-10Z"/><path d="M313 122Q315 101 340 104C345 66 389 60 406 97Q437 92 446 122Z"/></g>
+<path d="M0 324Q65 245 169 327T430 297V470H0Z" fill="#c8e3b2"/>
+<path d="M0 336Q80 394 248 327T430 304V470H0Z" fill="#b7d99f"/>
+<path d="M0 366Q220 305 430 365V470H0Z" fill="#dfedb4"/>
+<path d="M0 414Q135 455 276 423T430 405V470H0Z" fill="#cedfa0"/>
+<g fill="none" stroke="#96bb75" stroke-width="3" stroke-linecap="round"><path d="M27 383l-6-7m8 5 3-10m2 10 6-4M389 400l-7-5m9 4 1-9m4 8 6-5M360 352l-5-6m9 6 5-9M93 422l-4-5m9 5 3-7"/></g>
+</svg>
+<svg class="plants" viewBox="0 0 430 160" aria-hidden="true">
+<defs>
+<g id="flower" fill="#fffdf1"><circle cy="-6" r="5"/><circle cx="-6" cy="-1" r="5"/><circle cx="6" cy="-1" r="5"/><circle cx="4" cy="6" r="5"/><circle cx="-4" cy="6" r="5"/><circle r="4" fill="#edb345"/></g>
+<g id="bush"><path d="M-15 125C-23 24 24 35 19 100C39 22 73 82 40 112C105 71 102 137 55 145H0Z" fill="#94bf79"/><path d="M-20 145Q-8 39 16 118Q59 77 43 132Q94 104 91 163H-20Z" fill="#77a86c"/></g></defs>
+<use href="#bush"/><use href="#bush" transform="translate(430,5) scale(-1 1)"/>
+<g stroke="#7dab61" stroke-width="3" fill="none"><path d="M61 121Q60 95 54 86M381 120Q378 96 391 78"/></g>
+<use href="#flower" transform="translate(54 87) rotate(-18)"/><use href="#flower" transform="translate(391 78) rotate(15) scale(1.1)"/><use href="#flower" transform="translate(350 115) scale(.65)"/><use href="#flower" transform="translate(92 139) scale(.6)"/>
+</svg>
+<canvas width="1100" height="1160"></canvas><header><b>与诺的闹钟　·　花园护理室</b><button id=hide>净屏</button></header><output>正在准备原画…</output></section>
+<article><nav><button id=prev>‹</button><select id=clip></select><button id=next>›</button><button id=go>播放</button></nav>
+<div><button id=manual>手动洗澡</button><button id=fast>快速洗澡</button><select id=soap></select></div>
+<div><select id=stage></select><select id=disease></select><select id=level></select></div>
+<nav><select id=dirt></select><input id=clean type=range min=0 max=100 value=16 style="width:37%"><span id=value></span></nav>
+<div><button id=pause>暂停</button><button id=stop>停止</button><select id=speed></select><label><input type=checkbox id=loop>循环</label></div>
+<nav><select id=wear></select><label><input type=checkbox id=low>低精神</label><label><input type=checkbox id=hungry>饥饿</label></nav>
+<small>选择动作即播放 · 手动洗澡时在身上来回滑动<br>V3.3.8　护理美术试玩 01　仅本页临时状态</small></article></main>
+<script type=module src="care-art/studio.js"></script></html>

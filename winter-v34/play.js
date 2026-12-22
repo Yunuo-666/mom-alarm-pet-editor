@@ -15,10 +15,10 @@ import {shopUI} from './shop.js?v=16.1';
 import {art} from './toy-art.js?v=16.1';
 import {pauseActivity} from './activity.js';
 import {drawQuilt,quiltTravel} from './quilt.js?v=16.1';
-import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34f';
+import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34g';
 import {bindTrialTools} from './trial-tools.js?v=16.1';
 import {bindTrialPanel} from './trial-panel.js';
-import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34f';
+import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34g';
 import {maturity,finishStage,gift,progress,stages,H,monthDuration,birth,tend,realDays,awardGrowth,boostStatus,growthCooldownUntil,shortTime} from './stages.js?v=16.1';
 import {hatchFrame,shell,shellText} from './shell.js?v=16.1';
 import {foods,ids,lightAt} from './menu.js?v=11';
@@ -27,7 +27,7 @@ import {rules,advance,care,parse,parseTrial} from './care.js?v=16.1';
 import {readAndroid,saveAndroid,migrateNative} from './android-save.js';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './garden-mesh.js?v=6';
-import {render} from './timeline2.js?v=2&art=34f';
+import {render} from './timeline2.js?v=2&art=34g';
 import {eligibleEvents} from './life-events.js';
 import {Pet,trialClipPose,napFold,wakeFold} from './behavior.js?v=16.1';
 import {bindTrialAnimation} from './trial-animation.js';
@@ -1885,11 +1885,13 @@ function toggleAdult(enabled){
  adultView=enabled
  main.classList.toggle('adultArt',enabled)
  $('adultDemo').textContent=enabled?'切回幼年':'成年预览'
+ if(enabled)shiftTrialStage(life,'late')
  if(enabled&&life.sleeping)restDemo(false)
 }
 $('adultDemo').onclick=()=>toggleAdult(!adultView)
 const sheet=$('sheet')
 function page(title,body,actions){
+ sheet.classList.remove("gridMenu")
  sheet.innerHTML='<h2>'+title+'</h2>'+body
  for(const [i,[name,action]] of actions.entries()){
   const button=document.createElement('button')
@@ -1897,6 +1899,7 @@ function page(title,body,actions){
   if(!i)button.className='go'
   sheet.append(button)
  }
+ if(title!=='试玩总览'){const home=document.createElement('button');home.textContent='试玩总览';home.onclick=()=>$('overview').onclick();sheet.append(home)}
  if(!sheet.open)sheet.showModal()
  sheet.scrollTop=0
 }
@@ -1961,18 +1964,22 @@ function animateTrip(id,still=false){
  }
  frame(start)
 }
-const travel={away:false,walk:false,read:false,claimed:false,missed:false,returning:false,packed:false}
+const travel={away:false,walk:false,read:false,claimed:false,missed:false,returning:false}
 const scene=(extra='')=>'<div class="scene">'+portrait+extra+'</div>'
+const overseas=['日本','美国','英国','法国']
+
+let route=0
+const target=()=>routes[route]+(route>=9?' · 未定稿':'')
 function destinations(){
  const unlocked=stages[life.stage].actions.includes('work')
- page('想去哪儿走走？',mountain+
- '<p>解锁打工即可散步、去四川省内旅行。</p><div class="gift">成年后开放 · 省外与海外</div>',
- [...(unlocked?[['青城山 · 四川',()=>askOut(false)],['散步 · 40 分钟',()=>askOut(true)]]:[]),
- ...(travel.packed?[['我的背包',backpack]]:[]),['返回花园',closeSheet]])
+ page('想去哪儿走走？','<p>解锁打工即可散步、去四川省内旅行。成年后开放省外与海外。</p>',
+ [...(unlocked||adultView?[['无名散步 · 40 分钟',()=>askOut(true)],
+ ...routes.slice(0,adultView?13:4).map((name,i)=>[name+(i>=9?' · 未定稿':''),()=>{route=i;askOut(false)}])]:[]),
+ ['我的背包',backpack],['返回花园',closeSheet]])
 }
 function askOut(walk){
  travel.walk=walk
- page('小诺想出门',scene()+'<p>'+(walk?'妈妈，我想出去散散步！':'妈妈，我想去青城山看看，可以吗？')+'</p>',
+ page('小诺想出门',scene()+'<p>'+(walk?'妈妈，我想出去散散步！':'妈妈，我想去'+target()+'看看，可以吗？')+'</p>',
  [['查看费用',fare],['再想想',destinations]])
  animateTrip('bounce')
 }
@@ -1987,7 +1994,7 @@ let clockTimer
 function countdown(seconds){
  clearInterval(clockTimer)
  const note=$('awayNote'),end=Date.now()+seconds*1000
- note.innerHTML='<b>'+(travel.returning?'小诺正在回家':travel.walk?'小诺去散步啦':'小诺在青城山')+'</b><span id="leftTime"></span>'
+ note.innerHTML='<b>'+(travel.returning?'小诺正在回家':travel.walk?'小诺去散步啦':'小诺在'+target()+'')+'</b><span id="leftTime"></span>'
  function add(label,fn){
   const b=document.createElement('button');b.textContent=label;b.onclick=fn;note.append(b)
  }
@@ -2014,18 +2021,18 @@ function recall(){
  animateTrip('droop')
 }
 function postcard(){
- page('青城山寄来的明信片','<div class="photo">'+mountain+portrait+'</div><p>山路绕了好几个弯。看，我在山门前拍了一张照片！</p>',
+ page(''+target()+'寄来的明信片','<div class="photo">'+landscape(route)+portrait+'</div><p>妈妈，这是我看到的风景！</p>',
  [['打开游戏邮箱',mail],['看看花园',closeSheet]])
  animateTrip('joy',true)
 }
 function incoming(){
- page('小诺的视频来电',scene()+'<p>模拟来电 · 青城山</p>',
+ page('小诺的视频来电',scene()+'<p>模拟来电 · '+target()+'</p>',
  [['接听',videoDemo],['预览未接',()=>{travel.missed=true;mail()}],['回花园',closeSheet]])
  animateTrip('gaze')
 }
 function videoDemo(){
  travel.missed=false
- page('小诺 · 模拟通话','<div class="photo call">'+mountain+portrait+'</div><p>妈妈，看我身后的山门！</p>',
+ page('小诺 · 模拟通话','<div class="photo call">'+landscape(route)+portrait+'</div><p>妈妈，看看我身后！</p>',
  [['结束通话',mail],['预览到家',arrive]])
  animateTrip('beg')
 }
@@ -2033,7 +2040,7 @@ function arrive(){
  clearInterval(clockTimer);main.classList.remove('away');$('trip').textContent='旅行'
  travel.away=false
  if(!travel.walk)updateDot()
- page('妈妈，我回来啦！',scene(travel.walk?'':icon),
+ page('妈妈，我回来啦！',scene(travel.walk||route>=9?'':souvenir(route)),
  travel.walk?[['回花园',closeSheet]]:[['打开邮箱',mail],['回花园',closeSheet]])
  animateTrip('joy')
 }
@@ -2044,7 +2051,7 @@ function updateDot(){
 }
 function mail(){
  page('我的邮箱','',[
- [(travel.read?'已读':'未读')+' · 小诺　青城山来信'+(travel.claimed?' · 已领取':''),letter],
+ [(travel.read?'已读':'未读')+' · 小诺　'+target()+'来信'+(travel.claimed?' · 已领取':''),letter],
  ['与诺的礼物 · 一封短信',()=>gift(false)],['与诺的礼物 · '+(received?'已领取':'可领取'),()=>gift(true)],
  ['旅行收藏',albumView], [travel.missed?'未接来电 · 模拟回拨':'预览小诺来电',incoming],['回花园',closeSheet]])
  for(const b of [...sheet.querySelectorAll('button')].slice(1,3))b.insertAdjacentHTML('afterbegin',envelope)
@@ -2054,15 +2061,19 @@ function gift(items){
  [...(items&&!received?[['领取全部',()=>{received=true;balanceDemo+=12;gift(true)}]]:[]),
  ...(items&&received?[['已领取 · 去背包',backpack]]:[]),['返回邮箱',mail]])
 }
+const packedItems=new Set()
 function letter(){
  travel.read=true;updateDot()
- page('小诺 · 青城山来信','<div class="photo mini">'+mountain+portrait+'</div><p>听见山里的风了吗？我带了一只竹编铃铛回来。</p><div class="bag">'+icon+'竹编铃铛</div>',
- [...(travel.claimed?[]:[['放大明信片',()=>showPlace(0,letter)]]),[travel.claimed?'已领取 · 去背包':'领取纪念品',()=>{
+ const item=places[route]?.[1]
+ page('小诺 · '+target()+'来信','<div class="photo mini">'+landscape(route)+portrait+'</div><p>妈妈，我把今天的风景寄给你啦。</p>'+
+ (item?'<div class="bag">'+souvenir(route)+item+'</div>':''),[
+ ['放大明信片',()=>showPlace(route,letter)],
+ ...(item?[[travel.claimed?'已领取 · 去背包':'领取纪念品',()=>{
  if(travel.claimed)return backpack()
- travel.claimed=travel.packed=true;letter()
- }],['旅行收藏',albumView],['返回邮箱',mail]])
+ packedItems.add(route);travel.claimed=true;letter()
+ }]]:[]),['旅行收藏',albumView],['返回邮箱',mail]])
  animateTrip('joy',true)
- sheet.querySelector('.mini').onclick=()=>showPlace(0,letter)
+ sheet.querySelector('.mini').onclick=()=>showPlace(route,letter)
 }
 function place(index){
  if(travel.away){clearInterval(clockTimer);travel.away=false;main.classList.remove('away');$('trip').textContent='旅行'}
@@ -2072,11 +2083,11 @@ function place(index){
 }
 function backpack(){
  page('我的背包','',[
- ...(travel.claimed?[['竹编铃铛 · 摆进暖窝',()=>place(0)]]:[]),
+ ...[...packedItems].map(i=>[places[i][1]+' · 摆进暖窝',()=>place(i)]),['示例背包 · 全部纪念品',sampleBag],
  ...(received?[['烤红薯 · 摆到花园',()=>{potato.hidden=false;closeSheet()}]]:[]),
  ...($('bell')?[['收回纪念品',()=>{$('bell').remove();backpack()}]]:[]),
  ['旅行收藏',albumView],['返回邮箱',mail],['回花园',closeSheet]])
- if(travel.claimed)sheet.querySelector('button').insertAdjacentHTML('afterbegin',icon)
+
 }
 function fare(){
  const cost=travel.walk?0:28,amount=low?3:balanceDemo
@@ -2096,6 +2107,8 @@ $('fitDemo').onclick=()=>page('针织围巾','<p>选好阶段后，轻摸头顶�
  }])))
 window.openSample=()=>{
  updateDot()
+ $('overview').onclick=overview
+ if(location.hash==='#overview')overview()
  if(location.hash==='#adult')toggleAdult(true)
  if(location.hash==='#cards')drafts()
  if(location.hash==='#bath')$('wash').click()
@@ -2113,20 +2126,34 @@ const places=[
  ['哈尔滨冰雪世界','冰晶城堡','#73bddd','<path fill="#dbfaff" d="M7 90V48L20 24 33 48V60H38V29L50 4 62 29V60H69V48L82 24 95 48V90Z"/><path fill="#629ddb" d="M42 90V65Q50 48 58 65V90Z"/>'],
  ['三亚海边','贝壳','#45aeb8','<path stroke="#99643e" fill="none" stroke-width="8" d="M54 95Q65 55 42 28"/><path fill="#23795b" d="M42 28Q7 9 0 47Q21 28 42 28Q45 0 81 9L49 27Q95 12 99 53L48 33Q48 61 14 66Z"/>','<path fill="#ffb297" d="M37 83Q-8 40 23 29Q33 5 50 24Q67 5 77 29Q108 40 63 83Z"/><path d="M50 77L23 29M50 77V24M50 77L77 29" fill="none"/>']
 ]
+const routes=[...places.map(p=>p[0]),...overseas]
 function souvenir(i){
  if(!i)return icon
  const [,name,color,land,shape]=places[i]
  return `<svg aria-label="${name}" viewBox="0 0 100 100" width="86" fill="${color}" stroke="#65554b" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="50" r="48" fill="#ffedbc"/>${shape||land}</svg>`
 }
-function showPlace(i,back){
+function landscape(i){
+ if(i>=9)return sketch(i-9)
  const [name,item,color,land]=places[i]
- const card=i===0?mountain:`<svg viewBox="0 0 360 260"><rect width="360" height="260" fill="#d6ebea"/><circle cx="265" cy="54" r="37" fill="#fff0ba"/><path d="M0 170Q70 70 176 135T360 110V260H0Z" fill="${color}" opacity=".45"/><path d="M0 205Q160 164 360 202V260H0Z" fill="${color}"/><g transform="translate(156 32) scale(1.94)">${land}</g></svg>`
- page(name+(i?' · 初稿':''),'<div class="photo">'+card+portrait+'</div><div class="bag">'+souvenir(i)+item+'</div>',
- [['返回',back],...(i?[['摆进暖窝',()=>place(i)]]:[[travel.claimed?'去背包':'查看来信',travel.claimed?backpack:letter]])])
+ return i===0?mountain:`<svg viewBox="0 0 360 260"><rect width="360" height="260" fill="#d6ebea"/><circle cx="265" cy="54" r="37" fill="#fff0ba"/><path d="M0 170Q70 70 176 135T360 110V260H0Z" fill="${color}" opacity=".45"/><path d="M0 205Q160 164 360 202V260H0Z" fill="${color}"/><g transform="translate(156 32) scale(1.94)">${land}</g></svg>`
+}
+function showPlace(i,back){
+ page(routes[i]+(i>=9?' · 未定稿':i?' · 初稿':''),'<div class="photo">'+landscape(i)+portrait+'</div>',
+ [...(i<9?[[places[i][1]+' · 放大试摆',()=>zoomGift(i,()=>showPlace(i,back))]]:[]),['返回',back]])
  animateTrip('joy',true)
 }
+function zoomGift(i,back){
+ page(places[i][1],'<div class="bigGift">'+souvenir(i)+'</div>',[['摆进暖窝',()=>place(i)],['返回',back]])
+}
+function sampleBag(){
+ page('示例背包','<p>点开可放大，摆放会替换上一件。</p>',places.map(([name,item],i)=>[name+' · '+item,()=>zoomGift(i,sampleBag)]))
+ places.forEach((_,i)=>sheet.querySelectorAll('button')[i].insertAdjacentHTML('afterbegin',souvenir(i)))
+}
+function sketch(i){
+ return `<svg viewBox="0 0 300 140"><rect width="300" height="140" fill="#d4e6e1"/><circle cx="${55+i*58}" cy="38" r="24" fill="#fff4ce"/><path d="M0 110L${60+i*45} 38L300 115V140H0Z" fill="#8baca8"/></svg>`
+}
 function sketches(){
- page('海外构图小样',['日本','美国','英国','法国'].map((name,i)=>`<div class="gift">${name} · 地点待定<svg viewBox="0 0 300 140"><rect width="300" height="140" fill="#d4e6e1"/><circle cx="${55+i*58}" cy="38" r="24" fill="#fff4ce"/><path d="M0 110L${60+i*45} 38L300 115V140H0Z" fill="#8baca8"/><ellipse cx="${i%2?230:60}" cy="94" rx="39" ry="42" fill="#fff8dc"/><text x="${i%2?206:36}" y="100">小诺位</text></svg></div>`).join(''),[['返回收藏',albumView]])
+ page('海外构图 · 地标未定稿','',[...overseas.map((name,i)=>[name+' · 未定稿',()=>showPlace(i+9,sketches)]),['返回收藏',albumView]])
 }
 function drafts(){
  page('明信片预览','<p>国内景点 · 八张美术初稿</p>',[
@@ -2140,6 +2167,74 @@ function albumView(){
   ['青城山 · 竹编铃铛',()=>showPlace(0,albumView)],
   ['海外构图小样',sketches],['我的背包',backpack],['回花园',closeSheet]])
  sheet.querySelectorAll('button')[1].insertAdjacentHTML('afterbegin',icon)
+}
+function stopTrip(){
+ clearInterval(clockTimer)
+ Object.assign(travel,{away:false,returning:false})
+ main.classList.remove('away')
+ $('trip').textContent='旅行'
+}
+function gardenSample(sleep){
+ stopTrip();closeSheet();restDemo(sleep)
+}
+function bathSample(id){
+ gardenSample(false)
+ if(id!=='soap')stockSample(life.shop,'sup-'+id,3,life.last)
+ $('wash').click()
+ document.querySelector('#bathGoods input[value="'+id+'"]').click()
+ $('bathQuick').click()
+}
+function overview(){
+ page('试玩总览','<p>暖暖的冬天 · 刷新重置示例</p>',[
+ ['旅行地图 · 直达各状态',routeMenu],
+ ['旅行收藏',albumView],['示例背包',sampleBag],
+ [adultView?'切回幼年后期':'一键成年',()=>{
+ shiftTrialStage(life,'late');toggleAdult(!adultView);gardenSample(false)
+ }],
+ ['语音模仿',()=>mimic(0)],['响铃样板',()=>ringSample(false)],
+ ['冬季花园',()=>gardenSample(false)],['暖窝',()=>gardenSample(true)],
+ ['冬物',()=>{stopTrip();stock()}],['围巾试戴',()=>{stopTrip();$('fitDemo').click()}],
+ ['普通洗澡',()=>bathSample('soap')],['付费洗澡 · 牛奶',()=>bathSample('milk')],
+ ['邮箱',mail],['示例附件',()=>gift(true)],
+ ['金币反馈',()=>{stopTrip();route=0;travel.walk=false;low=false;fare()}],
+ ['隐藏内容预览／有剧透',()=>{
+ page('月球 · 构图初稿','<div class="photo"><img width="100%" src="sky-sample.png">'+portrait+'</div><p>成年并完成四川科技馆旅行后，由小诺主动提出，妈妈同意才出发。</p>',[])
+ animateTrip('joy',true)
+ }],['关闭',closeSheet]])
+ sheet.classList.add('gridMenu')
+}
+function routeMenu(){
+ page('选择目的地','<p>试玩直达 · 跳过成长和费用</p>',[
+ ['无名散步',()=>jumpMenu(-1)],
+ ...routes.map((name,i)=>[name+(i>=9?' · 未定稿':''),()=>jumpMenu(i)])])
+ sheet.classList.add('gridMenu')
+}
+function jumpMenu(i){
+ const walk=i<0
+ function jump(fn){
+ stopTrip();route=walk?0:i
+ if(i>=4)toggleAdult(true)
+ Object.assign(travel,{walk,read:false,claimed:false,missed:false})
+ fn()
+ }
+ page(walk?'无名散步':routes[i]+(i>=9?' · 未定稿':''),walk?'<p>散步不寄明信片，叫回即到家。</p>': '<div class="photo">'+landscape(i)+'</div>',[
+ ['出发请求',()=>jump(()=>askOut(walk))],['途中',()=>jump(depart)],
+ ...(!walk?[['模拟通话',()=>jump(()=>{depart();incoming()})]]:[]),
+ ['提前召回',()=>jump(()=>{depart();recall()})],
+ ['回家',()=>jump(arrive)],
+ ...(!walk?[['收信',()=>jump(letter)],['收藏大图',()=>showPlace(i,()=>jumpMenu(i))]]:[]),
+ ['换个目的地',routeMenu]])
+}
+function mimic(i){
+ const labels=['倾听','复述','等待']
+ page('语音模仿 · '+labels[i],scene()+'<p class="echo">'+['妈妈说「早上好」 ♪','小诺学着说「早…早上好！」','小诺等妈妈再说一句 …'][i]+'</p><small>无声示例 · 不使用麦克风</small>',
+ labels.map((label,j)=>[label,()=>mimic(j)]))
+ animateTrip(['gaze','beg','bounce'][i])
+}
+function ringSample(egg){
+ page('响铃预览 · 仅演示','<strong style="font-size:42px">07:30</strong><p id="ringText">起床啦，记得穿暖一点</p><div class="ringArt">'+(egg?'<img src="egg.png" alt="恐龙蛋">':portrait)+'</div>',
+ [[egg?'切换小恐龙':'切换恐龙蛋',()=>ringSample(!egg)],['稍后提醒',()=>$('ringText').textContent='已暂停 · 示例 07:35'],['关闭提醒',overview]])
+ if(!egg)animateTrip('bounce')
 }
 }
 

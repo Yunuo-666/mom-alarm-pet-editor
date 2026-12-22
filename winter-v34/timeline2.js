@@ -137,6 +137,7 @@ export function render(ctx,c,ms,images,draft={},grid=false){
  }
  for(const id of ['leftArm','rightArm']){
   const paw=poses[id]
+  if(!paw?.layer)continue
   paw.sprite=images.get(catalog[id].options[paw.layer.variant].path)
  }
  if(grid)meshLines(ctx,geometry,root.multiply(body));

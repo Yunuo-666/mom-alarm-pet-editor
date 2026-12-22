@@ -78,3 +78,16 @@ main.journal #winter{display:none}
 #adultLabel,.adultArt #growthArea{display:none!important}
 .adultArt #adultLabel{display:block!important;text-align:center;padding:5px;background:#fff5d8;color:#704928;font-weight:700;border-radius:16px;margin:4px 4%}
 @media(max-width:340px){#postbar button{font-size:15px;padding-inline:4px}}
+#postbar #overview{background:#316857;color:white}
+#postbar #adultDemo{display:none}
+#sheet.gridMenu[open]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#sheet.gridMenu :is(h2,p,.go),#sheet.gridMenu button:last-child{grid-column:1/-1}
+#sheet.gridMenu button,#sheet.gridMenu p{margin:0}
+.bigGift :is(svg,img){width:78%;height:auto}
+.scene>svg{position:absolute;width:21%;bottom:8%;right:9%}
+.ringArt{height:136px;display:grid;place-items:center}
+.ringArt #visitor,.ringArt img{position:static;width:auto;height:125px}
+@keyframes rockEgg{30%{transform:rotate(-6deg)}60%{transform:rotate(6deg)}}
+@media(prefers-reduced-motion:no-preference){
+.ringArt img,.echo{animation:rockEgg 2.4s infinite;transform-origin:center bottom}
+}

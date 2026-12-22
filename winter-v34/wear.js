@@ -57,18 +57,17 @@ function wrapNeck(target,rig,x,y,scale,angle){
   }
   c.strokeStyle='#843b36';c.lineWidth=6;c.lineJoin='round';c.stroke(shape)
  }
- // Dark reverse side, visible just outside the shoulder.
- cloth('M262 -26 Q353 -119 363 -61 Q378 -21 326 30 L275 45Z','#973832')
- cloth('M-315 -56 Q-353 -29 -299 25 L-220 29Z','#9b3933')
+ // Round the folds above the paws and tuck both ends inside the shoulders.
  c.save()
- c.translate(78,18)
- c.rotate(turn)
- cloth('M-44 -8 Q-50 78 -143 154 L-62 192 Q13 136 39 0Z','#c84938',true)
- cloth('M-120 132 L-43 169 -54 182 -133 145Z','#ffdd9b')
+ c.translate(-10,18)
+ c.rotate(turn-.10)
+ cloth('M-37 12 Q-35 65 -97 115 L-29 150 Q28 106 31 5Z','#c84938',true)
+ cloth('M-78 98 L-16 130 -24 141 -89 110Z','#ffdd9b')
  c.restore()
- cloth('M-314 -52 C-229 5 108 23 284 -44 Q332 -60 360 -77 Q365 -10 313 19 C181 94 -177 100 -288 22 Q-322 -4 -314 -52Z','#d25740',true)
- cloth('M-304 -16 C-183 59 206 67 346 -37 L337 -18 C198 82 -182 75 -297 1Z','#ffe1a4')
- cloth('M44 1 Q84 -12 126 -7 Q143 29 115 73 L60 81 Q30 53 44 1Z','#bd4636',true)
+ cloth('M-273 -25 C-279 -43 -263 -46 -250 -39 Q-221 -19 -165 -11 C-95 3 60 5 123 -15 C146 -22 161 -38 181 -38 C198 -38 200 -23 187 -9 Q139 17 108 50 C48 79 -106 70 -159 41 Q-240 13 -273 -25Z','#d25740',true)
+ cloth('M-214 3 C-108 42 69 43 124 1 L113 16 C60 55 -100 54 -197 21Z','#ffe1a4')
+ c.translate(-29,0)
+ cloth('M-20 0 Q18 -10 55 -7 Q72 28 47 64 L-5 72 Q-32 49 -20 0Z','#bd4636',true)
  c.restore()
  c.save()
  c.globalCompositeOperation='destination-out'

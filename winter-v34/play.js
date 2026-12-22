@@ -15,10 +15,10 @@ import {shopUI} from './shop.js?v=16.1';
 import {art} from './toy-art.js?v=16.1';
 import {pauseActivity} from './activity.js';
 import {drawQuilt,quiltTravel} from './quilt.js?v=16.1';
-import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34h';
+import {drawWear,drawSleepWear} from './wear.js?v=16.1&art=34i';
 import {bindTrialTools} from './trial-tools.js?v=16.1';
 import {bindTrialPanel} from './trial-panel.js';
-import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34h';
+import {babyPose,stagePose,configureStages} from './growing.js?v=13&art=34i';
 import {maturity,finishStage,gift,progress,stages,H,monthDuration,birth,tend,realDays,awardGrowth,boostStatus,growthCooldownUntil,shortTime} from './stages.js?v=16.1';
 import {hatchFrame,shell,shellText} from './shell.js?v=16.1';
 import {foods,ids,lightAt} from './menu.js?v=11';
@@ -27,7 +27,7 @@ import {rules,advance,care,parse,parseTrial} from './care.js?v=16.1';
 import {readAndroid,saveAndroid,migrateNative} from './android-save.js';
 import {catalog,getAsset,defaults} from './rig.js?v=6';
 import {loadFaces} from './garden-mesh.js?v=6';
-import {render} from './timeline2.js?v=2&art=34h';
+import {render} from './timeline2.js?v=2&art=34i';
 import {eligibleEvents} from './life-events.js';
 import {Pet,trialClipPose,napFold,wakeFold} from './behavior.js?v=16.1';
 import {bindTrialAnimation} from './trial-animation.js';
@@ -1930,7 +1930,8 @@ $('winterShop').onclick=stock
 function voiceCard(){
  page('早安，小诺',`<div class="voice"><b>07:30</b><p>周一至周五</p><strong>▶　与诺的语音　 0:12</strong></div><p>语音卡薄霜样稿 · 仅展示</p>`,[['回到冬日小铺',stock]])
 }
-const mountain=`<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+const cardSVG=`<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">`
+const mountainScene=`
 <rect width="360" height="260" fill="#cee3dd"/><circle cx="277" cy="56" r="33" fill="#fff0bd"/>
 <path fill="#8ab5b0" d="M0 89Q57 28 100 107Q154 15 198 89L236 112Q300 75 360 38V260H0Z"/>
 <path fill="#528885" d="M0 145Q52 116 114 139T233 117Q290 68 360 95V260H0Z"/>
@@ -1940,8 +1941,9 @@ const mountain=`<svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
 <path id="eaves" fill="#234546" stroke="#dec08a" stroke-width="3" d="M-75-39Q-47-23 0-63Q47-23 75-39L59-24H-59Z"/>
 <use href="#eaves" transform="translate(0 -25) scale(.68)"/>
 <rect x="-35" y="-24" width="70" height="22" fill="#74382b"/><text text-anchor="middle" y="-8" font-size="13" fill="#ffdc92">青城山</text>
-<path fill="#97a6a0" d="M-40 41H40L98 114H-98Z"/><path stroke="#637874" stroke-width="5" d="M-49 55H49M-62 70H62M-76 88H76M-88 105H88"/></g>
-<text x="16" y="31" fill="#24534c" font-size="20" font-weight="700">青城山</text><text x="16" y="51" fill="#326760" font-size="11" letter-spacing="2">四川 · 都江堰</text></svg>`
+<path fill="#97a6a0" d="M-40 41H40L98 114H-98Z"/><path stroke="#637874" stroke-width="5" d="M-49 55H49M-62 70H62M-76 88H76M-88 105H88"/></g>`
+const mountainCaption=`<text x="16" y="31" fill="#24534c" font-size="20" font-weight="700">青城山</text><text x="16" y="51" fill="#326760" font-size="11" letter-spacing="2">四川 · 都江堰</text>`
+const mountain=cardSVG+mountainScene+mountainCaption+'</svg>'
 {
 const icon='<img src="bell.svg" alt="青城山竹编铃铛">'
 const portrait='<canvas id="visitor" width="720" height="620"></canvas>'
@@ -1981,7 +1983,14 @@ function animateTrip(id,still=false,canvas=$('visitor'),card=0){
   c.setTransform(.51,0,0,.51,26,48+canvas.height-620)
   if(id==='droop')pose.mouth.opacity=0
   const rig=render(c,pet.rest,0,images,pose)
-  drawWear(c,rig,life.shop.slots)
+  const outfit=canvas.closest('.print')?.querySelector('[data-layer="outfit"]')
+  if(outfit){
+   const clothes=outfit.getContext('2d')
+   clothes.resetTransform()
+   clothes.clearRect(0,0,outfit.width,outfit.height)
+   clothes.setTransform(c.getTransform())
+   drawWear(clothes,rig,{headwear:'hat',neckwear:'scarf'})
+  }else drawWear(c,rig,life.shop.slots)
   if(id==='droop'){
    const {x,y}=rig.mouth.point
    c.strokeStyle='#b65b40';c.lineWidth=10;c.lineCap='round'
@@ -2163,11 +2172,30 @@ function souvenir(i){
 function landscape(i){
  return i?'<img class="scenery" src="cards/'+i+'.svg" alt="'+routes[i]+'">':mountain
 }
+// This choice belongs only to the current preview page.
+let cardOutfit='winter'
+function outfitSwitch(){
+ return '<div class="outfitSwitch" role="group" aria-label="明信片穿搭">'+
+  [['winter','冬装'],['plain','常服']].map(([key,label])=>
+   '<label><input type="radio" name="cardOutfit" value="'+key+'" '+(cardOutfit===key?'checked':'')+'><span>'+label+'</span></label>'
+  ).join('')+'</div>'
+}
+sheet.addEventListener('change',event=>{
+ if(event.target.name!=='cardOutfit')return
+ cardOutfit=event.target.value
+ sheet.dataset.outfit=cardOutfit
+})
 function cardArt(i){
  const [,,,,x,y,w,,flip]=places[i]
  const style=i?'left:'+(x-w/2)/3.6+'%;width:'+w/3.6+'%;bottom:'+(260-y)/2.6+'%;transform:scaleX('+(flip?-1:1)+')':''
+ const size=' width="720" height="'+(i>=4?730:620)+'" style="'+style+'"'
  const rail=i===10?'<svg class="rail" viewBox="0 0 360 260"><path d="M18 260V236M132 260V227M315 260V214" stroke="#354d57" stroke-width="9"/><path d="M0 237L360 212" stroke="#733e30" stroke-width="12"/><path d="M0 234L360 209" stroke="#f0aa64" stroke-width="5"/></svg>':''
- return '<div class="photo print">'+landscape(i)+'<canvas data-pose="'+i+'" width="720" height="'+(i>=4?730:620)+'" style="'+style+'"></canvas>'+rail+'</div>'
+ const back=!i?cardSVG+mountainScene+'</svg>':rail?landscape(i):'<img src="cards/back-'+i+'.svg" alt="'+routes[i]+'">'
+ const front=!i?cardSVG+mountainCaption+'</svg>':rail||'<img src="cards/front-'+i+'.svg" alt="">'
+ return '<div class="photo print"><div data-layer="background">'+back+'</div>'+
+  '<canvas data-layer="pose" data-pose="'+i+'"'+size+'></canvas>'+
+  '<canvas data-layer="outfit" aria-hidden="true"'+size+'></canvas>'+
+  '<div data-layer="foreground" aria-hidden="true">'+front+'</div></div>'
 }
 function paintCards(){
  sheet.querySelectorAll('[data-pose]').forEach(canvas=>{
@@ -2176,7 +2204,7 @@ function paintCards(){
  })
 }
 function showPlace(i,back,read=()=>readNote(i,back)){
- page(routes[i],'<div class="magnifier">'+cardArt(i)+'</div>',[
+ page(routes[i],outfitSwitch()+'<div class="magnifier">'+cardArt(i)+'</div>',[
  ['阅读留言',read],['放大细节',toggleZoom],
  ...(back===albumView?[['下一张 · '+routes[(i+1)%routes.length],()=>showPlace((i+1)%routes.length,albumView)]]:[]),
  ['返回',back]])
@@ -2207,7 +2235,7 @@ function sampleBag(){
  places.forEach((_,i)=>sheet.querySelectorAll('button')[i].insertAdjacentHTML('afterbegin',souvenir(i)))
 }
 function albumView(){
- page('旅行收藏','<p>13 张明信片 · 轻点放大</p><div class="prints"></div>',[['我的背包',backpack],['回花园',closeSheet]])
+ page('旅行收藏','<p>13 张明信片 · 轻点放大</p>'+outfitSwitch()+'<div class="prints"></div>',[['我的背包',backpack],['回花园',closeSheet]])
  const album=sheet.querySelector('.prints')
  places.forEach(([name],i)=>{
   const button=document.createElement('button')

@@ -28,7 +28,14 @@ export function drawWear(c,rig,slots,fit=1){
  const x=(a.point.x+b.point.x)/2,y=(a.point.y+b.point.y)/2;
  if(slots.headwear==='hat')layer(c,'hat',x+38*xa-253*xb,y+38*ya-253*yb,angle,scale);
  if(slots.headwear==='bow')layer(c,'bow',x-131*xa-218*xb,y-131*ya-218*yb,angle,scale);
- if(slots.neckwear)layer(c,'scarf',m.point.x+102*xa+218*xb,m.point.y+102*ya+218*yb,angle*.55,scale,1.04);
+ if(slots.neckwear){
+  const left=rig.leftArm?.point,right=rig.rightArm?.point
+  const shoulder=left&&right?(left.x+right.x)/2:m.point.x+80*scale
+  const neckX=m.point.x+Math.max(40*scale,Math.min(94*scale,(shoulder-m.point.x)*.8))
+  const drop=left&&right?((left.y+right.y)/2-m.point.y)*.54:96*scale
+  const neckY=m.point.y+Math.max(105*scale,Math.min(121*scale,drop+12*scale))
+  layer(c,'scarf',neckX,neckY,angle*.54-.12,scale*1.42,.72)
+ }
 }
 export function drawSleepWear(c,slots,lift=0,fit=1){
  if(slots.headwear==='hat')layer(c,'hat',484,599-lift*.65,-.21,fit,.79);

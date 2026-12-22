@@ -29,7 +29,8 @@ export function bindCareUI({state,sync,mutate,available,prepare,feedback,remaini
    const item=bathItem(wallet,id)??offer;
    text.textContent=item.name+' · 心情 +'+item.mood+(id==='soap'?' · 免费无限供应':' · 库存 '+stock);
    const icon=document.createElement('i');
-   icon.textContent=({soap:'🧼',milk:'🥛',strawberry:'🍓',blossom:'🌸'})[id];
+   const color={milk:'#ffc66f',strawberry:'#ef7886',blossom:'#be95dc'}[id];
+   icon.innerHTML=`<svg width="38" height="44" viewBox="0 0 44 48" stroke="#496d61" stroke-width="2">${id==='soap'?'<rect x="3" y="16" width="38" height="24" rx="10" fill="#a5ddda"/><ellipse cx="22" cy="25" rx="10" ry="5" fill="#efffff"/>':'<path d="M22 14V5h13M15 10h14v7H15z" fill="#fff"/><rect x="6" y="16" width="32" height="29" rx="9" fill="'+color+'"/><path fill="#fff9de" d="'+({milk:'M22 21Q7 39 22 39Q37 39 22 21',strawberry:'M22 40Q2 19 22 25Q42 19 22 40',blossom:'M22 25Q10 16 16 30Q7 40 22 36Q37 42 28 30Q34 16 22 25'})[id]+'"/>'}</svg>`;
    text.innerHTML='<b></b><small></small>';
    text.firstChild.textContent=item.name;
    text.lastChild.textContent='心情 +'+item.mood+'　'+(id==='soap'?'免费不限':'库存 '+stock);

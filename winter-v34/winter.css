@@ -60,3 +60,15 @@ main.journal #winter{display:none}
 #awayNote span{font-variant-numeric:tabular-nums}
 .away .controls{display:none!important}
 #bathOpen{display:none!important}
+#postbar{display:flex;justify-content:center;gap:8px}
+#postbar button,.post{position:relative;border-radius:15px;padding:7px 13px;background:#fff9eb;color:#295748;min-height:44px;font-size:16px;font-weight:650}
+.journal #postbar{display:none}
+.unread:after{content:"";position:absolute;right:2px;top:2px;background:#d74636;border-radius:50%;width:12px;height:12px;border:2px solid white}
+#sheet button img,#sheet button svg{height:38px;width:45px;vertical-align:middle;margin-right:8px}
+#sheet .mini{width:60%;margin:auto;cursor:zoom-in}
+#sheet .bag img{height:68px}
+#sheet button{min-height:50px}
+#sheet .gift,#reward{font-weight:650;color:#805632}
+#bell svg{width:100%;display:block}
+#bathGoods i{display:flex}
+@media(max-height:720px){#postbar button,#winter button{padding:2px 7px;min-height:40px}}

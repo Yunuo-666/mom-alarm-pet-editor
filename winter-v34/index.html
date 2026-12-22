@@ -11,7 +11,7 @@
 <header>
 <div id="titleArea"><h1 id="petTitle"><span id="petTitleName">神秘的蛋</span><span id="petTitleSuffix" hidden>的花园</span></h1><button id="firstName" aria-label="给它取个名字" hidden>取名字</button></div>
 <button id="returnPet" hidden><span>退出试玩</span></button><button hidden id="coins"></button><button id="settings" aria-label="看提示">看提示</button></header>
-<div id="winter"><button id="hourBtn">白天</button><button id="bed">暖窝</button><button id="wash">洗澡</button><button id="winterShop">冬物</button><button id="trip">旅行</button></div><dialog id="sheet"></dialog><div id="eventRail"><p id="recap" role="status" hidden></p></div>
+<div id="winter"><button id="hourBtn">白天</button><button id="bed">暖窝</button><button id="wash">洗澡</button><button id="winterShop">冬物</button><button id="trip">旅行</button></div><dialog id="sheet"></dialog><div id="postbar"><button id="inbox">邮箱</button><button id="collection">旅行收藏</button><button id="fitDemo">围巾试戴</button></div><div id="eventRail"><p id="recap" role="status" hidden></p></div>
 <div id="gardenHome">
 <dialog id="birthCelebrate" class="softDialog" aria-labelledby="birthTitle"><h3 id="birthTitle">我出生啦！</h3><p>新生期</p><p>🐾 可以给它取名字、摸摸它、陪它玩、喂食和哄睡。</p><p>📖 到纪念册看看第一次见面。</p><button id="birthContinue">回花园</button></dialog><dialog id="growthDialog"><strong id="growthMessage"></strong><p id="growthUnlock"></p><canvas id="growthScene" width="440" height="390" aria-label="成长演出"></canvas><button id="growthConfirm">继续</button></dialog>
 <div id="incubate"><div id="incubateTime"><span id="remain"></span><strong id="hatchTime" hidden></strong></div><meter id="growth" min="0" max="1" aria-label="孵化进度"></meter><small id="saved" hidden>已提前 <strong id="savedTime"></strong></small></div>
@@ -130,7 +130,7 @@
 <footer><span id="saveWarning" hidden role="alert">未能保存 · 请返回后重试</span><button id="diary" hidden>纪念册</button></footer>
 </section>
 </div>
-<section id="memoryPage" class="lifePage" hidden><div class="lifeHeading"><h2>成长纪念册</h2></div><div id="memory"></div></section>
+<section id="memoryPage" class="lifePage" hidden><div class="lifeHeading"><h2>成长纪念册</h2></div><button id="album" class="post">旅行收藏</button><div id="memory"></div></section>
 <section id="growthPage" class="lifePage" hidden><div class="lifeHeading"><button id="backGrowth">‹ 花园</button><h2>成长路线</h2></div><p id="growthDetail"></p><ol id="growthRoute"></ol><button id="growthRouteConfirm" hidden>一起长大</button></section>
 </main>
 <nav id="dock" aria-label="生活导航" hidden></nav>

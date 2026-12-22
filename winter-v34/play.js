@@ -1785,6 +1785,7 @@ async function start(){
  life=shiftTrialStage(migrateNative(null),'late');
  life.sim=((12-new Date().getHours()+24)%24)*3600000;life.scene='day';life.name='小诺';
  seedCoins(life.shop,100,life.last);
+ for(const key of ['milk','strawberry','blossom'])stockSample(life.shop,'sup-'+key,3,life.last);
  life.shop.slots={headwear:'hat',neckwear:'scarf',lamp:'lamp',nest:'sleepNest',blanket:'quiltPink'};
  
  if(life.newborn?.sick?.plan)lastIllness={id:life.id,end:life.newborn.sick.plan.end};
@@ -1845,7 +1846,7 @@ async function start(){
  new ResizeObserver(()=>{if(!document.hidden)draw(0)}).observe(canvas)
 }
 import {shiftTrialStage} from './trial-tools.js?v=16.1'
-import {setTrialBalance as seedCoins} from './goods.js?v=16.1'
+import {setTrialStock as stockSample,setTrialBalance as seedCoins} from './goods.js?v=16.1'
 function mushroom(c,on){
  function oval(x,y,w,h,color){
  c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fillStyle=color;c.fill()
@@ -1956,7 +1957,7 @@ function destinations(){
 function askOut(walk){
  travel.walk=walk
  page('小诺想出门',scene()+'<p>'+(walk?'妈妈，我想出去散散步！':'妈妈，我想去青城山看看，可以吗？')+'</p>',
- [['好呀，出发吧',depart],['再想想',destinations]])
+ [['查看费用',fare],['再想想',destinations]])
  animateTrip('bounce')
 }
 function depart(){
@@ -2001,17 +2002,6 @@ function postcard(){
  [['打开游戏邮箱',mail],['看看花园',closeSheet]])
  animateTrip('joy',true)
 }
-function mail(){
- page('我的邮箱','<div class="gift">与诺的礼物　·　预留</div>',
- [[(travel.read?'已读':'● 未读')+'　山里的小铃铛'+(travel.claimed?' · 已领取':''),letter],
- [travel.missed?'未接来电 · 模拟回拨':'预览小诺来电',incoming],['查看明信片',postcard],['回花园',closeSheet]])
-}
-function letter(){
- travel.read=true
- page('小诺 · 青城山来信','<div class="bag">'+icon+'竹编铃铛</div><p>风一吹就叮叮响，回家挂在窝边吧！</p>',
- [...(travel.claimed?[]:[['领取附件',()=>{travel.claimed=travel.packed=true;letter()}]]),
- [travel.claimed?'附件已领取 · 返回邮箱':'返回邮箱',mail],['查看来电',incoming]])
-}
 function incoming(){
  page('小诺的视频来电',scene()+'<p>模拟来电 · 青城山</p>',
  [['接听',videoDemo],['预览未接',()=>{travel.missed=true;mail()}],['回花园',closeSheet]])
@@ -2026,21 +2016,104 @@ function videoDemo(){
 function arrive(){
  clearInterval(clockTimer);main.classList.remove('away');$('trip').textContent='旅行'
  travel.away=false
- if(!travel.walk)travel.packed=true
+ if(!travel.walk)updateDot()
  page('妈妈，我回来啦！',scene(travel.walk?'':icon),
- travel.walk?[['回花园',closeSheet]]:[['看看背包',backpack],['回花园',closeSheet]])
+ travel.walk?[['回花园',closeSheet]]:[['打开邮箱',mail],['回花园',closeSheet]])
  animateTrip('joy')
 }
-function backpack(){
- page('我的背包','<div class="bag">'+icon+'青城山 · 竹编铃铛</div>',
- [[$('bell')?'收回背包':'挂到小窝',()=>{
- closeSheet()
- if($('bell'))$('bell').remove()
- else garden.insertAdjacentHTML('beforeend','<div id="bell">'+icon+'青城山</div>')
+let received=false, balanceDemo=100, low=false
+const envelope='<svg width="42" height="34" viewBox="0 0 48 38"><rect x="2" y="6" width="44" height="30" rx="6" fill="#ffd295" stroke="#ad653e" stroke-width="2"/><path d="M4 9L24 24 44 9" fill="#fff5dc" stroke="#ad653e" stroke-width="2"/><path fill="#bc5143" d="M24 31Q7 14 24 19Q41 14 24 31"/></svg>'
+function updateDot(){
+ $('inbox').classList.toggle('unread',!travel.read)
+}
+function mail(){
+ page('我的邮箱','',[
+ [(travel.read?'已读':'未读')+' · 小诺　青城山来信'+(travel.claimed?' · 已领取':''),letter],
+ ['与诺的礼物 · 一封短信',()=>gift(false)],['与诺的礼物 · '+(received?'已领取':'可领取'),()=>gift(true)],
+ ['旅行收藏',albumView], [travel.missed?'未接来电 · 模拟回拨':'预览小诺来电',incoming],['回花园',closeSheet]])
+ for(const b of [...sheet.querySelectorAll('button')].slice(1,3))b.insertAdjacentHTML('afterbegin',envelope)
+}
+function gift(items){
+ page('与诺的礼物',envelope+'<p>发件人 · 与诺</p><p>'+(items?'给你留了点路上的零花钱，还有一份热乎乎的点心。':'今天的云像一顶白帽子。等你回来，我们一起看晚霞吧。')+'</p>'+(items?'<div class="gift">金币 × 12　烤红薯 × 1</div>':''),
+ [...(items&&!received?[['领取全部',()=>{received=true;balanceDemo+=12;gift(true)}]]:[]),
+ ...(items&&received?[['已领取 · 去背包',backpack]]:[]),['返回邮箱',mail]])
+}
+function letter(){
+ travel.read=true;updateDot()
+ page('小诺 · 青城山来信','<div class="photo mini">'+mountain+portrait+'</div><p>听见山里的风了吗？我带了一只竹编铃铛回来。</p><div class="bag">'+icon+'竹编铃铛</div>',
+ [...(travel.claimed?[]:[['放大明信片',()=>showPlace(0,letter)]]),[travel.claimed?'已领取 · 去背包':'领取纪念品',()=>{
+ if(travel.claimed)return backpack()
+ travel.claimed=travel.packed=true;letter()
+ }],['旅行收藏',albumView],['返回邮箱',mail]])
+ animateTrip('joy',true)
+ sheet.querySelector('.mini').onclick=()=>showPlace(0,letter)
+}
+function place(index){
+ if(travel.away){clearInterval(clockTimer);travel.away=false;main.classList.remove('away');$('trip').textContent='旅行'}
+ closeSheet();$('bell')?.remove()
+ garden.insertAdjacentHTML('beforeend','<div id="bell">'+souvenir(index)+places[index][0]+'</div>')
  restDemo(true)
- }],['回花园',closeSheet]])
+}
+function backpack(){
+ page('我的背包','',[
+ ...(travel.claimed?[['竹编铃铛 · 摆进暖窝',()=>place(0)]]:[]),
+ ...(received?[['烤红薯 · 摆到花园',()=>{potato.hidden=false;closeSheet()}]]:[]),
+ ...($('bell')?[['收回纪念品',()=>{$('bell').remove();backpack()}]]:[]),
+ ['旅行收藏',albumView],['返回邮箱',mail],['回花园',closeSheet]])
+ if(travel.claimed)sheet.querySelector('button').insertAdjacentHTML('afterbegin',icon)
+}
+function fare(){
+ const cost=travel.walk?0:28,amount=low?3:balanceDemo
+ page('出发前 · 示例','<div class="gift">费用 '+cost+' 金币　余额 '+amount+' 金币</div><p id="reward" role="status">'+(amount<cost?'金币不足':'准备好了吗？')+'</p>',[
+ ...(amount>=cost?[['确认出发',()=>{balanceDemo-=cost;travel.read=false;updateDot();depart()}]]:[]),
+ [low?'恢复余额':'体验余额不足',()=>{low=!low;fare()}],
+ ...[['零花钱',5],['课程奖学金',10],['首次毕业奖励',20]].map(([name,n])=>[name,()=>{$('reward').textContent=name+'　+'+n+' 金币 · 示例'}]),
+ ['返回',destinations]])
 }
 $('trip').onclick=()=>travel.away?(travel.returning?arrive():travel.walk?recall():mail()):destinations()
+$('inbox').onclick=mail
+$('collection').onclick=$('album').onclick=albumView
+$('fitDemo').onclick=()=>page('针织围巾','<p>选好阶段后，轻摸头顶或轻点身体。</p>',
+ ['late','young'].flatMap(stage=>['待机','互动'].map((label,i)=>[stages[stage].name+' · '+label,()=>{
+ closeSheet();shiftTrialStage(life,stage);Object.assign(life.shop.slots,{neckwear:'scarf',headwear:'hat'})
+ restDemo(false);if(i)pet.perform('joy','好暖和呀')
+ }])))
+window.openSample=()=>{
+ updateDot()
+ if(location.hash==='#bath')$('wash').click()
+ if(location.hash==='#travel')destinations()
+ if(location.hash==='#scarf')$('fitDemo').click()
+}
+const places=[
+ ['青城山','竹编铃铛'],
+ ['四川科技馆','火箭徽章','#5396b2','<path d="M2 84V34L50 9 98 34V84Z" fill="#eef7ee"/><path d="M9 42H91V78H9Z" fill="#468198"/><path d="M23 42V78M41 42V78M59 42V78M77 42V78" stroke="#fff" stroke-width="4"/>','<path d="M29 77L37 32 50 9 63 32 71 77 50 67Z" fill="#fff"/><circle cx="50" cy="40" r="9"/><path d="M43 70L50 90 57 70" fill="#ff8848"/>'],
+ ['九寨沟','碧水吊坠','#37b7bc','<path d="M0 95L18 20 32 55 64 4 100 95Z" fill="#477d71"/><path d="M42 35L64 4 82 51 61 32 54 43Z" fill="white"/><path d="M0 72Q40 59 100 72V100H0Z" fill="#73e4df"/>','<path d="M50 10Q-13 89 50 89Q113 89 50 10Z"/><path d="M32 62Q34 76 46 76" stroke="white" fill="none"/>'],
+ ['墨石公园','石林摆件','#716d80','<path d="M3 90L17 30 30 54 47 6 58 55 78 21 97 92Z" fill="#484b61"/><path d="M47 6L42 86 58 55 78 21 67 82" fill="#9592a3"/>','<path d="M12 81L33 26 45 55 63 13 88 81Z"/><path d="M62 25L54 76 76 76" fill="#bbb9ce"/>'],
+ ['新疆火焰山','赤焰挂件','#d26339','<path d="M0 90V51L22 20 35 45 61 10 100 55V90Z" fill="#c75533"/><path d="M22 20L9 83 35 45 29 81 61 10 49 85 75 33 75 81" fill="#f09a50"/>','<path d="M48 89Q3 79 37 31L41 50 62 9Q102 80 48 89Z"/><path d="M48 84Q34 69 57 51L64 76Z" fill="#ffda6d"/>'],
+ ['布达拉宫','红白宫磁贴','#ad5146','<path fill="#fff8dc" d="M2 90L9 39H31V20H72V45H93L99 90Z"/><path fill="#994038" d="M26 70V21H41V10H65V24H78V70Z"/><path stroke="#f4c060" stroke-width="6" d="M35 10H71M20 23H83"/><path stroke="#463739" stroke-dasharray="5 6" stroke-width="8" d="M12 56H92M12 78H92"/>'],
+ ['北京故宫','宫灯','#b84836','<path fill="#ae392a" d="M15 87V41H85V87Z"/><path fill="#efb548" d="M1 45Q25 38 37 15H63Q75 38 99 45ZM5 62L20 51H80L95 62Z"/><path fill="#71392b" d="M39 87V67H61V87Z"/>','<rect x="19" y="22" width="62" height="53" rx="22"/><path stroke="#edbb52" stroke-width="8" d="M30 18H70M30 78H70M50 78V95M50 22V75"/>'],
+ ['哈尔滨冰雪世界','冰晶城堡','#73bddd','<path fill="#dbfaff" d="M7 90V48L20 24 33 48V60H38V29L50 4 62 29V60H69V48L82 24 95 48V90Z"/><path fill="#629ddb" d="M42 90V65Q50 48 58 65V90Z"/>'],
+ ['三亚海边','贝壳','#45aeb8','<path stroke="#99643e" fill="none" stroke-width="8" d="M54 95Q65 55 42 28"/><path fill="#23795b" d="M42 28Q7 9 0 47Q21 28 42 28Q45 0 81 9L49 27Q95 12 99 53L48 33Q48 61 14 66Z"/>','<path fill="#ffb297" d="M37 83Q-8 40 23 29Q33 5 50 24Q67 5 77 29Q108 40 63 83Z"/><path d="M50 77L23 29M50 77V24M50 77L77 29" fill="none"/>']
+]
+function souvenir(i){
+ if(!i)return icon
+ const [,name,color,land,shape]=places[i]
+ return `<svg aria-label="${name}" viewBox="0 0 100 100" width="86" fill="${color}" stroke="#65554b" stroke-width="3" stroke-linejoin="round"><circle cx="50" cy="50" r="48" fill="#ffedbc"/>${shape||land}</svg>`
+}
+function showPlace(i,back){
+ const [name,item,color,land]=places[i]
+ const card=i===0?mountain:`<svg viewBox="0 0 360 260"><rect width="360" height="260" fill="#d6ebea"/><circle cx="265" cy="54" r="37" fill="#fff0ba"/><path d="M0 170Q70 70 176 135T360 110V260H0Z" fill="${color}" opacity=".45"/><path d="M0 205Q160 164 360 202V260H0Z" fill="${color}"/><g transform="translate(156 32) scale(1.94)">${land}</g></svg>`
+ page(name,'<div class="photo">'+card+portrait+'</div><div class="bag">'+souvenir(i)+item+'</div>',
+ [['返回',back],...(i?[['摆进暖窝',()=>place(i)]]:[[travel.claimed?'去背包':'查看来信',travel.claimed?backpack:letter]])])
+ animateTrip('joy',true)
+}
+function sketches(){
+ page('海外构图小样',['日本','美国','英国','法国'].map((name,i)=>`<div class="gift">${name} · 地点待定<svg viewBox="0 0 300 140"><rect width="300" height="140" fill="#d4e6e1"/><circle cx="${55+i*58}" cy="38" r="24" fill="#fff4ce"/><path d="M0 110L${60+i*45} 38L300 115V140H0Z" fill="#8baca8"/><ellipse cx="${i%2?230:60}" cy="94" rx="39" ry="42" fill="#fff8dc"/><text x="${i%2?206:36}" y="100">小诺位</text></svg></div>`).join(''),[['返回收藏',albumView]])
+}
+function albumView(){
+ page('旅行收藏','<p>已到访 · 示例相册</p>',[...places.map(([name,item],i)=>[name+' · '+item,()=>showPlace(i,albumView)]),['海外构图小样',sketches],['我的背包',backpack],['回花园',closeSheet]])
+ places.forEach((_,i)=>sheet.querySelectorAll('button')[i].insertAdjacentHTML('afterbegin',souvenir(i)))
+}
 }
 
-start().catch(error=>{console.error('花园加载失败',error);mood.textContent='加载失败，点此重试';$('bubble').onclick=()=>location.reload();$('help').onclick=()=>location.reload()})
+start().then(()=>window.openSample()).catch(error=>{console.error('花园加载失败',error);mood.textContent='加载失败，点此重试';$('bubble').onclick=()=>location.reload();$('help').onclick=()=>location.reload()})

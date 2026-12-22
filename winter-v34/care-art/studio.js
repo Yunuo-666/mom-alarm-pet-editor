@@ -54,7 +54,7 @@ canvas.onpointermove=e=>{
  lastTouch=t
  for(let i=0;i<dist;i+=26)trail.push({x:cursor.x+(p.x-cursor.x)*i/dist,y:cursor.y+(p.y-cursor.y)*i/dist})
  cursor=p
- progress=clamp(progress+Math.min(100,dist)/(step===2?3400:2800))
+ progress=clamp(progress+Math.min(100,dist)/(step===2?5100:4200))
  if(progress===1){
   if(step===2)foam=trail
   trail=[];step++;elapsed=0;progress=0;lastTouch=t
@@ -114,7 +114,15 @@ function frame(dt){
     for(const b of trail)if(Math.hypot(b.x-x,b.y-y)<110)rinse=0
    }
    const r=(24+16*sin(i*7)+3*sin(t*4+i))*age*rinse
-   if(r>1)bubble(x,y,r,tint[idx('soap')])
+   if(r>1){
+    if(x>280&&x<815&&y>375&&y<720)y=y<520?365:730
+    const kind=idx('soap')
+    bubble(x,y,r,tint[kind])
+    if(kind&&i%3===0){
+     bubble(x+r*.7,y-r*.5,r*.57,tint[kind])
+     oval(x-r*.45,y-r*.4,r*.18,r*.14,'#fff')
+    }
+   }
   }
  }
  if(phase===3||phase===4){
